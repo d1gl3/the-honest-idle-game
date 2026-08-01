@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skinner</title>
+<style>
+/* ---------------------------------------------------------------------------
+   Skinner - Design: ruhiges Dark Theme, mobile-first, keine Emojis.
+   Akzent nur dort, wo das Spiel etwas von dir will. Das ist Absicht.
+--------------------------------------------------------------------------- */
+:root{
+  --bg:#0d0f13;
+  --panel:#151920;
+  --panel2:#1b202a;
+  --line:#262c38;
+  --text:#dde2ea;
+  --muted:#8b94a5;
+  --accent:#6fb3a5;
+  --accent-dim:#3d6b63;
+  --warn:#c98a5b;
+  --bad:#c96b6b;
+  --paper:#efeadf;
+  --paper-text:#232019;
+  --radius:10px;
+  --maxw:560px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+h1,h2,h3{font-weight:600;letter-spacing:.01em;margin:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 14px}
+
+/* ---------- Kopfzeile / HUD ---------- */
+#topbar{position:sticky;top:0;z-index:40;background:var(--bg)}
+header#hud{
+  background:linear-gradient(180deg,rgba(13,15,19,.98),rgba(13,15,19,.92));
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;justify-content:space-between;padding-top:10px}
+.brand h1{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.brand .sub{font-size:11px;color:#5d6577;letter-spacing:.04em}
+.counter{padding:6px 0 10px}
+.counter .big{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.counter .unit{font-size:13px;color:var(--muted);margin-left:6px;font-weight:400}
+.counter .rate{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.metaline{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:10px}
+.metaline b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.pulse-num{animation:numpop .25s ease-out}
+@keyframes numpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+/* ---------- Tabs ---------- */
+nav#tabs{background:var(--bg);border-bottom:1px solid var(--line)}
+nav#tabs .wrap{display:flex;gap:2px;padding:0 8px}
+nav#tabs button{
+  flex:1;padding:11px 4px;font-size:13px;color:var(--muted);
+  border-bottom:2px solid transparent;transition:color .15s,border-color .15s
+}
+nav#tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+nav#tabs button .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:middle}
+
+main{padding-top:14px;padding-bottom:40px}
+section.tab{display:none}
+section.tab.on{display:block;animation:fadein .18s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- Karten ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;font-weight:500}
+.hint{font-size:12px;color:var(--muted)}
+.hint.tight{margin-top:6px}
+
+/* ---------- Klick-Button ---------- */
+#clicker{
+  width:100%;padding:20px 12px;border-radius:14px;
+  background:linear-gradient(180deg,#1f2a33,#182029);
+  border:1px solid #2f3d49;
+  font-size:17px;font-weight:600;letter-spacing:.02em;
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 6px 18px rgba(0,0,0,.35);
+  transition:transform .06s ease-out, background .2s;
+  position:relative;overflow:hidden
+}
+#clicker:active{transform:scale(.985);background:linear-gradient(180deg,#243139,#1b242d)}
+#clicker .cval{display:block;font-size:12px;color:var(--accent);font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
+.floaty{position:absolute;pointer-events:none;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums;animation:floatup .9s ease-out forwards}
+@keyframes floatup{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-42px)}}
+body.calm .floaty{animation-duration:.45s}
+
+/* ---------- Generatoren ---------- */
+.genrow{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 12px;margin-bottom:8px;position:relative;overflow:hidden;
+  transition:border-color .15s,background .15s,transform .08s
+}
+.genrow:not(.locked):not(.poor):active{transform:scale(.99)}
+.genrow.afford{border-color:var(--accent-dim)}
+.genrow.poor{opacity:.55}
+.genrow.locked{opacity:.4;filter:grayscale(.6)}
+.genrow .idx{width:26px;height:26px;flex:0 0 26px;border-radius:6px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.genrow .mid{flex:1;min-width:0}
+.genrow .nm{font-size:15px;font-weight:600}
+.genrow .ds{font-size:11.5px;color:var(--muted)}
+.genrow .rt{display:block;font-size:11.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.genrow .right{text-align:right;flex:0 0 auto}
+.genrow .cost{font-size:13px;font-variant-numeric:tabular-nums}
+.genrow.afford .cost{color:var(--accent)}
+.genrow .own{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.genrow.bought::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(111,179,165,.28),transparent 70%);animation:flash .45s ease-out forwards;pointer-events:none}
+@keyframes flash{to{opacity:0}}
+body.calm .genrow.bought::after{display:none}
+.buyrow{display:flex;gap:6px;margin-bottom:8px}
+.buyrow button{flex:1;padding:7px;font-size:12.5px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
+.buyrow button.on{color:var(--text);border-color:var(--accent-dim);background:var(--panel2)}
+
+/* ---------- Buttons allgemein ---------- */
+.btn{display:block;width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-size:14px;font-weight:500;text-align:center}
+.btn.primary{border-color:var(--accent-dim);color:#d9f2ec;background:linear-gradient(180deg,#1e3b36,#172c29)}
+.btn:disabled{opacity:.4}
+.btn.small{padding:8px;font-size:13px}
+.btn.ghost{background:none}
+
+/* ---------- Banner ---------- */
+.banner{border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;border:1px solid;font-size:13px}
+.banner .bt{font-weight:600;font-size:13.5px}
+.banner .bd{font-size:12px;opacity:.85;margin-top:2px}
+.banner .time{font-variant-numeric:tabular-nums;font-weight:600}
+.banner.warnb{border-color:#5a3f2c;background:linear-gradient(180deg,#2a1f16,#211a13);color:#e8c9a8}
+.banner.fomob{border-color:#5c3a3a;background:linear-gradient(180deg,#2c1b1b,#231616);color:#eec4c4;animation:fomoglow 1.6s ease-in-out infinite}
+@keyframes fomoglow{0%,100%{box-shadow:0 0 0 rgba(201,107,107,0)}50%{box-shadow:0 0 16px rgba(201,107,107,.25)}}
+body.calm .banner.fomob{animation:none}
+.banner.calmb{border-color:var(--line);background:var(--panel);color:var(--text)}
+.bar{height:5px;background:#0c0e12;border-radius:3px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));transition:width .12s linear}
+
+/* ---------- Geschenk ---------- */
+#gift{
+  position:fixed;right:16px;bottom:22px;z-index:60;
+  width:92px;height:92px;border-radius:50%;
+  border:1px solid #3a5e57;background:radial-gradient(circle at 50% 40%,#265049,#16241f);
+  color:#d9f2ec;font-size:12.5px;font-weight:600;line-height:1.25;
+  display:none;align-items:center;justify-content:center;text-align:center;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);
+  animation:giftpulse 1.05s ease-in-out infinite
+}
+#gift.show{display:flex}
+@keyframes giftpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(111,179,165,.35)}50%{transform:scale(1.07);box-shadow:0 0 0 14px rgba(111,179,165,0)}}
+body.calm #gift{animation:none}
+#gift .pct{display:block;font-size:11px;font-weight:500;color:#9fd3c8;margin-top:3px}
+
+/* ---------- Shop / Archiv Zeilen ---------- */
+.item{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px;margin-bottom:8px;width:100%;text-align:left}
+.item .mid{flex:1;min-width:0}
+.item .nm{font-size:14.5px;font-weight:600}
+.item .ds{font-size:12px;color:var(--muted);margin-top:2px}
+.item .pr{flex:0 0 auto;font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.owned{border-color:var(--accent-dim)}
+.item.owned .pr{color:var(--muted)}
+.item.locked{opacity:.45}
+.tagline{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- Modal / Beipackzettel ---------- */
+#modalRoot{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(5,6,8,.72);backdrop-filter:blur(3px);overflow-y:auto}
+#modalRoot.on{display:flex}
+.sheet{
+  background:var(--paper);color:var(--paper-text);border-radius:6px;
+  max-width:480px;width:100%;padding:22px 20px 18px;margin:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+  animation:sheetin .22s ease-out
+}
+@keyframes sheetin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sheet .kicker{font-family:inherit;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7d7566;margin-bottom:8px}
+.sheet h3{font-size:21px;line-height:1.25;margin-bottom:12px;font-weight:600}
+.sheet p{margin:0 0 11px;font-size:15px;line-height:1.6}
+.sheet .stat{font-weight:700}
+.sheet .src{font-style:italic;font-size:12.5px;color:#6b6455;border-top:1px solid #d8d1c2;padding-top:9px;margin-top:14px}
+.sheet .acts{display:flex;flex-direction:column;gap:7px;margin-top:14px}
+.sheet .acts button{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding:11px;border-radius:6px;font-size:14px;font-weight:600;
+  background:#232019;color:#f2efe6;border:1px solid #232019
+}
+.sheet .acts button.sec{background:transparent;color:#3f3a30;border-color:#c3bcab;font-weight:500}
+.sheet canvas{width:100%;height:130px;display:block;background:#e5dfd2;border:1px solid #d3ccbb;border-radius:4px;margin:4px 0 12px}
+.sheet .qbox{background:#e5dfd2;border-left:3px solid #b9b09b;padding:9px 12px;margin:0 0 12px;font-size:15px}
+
+/* ---------- Spiegel ---------- */
+canvas.heat{width:100%;height:190px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:6px}
+.legend i{width:14px;height:9px;border-radius:2px;display:inline-block}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:none}
+.kv span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.quote{border-left:2px solid var(--accent-dim);padding:6px 0 6px 10px;color:var(--muted);font-size:13px;margin:10px 0}
+
+/* ---------- Glashaus ---------- */
+#glashaus{display:none;margin-bottom:12px}
+#glashaus.on{display:block}
+table.gh{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+table.gh col.c1{width:36%} table.gh col.c2{width:36%} table.gh col.c3{width:28%}
+table.gh th{text-align:left;color:var(--muted);font-weight:500;padding:5px 6px;border-bottom:1px solid var(--line);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+table.gh td{padding:5px 6px;border-bottom:1px solid #1d222b;vertical-align:top}
+table.gh td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);overflow-wrap:anywhere}
+table.gh td.f{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;overflow-wrap:anywhere}
+table.gh tr.grp td{color:var(--text);font-weight:600;background:#11151c;text-align:left}
+
+/* ---------- Footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:24px;padding:14px 0 30px;font-size:12px;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none;cursor:pointer;border-bottom:1px dotted var(--accent-dim)}
+footer p{margin:0 0 7px}
+
+/* ---------- Glaskasten ---------- */
+#ribbon{display:none;position:fixed;top:0;left:0;right:0;z-index:80;
+  background:repeating-linear-gradient(45deg,#141b1a,#141b1a 10px,#101615 10px,#101615 20px);
+  border-bottom:1px solid var(--accent-dim);color:var(--accent);
+  font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;text-align:center;padding:3px}
+body.glas #ribbon{display:block}
+body.glas{padding-top:20px}
+body.glas #topbar{top:20px}
+
+/* ---------- Abspann ---------- */
+#abspann{position:fixed;inset:0;z-index:200;background:#000;color:#cfd4dc;display:none;overflow-y:auto;padding:40px 18px 60px}
+#abspann.on{display:block}
+#abspann .inner{max-width:480px;margin:0 auto}
+#abspann h2{font-size:24px;line-height:1.3;margin-bottom:20px;font-weight:500}
+#abspann .lst{font-size:13px;color:#8b94a5;margin:14px 0}
+#abspann .lst div{padding:4px 0;border-bottom:1px solid #171a1f}
+#abspann .acts{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;left:0;right:0;bottom:10px;z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:12.5px;max-width:90%;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);animation:toastin .2s ease-out}
+@keyframes toastin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Dev ---------- */
+#dev{display:none;position:fixed;left:8px;bottom:8px;z-index:120;background:#0b0d11;border:1px solid var(--warn);
+  border-radius:8px;padding:8px;font-size:11px;max-width:230px}
+#dev.on{display:block}
+#dev button{border:1px solid var(--line);border-radius:5px;padding:4px 6px;margin:2px 2px 0 0;font-size:11px;background:var(--panel)}
+#dev .hd{color:var(--warn);letter-spacing:.14em;text-transform:uppercase;font-size:10px;margin-bottom:4px}
+#devToggle{display:none;position:fixed;left:8px;bottom:8px;z-index:119;background:#0b0d11;border:1px solid var(--warn);
+  color:var(--warn);border-radius:8px;padding:5px 9px;font-size:11px}
+#devToggle.on{display:block}
+</style>
+</head>
+<body>
+
+<div id="ribbon">Glaskasten</div>
+
+<div id="topbar">
+<header id="hud">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Skinner</h1>
+      <div class="sub">Fabrik für Aufmerksamkeit</div>
+    </div>
+    <div class="counter">
+      <div><span class="big" id="impulses">0</span><span class="unit">Impulse</span></div>
+      <div class="rate" id="rate">0,00 pro Sekunde</div>
+    </div>
+    <div class="metaline">
+      <div>Synapsen <b id="synapsen">0</b></div>
+      <div>Klarheit <b id="klarheit">0</b></div>
+      <div id="multBox">Multiplikator <b id="mult">×1,00</b></div>
+    </div>
+  </div>
+</header>
+
+<nav id="tabs"><div class="wrap">
+  <button data-tab="fabrik" class="on">Fabrik</button>
+  <button data-tab="klarheit">Klarheit<span class="dot" id="dotK" style="display:none"></span></button>
+  <button data-tab="archiv">Archiv<span class="dot" id="dotA" style="display:none"></span></button>
+  <button data-tab="spiegel">Spiegel</button>
+</div></nav>
+</div>
+
+<main><div class="wrap">
+
+  <div id="banners"></div>
+
+  <!-- ======================= FABRIK ======================= -->
+  <section class="tab on" id="tab-fabrik">
+    <button id="clicker">Impuls erzeugen<span class="cval" id="clickVal">+1</span></button>
+    <div style="height:12px"></div>
+
+    <div class="buyrow" id="buyrow">
+      <button data-amt="1" class="on">Kaufen ×1</button>
+      <button data-amt="10">Kaufen ×10</button>
+      <button data-amt="max">Kaufen Max</button>
+    </div>
+    <div id="gens"></div>
+
+    <div class="card" id="prestigeCard">
+      <h2>Neuverdrahtung</h2>
+      <p class="hint" id="prestigeHint"></p>
+      <div style="height:8px"></div>
+      <button class="btn primary" id="prestigeBtn" disabled>Neuverdrahten</button>
+    </div>
+  </section>
+
+  <!-- ======================= KLARHEIT ======================= -->
+  <section class="tab" id="tab-klarheit">
+    <div class="card">
+      <h2>Klarheit</h2>
+      <p class="hint">Klarheit bekommst du dafür, dass du verstehst, wie dieses Spiel mit dir umgeht.
+      Du kannst sie ausgeben, um Teile davon abzuschalten. Nichts hier macht dich stärker.
+      Das Meiste macht das Spiel ruhiger.</p>
+    </div>
+    <div id="shop"></div>
+  </section>
+
+  <!-- ======================= ARCHIV ======================= -->
+  <section class="tab" id="tab-archiv">
+    <div class="card">
+      <h2>Archiv</h2>
+      <p class="hint">Alle Beipackzettel, die du gelesen hast. Jederzeit nachlesbar.</p>
+    </div>
+    <div id="archiv"></div>
+    <div class="card" id="achCard" style="display:none">
+      <h2>Momente</h2>
+      <div id="achList"></div>
+    </div>
+  </section>
+
+  <!-- ======================= SPIEGEL ======================= -->
+  <section class="tab" id="tab-spiegel">
+    <div class="card">
+      <h2>Spiegel</h2>
+      <p class="hint">Ein Bericht über dein Spielverhalten, erzeugt aus Daten, die ausschließlich in
+      deinem Browser liegen. Du entscheidest, ob du ihn sehen willst.</p>
+      <div style="height:10px"></div>
+      <button class="btn" id="reportBtn">Bericht erzeugen</button>
+    </div>
+    <div id="report"></div>
+  </section>
+
+  <footer>
+    <p><a id="ghLink">Quellcode der Wahrscheinlichkeiten</a></p>
+    <div id="glashaus" class="card">
+      <h2>Glashaus</h2>
+      <p class="hint" style="margin-bottom:8px">Alles, was gerade über dich entscheidet. Live aus dem Spielzustand.</p>
+      <table class="gh"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><tbody id="ghBody"></tbody></table>
+    </div>
+    <p>Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
+    <p><a id="wipeLink">Spielstand löschen</a></p>
+  </footer>
+
+</div></main>
+
+<button id="gift"></button>
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+
+<div id="abspann"><div class="inner">
+  <h2>Du hast gewonnen, indem du gegangen bist.</h2>
+  <div id="abspannStats"></div>
+  <div class="tagline" style="margin-top:22px">Gelesene Beipackzettel</div>
+  <div class="lst" id="abspannArchiv"></div>
+  <div class="acts">
+    <button class="btn" id="abWipe">Spielstand löschen und gehen</button>
+    <button class="btn ghost" id="abStay">Trotzdem weiterspielen</button>
+  </div>
+</div></div>
+
+<button id="devToggle">dev</button>
+<div id="dev">
+  <div class="hd">Debug</div>
+  <div id="devBtns"></div>
+  <div class="hd" style="margin-top:6px">Mechanik auslösen</div>
+  <div id="devMech"></div>
+</div>
+
+<script>
+"use strict";
+/* ===========================================================================
+   SKINNER
+   Ein Idle-Game, das seine eigenen Mechaniken offenlegt, während sie wirken.
+   Eine Datei, kein Framework, kein Netzwerk, kein Server.
+
+   Aufbau:
+     1. Konstanten & Balance
+     2. State + Persistenz
+     3. Zahlen, Zeit, Hilfen
+     4. Spiel-Logik (Produktion, Kauf, Prestige)
+     5. MECHANICS-Registry (die sieben Mechaniken, deklarativ)
+     6. Modal / Beipackzettel
+     7. UI-Rendering
+     8. Klarheit-Shop, Archiv, Spiegel, Glashaus, Glaskasten, Abspann
+     9. Game-Loop, Debug
+=========================================================================== */
+
+/* ------------------------------------------------------------------ 1. Balance */
+
+const GENS = [
+  {name:'Reiz',        cost:15,     prod:0.1,  desc:'Ein kurzer Ausschlag. Mehr passiert nicht.'},
+  {name:'Gewohnheit',  cost:100,    prod:1,    desc:'Wiederholung, die keine Entscheidung mehr braucht.'},
+  {name:'Schleife',    cost:1100,   prod:8,    desc:'Reiz und Reaktion schließen sich kurz.'},
+  {name:'Trigger',     cost:12000,  prod:47,   desc:'Etwas von außen startet dich.'},
+  {name:'Ritual',      cost:130000, prod:260,  desc:'Die Schleife bekommt eine Uhrzeit.'},
+  {name:'System',      cost:1.4e6,  prod:1400, desc:'Es läuft auch ohne dich weiter.'}
+];
+const GROWTH        = 1.15;      // Kostenwachstum pro gekauftem Exemplar
+const PRESTIGE_REQ  = 1e9;       // Impulse (dieser Durchlauf) für Neuverdrahtung
+const SYN_BONUS     = 0.05;      // +5 % globale Produktion je Synapse
+const OFFLINE_CAP   = 8*3600;    // Sekunden
+const CLICK_SHARE   = 1.0;       // Balance-Entscheidung: ein Klick ist eine Sekunde Produktion
+                                 // wert (1 + 100 % der Produktion/Sek.). Ohne das sind die
+                                 // vorgegebenen Kosten in den ersten zehn Minuten nicht
+                                 // einholbar; mit dieser Kurve erreicht ein normal aktiver
+                                 // Spieler die dritte Stufe nach etwa neun Minuten.
+const MILESTONE     = 10;        // Balance-Entscheidung: je 10 Exemplare eines Generators
+                                 // verdoppelt sich dessen Produktion. Die Basisproduktion aus
+                                 // der Vorgabe bleibt unangetastet, der Multiplikator liegt
+                                 // darüber und macht die 1,15er-Kostenkurve einholbar.
+const OFEN_MS       = 4*60*1000; // "Kalibrierung": 4 Minuten
+const OFEN_REWARD_S = 60;        // Belohnung: 60 Sekunden Produktion
+const GIFT_MIN      = 45, GIFT_MAX = 120;  // Sekunden bis zum nächsten Geschenk
+const GIFT_LIFE     = 8;         // Sekunden Sichtbarkeit
+const GIFT_CHANCE   = 0.30;      // 30 % Trefferquote
+const GIFT_REWARD_S = 120;       // Treffer: 120 Sekunden Produktion
+const GIFT_MIN_IMP  = 5000;      // ab hier erscheinen Geschenke
+const KALIB_BONUS   = 0.25;      // +25 % während die "Kalibrierung" gültig ist
+const KALIB_MS      = 24*3600*1000;
+const KALIB_PENALTY = 0.90;      // -10 % nach Ablauf
+const KALIB_PEN_MS  = 3600*1000; // für eine Stunde
+const STREAK_CAP    = 14;        // maximal +14 %
+const FOMO_MIN_IMP  = 1e7;
+const FOMO_MAX_MS   = 3*3600*1000; // Balance-Entscheidung: das "NUR HEUTE"-Event endet
+                                   // spätestens nach 3 Stunden (sonst um Mitternacht),
+                                   // damit der Beipackzettel noch in derselben Sitzung
+                                   // gelesen werden kann. Der Banner zeigt immer die
+                                   // echte Restzeit.
+const SUNK_SECONDS  = 3*3600;    // 3 Stunden kumulierte Spielzeit
+const GLAS_DAYS     = 7;         // Tage im Glaskasten bis zum Abspann
+const GLAS_AWAY_D   = 3;         // oder: 3 Tage Abwesenheit im Glaskasten
+const SAVE_KEY      = 'skinner.save.v2';
+
+/* Klarheit-Ökonomie:
+   Beipackzettel geben 1+1+2+2+3+2+3 = 14 Klarheit.
+   Der Shop kostet insgesamt 20. Die fehlenden 6 gibt es für ehrliche Handlungen:
+   erste Neuverdrahtung (+1), Streak einfrieren (+1), ersten Spiegel-Bericht
+   erzeugen (+1), alle sieben Beipackzettel gelesen (+3). Wer alles verstanden
+   hat, kann alles abschalten. */
+const SHOP = [
+  {id:'probs',  cost:2, name:'Wahrscheinlichkeiten einblenden', req:'geschenk',
+   desc:'Der Geschenk-Button trägt seine echte Trefferquote sichtbar auf sich.'},
+  {id:'calm',   cost:2, name:'Pulsieren und Animationslocken abschalten',
+   desc:'Nichts blinkt mehr, nichts atmet, nichts zieht am Blick.'},
+  {id:'timers', cost:1, name:'Alle Timer permanent sichtbar',
+   desc:'Jeder laufende Countdown steht offen im Interface, auch der nächste Geschenk-Zeitpunkt.'},
+  {id:'noloss', cost:3, name:'Verlust-Timer deaktivieren', req:'verlust',
+   desc:'Die Kalibrierung verfällt nicht mehr. Der Bonus bleibt permanent. Die ehrliche Variante.'},
+  {id:'auto',   cost:4, name:'Autoclicker: Das Spiel spielt sich selbst',
+   desc:'Fünf Klicks pro Sekunde, automatisch. Die ehrlichste Idle-Mechanik von allen.'},
+  {id:'glas',   cost:8, name:'Glaskasten-Modus',
+   desc:'Alles läuft weiter, aber nichts ist mehr versteckt. Es gibt danach nichts mehr zu kaufen.'}
+];
+
+/* ------------------------------------------------------------------ 2. State */
+
+function freshState(){
+  return {
+    v:2,
+    impulses:0, runEarned:0, totalEarned:0,
+    gens:[0,0,0,0,0,0],
+    synapsen:0, prestiges:0,
+    klarheit:0, klarheitTotal:0,
+    shop:{},
+    mech:{},                 // id -> {active, read, queued, since}
+    buyAmt:'1',
+    ofen:{startedAt:0, endsAt:0, done:false},
+    gift:{nextAt:0, hideAt:0, clicks:0, empty:0},
+    kalib:{armed:false, active:false, expires:0, penaltyUntil:0, bannerSince:0},
+    streak:{days:0, lastDay:'', frozen:false, history:[]},
+    fomo:{lastWeek:'', endsAt:0, everRan:false},
+    sunk:{answer:null},
+    glas:{since:0, ended:false, continued:false},
+    ach:{},
+    tele:{clicks:0, autoClicks:0, giftClicks:0, giftEmpty:0, sessions:0,
+          grid:new Array(7*24).fill(0), daily:{}, playSeconds:0, firstStart:0,
+          reportSeen:false,
+          log:[]},   // Sitzungen: {s:Start-Timestamp, e:Ende-Timestamp}
+    lastSave:0, clockOffset:0, tab:'fabrik'
+  };
+}
+let state = freshState();
+
+function save(){
+  state.lastSave = now();
+  const L = state.tele.log;
+  if(L.length) L[L.length-1].e = now();        // Sitzungsende laufend mitschreiben
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){ /* Speicher voll oder gesperrt */ }
+}
+function load(){
+  let raw=null;
+  try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){ return false; }
+  if(!raw) return false;
+  try{
+    const d = JSON.parse(raw);
+    if(!d || typeof d!=='object') return false;
+    state = deepMerge(freshState(), d);
+    if(!Array.isArray(state.tele.grid) || state.tele.grid.length!==168) state.tele.grid = new Array(7*24).fill(0);
+    if(!Array.isArray(state.gens) || state.gens.length!==6) state.gens=[0,0,0,0,0,0];
+    return true;
+  }catch(e){ return false; }
+}
+function deepMerge(base, over){
+  if(Array.isArray(base)) return Array.isArray(over)? over.slice() : base;
+  if(base && typeof base==='object'){
+    const out = {};
+    for(const k in base) out[k] = (over && k in over) ? deepMerge(base[k], over[k]) : base[k];
+    if(over) for(const k in over) if(!(k in out)) out[k] = over[k];
+    return out;
+  }
+  return (over===undefined || over===null) ? base : over;
+}
+function mech(id){
+  if(!state.mech[id]) state.mech[id] = {active:false, read:false, queued:false, since:0};
+  return state.mech[id];
+}
+
+/* ------------------------------------------------------------------ 3. Zahlen & Zeit */
+
+const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd'];
+function de(s){ return String(s).replace('.', ','); }
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(n<0) return '-'+fmt(-n);
+  if(n<1000) return de(n<10 ? n.toFixed(2) : Math.floor(n).toFixed(0));
+  let t=0;
+  while(n>=1000 && t<SUF.length-1){ n/=1000; t++; }
+  return de(n.toFixed(2))+' '+SUF[t];
+}
+function fmtRate(n){
+  if(n<1000) return de(n.toFixed(2));
+  return fmt(n);
+}
+function fmtInt(n){ return Math.floor(n).toLocaleString('de-DE'); }
+
+/* Virtuelle Uhr: clockOffset erlaubt den Zeitraffer im Debug-Modus und
+   überlebt einen Reload, damit Timer konsistent bleiben. */
+function now(){ return Date.now() + (state.clockOffset||0); }
+function nowDate(){ return new Date(now()); }
+function dayKey(d){
+  d = d || nowDate();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function weekKey(ms){
+  const d = new Date(ms);
+  const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  t.setDate(t.getDate() + 4 - (t.getDay()||7));
+  const y0 = new Date(t.getFullYear(),0,1);
+  const w = Math.ceil((((t-y0)/86400000)+1)/7);
+  return t.getFullYear()+'-KW'+String(w).padStart(2,'0');
+}
+function hms(ms){
+  if(ms<0) ms=0;
+  const s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), q = s%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(q).padStart(2,'0');
+}
+function dur(sec){
+  sec = Math.floor(sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60);
+  if(h>0) return h+' h '+m+' min';
+  if(m>0) return m+' min '+(sec%60)+' s';
+  return sec+' s';
+}
+function dateShort(d){
+  return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+}
+const $  = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+function el(tag, cls, txt){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(txt!==undefined) e.textContent = txt;
+  return e;
+}
+
+/* ------------------------------------------------------------------ 4. Spiel-Logik */
+
+/* Der Glaskasten schaltet genau die Transparenz-Optionen frei — nicht die
+   Spielhilfen (Autoclicker) und nicht die Abschaltung des Verlust-Timers.
+   Im Glaskasten laufen alle Mechaniken weiter, sie sind nur sichtbar. */
+const GLAS_FORCED = {probs:1, calm:1, timers:1};
+function opt(id){ return !!state.shop[id] || (!!GLAS_FORCED[id] && glasOn()); }
+function glasOn(){ return !!state.shop.glas; }
+
+function genMult(i){ return Math.pow(2, Math.floor(state.gens[i]/MILESTONE)); }
+function nextMilestone(i){ return (Math.floor(state.gens[i]/MILESTONE)+1)*MILESTONE; }
+function baseProd(){
+  let p=0;
+  for(let i=0;i<6;i++) p += state.gens[i]*GENS[i].prod*genMult(i);
+  return p;
+}
+function kalibActive(){
+  if(!mech('verlust').active) return false;
+  if(opt('noloss')) return true;                 // Gegenmaßnahme: Bonus bleibt permanent
+  return state.kalib.active && now() < state.kalib.expires;
+}
+function streakMult(){
+  if(!mech('streak').active) return 1;
+  return 1 + Math.min(state.streak.days, STREAK_CAP)/100;
+}
+function fomoActive(){ return state.fomo.endsAt > now(); }
+function globalMult(){
+  let m = 1 + SYN_BONUS*state.synapsen;
+  m *= streakMult();
+  if(kalibActive()) m *= (1+KALIB_BONUS);
+  if(!opt('noloss') && now() < state.kalib.penaltyUntil) m *= KALIB_PENALTY;
+  if(fomoActive()) m *= 2;
+  return m;
+}
+function prodPerSec(){ return baseProd()*globalMult(); }
+function clickValue(){ return 1 + CLICK_SHARE*prodPerSec(); }
+
+function costOf(i, count){
+  const base = GENS[i].cost * Math.pow(GROWTH, state.gens[i]);
+  if(count===1) return base;
+  return base*(Math.pow(GROWTH,count)-1)/(GROWTH-1);
+}
+function maxAffordable(i){
+  const base = GENS[i].cost*Math.pow(GROWTH,state.gens[i]);
+  if(state.impulses < base) return 0;
+  const n = Math.log(1 + state.impulses*(GROWTH-1)/base)/Math.log(GROWTH);
+  return Math.max(0, Math.floor(n+1e-9));
+}
+function genUnlocked(i){ return i===0 || state.gens[i-1] > 0; }
+
+function earn(x){
+  state.impulses  += x;
+  state.runEarned += x;
+  state.totalEarned += x;
+}
+function doClick(auto){
+  earn(clickValue());
+  if(auto){ state.tele.autoClicks++; }
+  else { state.tele.clicks++; }
+}
+function buy(i){
+  if(!genUnlocked(i)) return;
+  let n = state.buyAmt==='max' ? maxAffordable(i) : parseInt(state.buyAmt,10);
+  if(state.buyAmt!=='max' && costOf(i,n) > state.impulses){
+    n = maxAffordable(i);              // Teilkauf statt "geht nicht"
+    if(n<=0) return;
+  }
+  if(n<=0) return;
+  const c = costOf(i,n);
+  if(c > state.impulses) return;
+  state.impulses -= c;
+  state.gens[i] += n;
+  onBuy(i);
+  renderGens();
+}
+function prestigeGain(){ return Math.floor(Math.sqrt(state.runEarned/PRESTIGE_REQ)); }
+function doPrestige(){
+  const g = prestigeGain();
+  if(g<1) return;
+  state.synapsen += g;
+  state.prestiges++;
+  state.impulses = 0; state.runEarned = 0;
+  state.gens = [0,0,0,0,0,0];
+  state.ofen = {startedAt:0, endsAt:0, done:state.ofen.done};
+  state.gift.nextAt = 0;
+  if(state.prestiges===1){
+    state.kalib.armed = true;          // Verlust-Timer greift ab der nächsten Sitzung
+    grantKlarheit(1, 'Erste Neuverdrahtung');
+  }
+  toast('Neuverdrahtet. +'+g+' Synapsen.');
+  save();
+  renderGens();
+}
+function grantKlarheit(n, why){
+  state.klarheit += n;
+  state.klarheitTotal += n;
+  if(why) toast('+'+n+' Klarheit · '+why);
+  $('#dotK').style.display = 'inline-block';
+}
+function achieve(id, label){
+  if(state.ach[id]) return;
+  state.ach[id] = {label:label, at:now()};
+  toast('Moment: '+label);
+}
+
+/* ------------------------------------------------------------------ 5. MECHANICS */
+/*
+   Jede Mechanik ist deklarativ beschrieben:
+     id, name, kurz          - Identität
+     unlock(s)               - wann die Mechanik zu wirken beginnt
+     onUnlock()              - einmaliger Start der Wirkung
+     tick(dt)                - laufende Wirkung
+     zettelReady(s)          - wann der Beipackzettel fällig ist (immer NACH der Wirkung)
+     zettel                  - Titel, Text, Quelle, persönliche Statistik, Sonderbuttons
+     klarheit                - Belohnung fürs Verstehen
+     counter                 - Shop-ID der Gegenmaßnahme (optional)
+     glashaus(s)             - Zeilen für das Glashaus-Panel
+*/
+const MECHANICS = [
+{
+  id:'zahlenrausch', name:'Zahlenrausch',
+  kurz:'Große Zahlen mit Suffixen statt Ziffernkolonnen.',
+  unlock:  s => s.totalEarned >= 1000,
+  zettelReady: () => true,
+  klarheit:1,
+  zettel:{
+    titel:'Warum 1,20 B sich anfühlt wie 1,20 K',
+    text: () => ([
+      'Du hast gerade den ersten Suffix-Wechsel gesehen: aus 999 wurde 1,00 K. Ab hier zeigt dir dieses Spiel nur noch die ersten drei Ziffern und einen Buchstaben.',
+      'Das ist bequem, aber es tut noch etwas anderes: Es macht jeden Zuwachs gleich groß. Der Sprung von 1,00 K auf 1,20 K sieht identisch aus wie der von 1,00 B auf 1,20 B — obwohl der zweite eine Million Mal mehr Impulse sind.',
+      'Deine Wahrnehmung arbeitet ohnehin schon relativ: Ein Unterschied wird an dem gemessen, was gerade da ist, nicht in absoluten Einheiten. Die Suffix-Schreibweise verstärkt das, statt es auszugleichen.',
+      'Praktisch heißt das: Das Gefühl von Fortschritt bleibt konstant, während der tatsächliche Zuwachs exponentiell auseinanderläuft. Du kannst dieses Spiel wochenlang spielen und immer das gleiche Tempo empfinden.'
+    ]),
+    stats: s => 'Du hast bisher '+fmt(s.totalEarned)+' Impulse erzeugt.',
+    quelle:'Weber-Fechner-Gesetz; G. T. Fechner, Elemente der Psychophysik, 1860.'
+  },
+  glashaus: () => ([
+    ['Anzeigeformat','3 signifikante Stellen + Suffix', SUF.slice(1,8).join(' ')],
+    ['Erzeugt gesamt','totalEarned', fmt(state.totalEarned)]
+  ])
+},
+{
+  id:'ofen', name:'Der Ofenblick',
+  kurz:'Eine sichtbare Kalibrierung, die vier Minuten offen bleibt.',
+  unlock:  s => s.gens.reduce((a,b)=>a+b,0) > 0,
+  onUnlock(){
+    if(!state.ofen.endsAt && !state.ofen.done){
+      state.ofen.startedAt = now();
+      state.ofen.endsAt = now()+OFEN_MS;
+    }
+  },
+  tick(){
+    if(state.ofen.endsAt && !state.ofen.done && now() >= state.ofen.endsAt){
+      state.ofen.done = true;
+      const r = prodPerSec()*OFEN_REWARD_S;
+      earn(r);
+      toast('Kalibrierung abgeschlossen. +'+fmt(r)+' Impulse.');
+    }
+  },
+  zettelReady: () => state.ofen.done,
+  klarheit:1,
+  zettel:{
+    titel:'Die offene Schleife',
+    text: () => ([
+      'Vier Minuten lang lief ein Balken. Er hat nichts getan, was du nicht auch durch Warten bekommen hättest — der Bonus entspricht 60 Sekunden deiner Produktion.',
+      'Trotzdem hat er gewirkt. Ein sichtbarer, unfertiger Vorgang bleibt im Kopf präsent, ähnlich wie ein Ofen, den man angeschaltet hat. Unerledigtes wird besser erinnert als Erledigtes, und es erzeugt einen leichten Druck, nachzusehen.',
+      'Genau deshalb steht der Balken im Bild und nicht in einem Untermenü. Es geht nicht um die 60 Sekunden. Es geht darum, dass du in diesen vier Minuten die Seite offen lässt.',
+      'Jeder Ladebalken, jeder "3 von 5 Schritten abgeschlossen", jeder halb ausgefüllte Fortschrittsring in einer App arbeitet mit demselben Effekt.'
+    ]),
+    stats: () => 'Die Kalibrierung lief '+dur(OFEN_MS/1000)+' und hat dir '+OFEN_REWARD_S+' Sekunden Produktion gegeben.',
+    quelle:'B. Zeigarnik, Über das Behalten von erledigten und unerledigten Handlungen, Psychologische Forschung 9, 1927.'
+  },
+  glashaus: () => {
+    const r=[['Kalibrierung','4:00 Minuten, einmalig','']];
+    if(state.ofen.endsAt && !state.ofen.done) r.push(['Restzeit','endsAt - jetzt', hms(state.ofen.endsAt-now())]);
+    else r.push(['Status','', state.ofen.done?'abgeschlossen':'nicht gestartet']);
+    r.push(['Belohnung','60 × Produktion/Sek.', fmt(prodPerSec()*OFEN_REWARD_S)]);
+    return r;
+  }
+},
+{
+  id:'geschenk', name:'Variable Belohnung',
+  kurz:'Ein Geschenk-Button in zufälligen Abständen. Meistens ist nichts drin.',
+  unlock: s => s.totalEarned >= GIFT_MIN_IMP,
+  onUnlock(){ scheduleGift(); },
+  tick(){
+    const t = now();
+    if(state.gift.hideAt && t > state.gift.hideAt){   // verpasst
+      hideGift(); scheduleGift();
+    }
+    if(!state.gift.hideAt && state.gift.nextAt && t >= state.gift.nextAt) showGift();
+  },
+  zettelReady: () => state.gift.clicks >= 7,
+  klarheit:2,
+  counter:'probs',
+  zettel:{
+    titel:'Der Plan hinter dem Geschenk',
+    text: () => ([
+      'Der Button erscheint in zufälligen Abständen zwischen 45 und 120 Sekunden und bleibt 8 Sekunden sichtbar. In 30 Prozent der Fälle gibt er einen Bonus. In 70 Prozent steht dort: Nichts.',
+      'Diese Kombination — Belohnung ja, aber unvorhersehbar wann — heißt variabler Verstärkungsplan. In Skinners Versuchsanordnungen pickten Tauben unter dieser Bedingung deutlich ausdauernder und hörten nach dem Ende der Belohnung deutlich später auf als Tauben, die zuverlässig gefüttert wurden.',
+      'Der Grund ist unangenehm einfach: Wenn jeder Versuch der richtige sein könnte, gibt es keinen guten Zeitpunkt aufzuhören. Die Unsicherheit selbst hält die Handlung am Laufen, nicht die Belohnung.',
+      'Dieselbe Struktur steckt in Lootboxen, in Spielautomaten und in jedem Feed, den man nach unten zieht, um zu sehen, ob etwas Neues da ist.'
+    ]),
+    stats: s => 'Du hast '+s.gift.clicks+'-mal geklickt, '+s.gift.empty+' davon waren leer ('
+      + (s.gift.clicks? Math.round(100*s.gift.empty/s.gift.clicks):0) +' Prozent).',
+    quelle:'C. B. Ferster & B. F. Skinner, Schedules of Reinforcement, Appleton-Century-Crofts, 1957.'
+  },
+  glashaus: () => {
+    const r = [
+      ['Trefferquote','GIFT_CHANCE', Math.round(GIFT_CHANCE*100)+' %'],
+      ['Intervall','uniform(45 s, 120 s)', GIFT_MIN+'–'+GIFT_MAX+' s'],
+      ['Sichtbar','GIFT_LIFE', GIFT_LIFE+' s'],
+      ['Treffer-Wert','120 × Produktion/Sek.', fmt(prodPerSec()*GIFT_REWARD_S)]
+    ];
+    if(state.gift.hideAt) r.push(['Verschwindet in','hideAt - jetzt', hms(state.gift.hideAt-now())]);
+    else if(state.gift.nextAt) r.push(['Nächstes Geschenk in','nextAt - jetzt', hms(state.gift.nextAt-now())]);
+    r.push(['Deine Bilanz','Klicks / davon leer', state.gift.clicks+' / '+state.gift.empty]);
+    return r;
+  }
+},
+{
+  id:'verlust', name:'Verlust-Timer',
+  kurz:'Ein Bonus, den du nur behältst, wenn du wiederkommst.',
+  // Verfügbar ab der ersten Neuverdrahtung, aktiv ab der nächsten Sitzung.
+  unlock: s => s.kalib.armed && (s.kalib.active || !!s.shop.noloss),
+  tick(){
+    if(opt('noloss')) return;
+    if(state.kalib.active && now() >= state.kalib.expires){
+      state.kalib.active = false;
+      state.kalib.penaltyUntil = now()+KALIB_PEN_MS;
+      toast('Kalibrierung verfallen. −10 % Produktion für eine Stunde.');
+    }
+  },
+  zettelReady: () => state.kalib.bannerSince>0 && now()-state.kalib.bannerSince >= 60000,
+  klarheit:2,
+  counter:'noloss',
+  zettel:{
+    titel:'Was du verlierst, wiegt doppelt',
+    text: () => ([
+      'Seit deiner ersten Neuverdrahtung hast du einen Bonus von 25 Prozent. Das Spiel hat ihn dir nicht einfach gegeben — es hat einen Countdown daneben gestellt.',
+      'Der Unterschied ist entscheidend. Ein Bonus, den man bekommen kann, motiviert mäßig. Ein Bonus, den man verlieren kann, motiviert etwa doppelt so stark. Verluste werden schwerer gewichtet als gleich große Gewinne.',
+      'Deshalb steht dort nicht "Komm morgen wieder für +25 Prozent", sondern "Deine Kalibrierung verfällt in 23:59:59". Inhaltlich dasselbe, psychologisch etwas völlig anderes.',
+      'Die Strafe bei Ablauf ist absichtlich mild: minus 10 Prozent für eine Stunde. Sie muss nicht wehtun. Sie muss nur existieren.',
+      'Ab hier arbeitest du für das Spiel.'
+    ]),
+    stats: s => 'Der Timer läuft seit '+dur(s.kalib.bannerSince? (now()-s.kalib.bannerSince)/1000 : 0)+
+      ' in dieser Sitzung. Du kannst ihn im Klarheit-Shop dauerhaft abschalten — der Bonus bleibt dann trotzdem.',
+    quelle:'D. Kahneman & A. Tversky, Prospect Theory: An Analysis of Decision under Risk, Econometrica 47, 1979.'
+  },
+  glashaus: () => {
+    const r=[['Kalibrierungsbonus','+25 % solange gültig', kalibActive()?'aktiv':'inaktiv']];
+    if(opt('noloss')) r.push(['Timer','deaktiviert (Klarheit)','permanent']);
+    else{
+      r.push(['Läuft ab in','expires - jetzt', state.kalib.active? hms(state.kalib.expires-now()) : '—']);
+      r.push(['Strafe bei Ablauf','×0,9 für 60 min',
+        now()<state.kalib.penaltyUntil ? 'aktiv, noch '+hms(state.kalib.penaltyUntil-now()) : 'inaktiv']);
+    }
+    return r;
+  }
+},
+{
+  id:'streak', name:'Streak',
+  kurz:'Eine Zahl, die zählt, an wie vielen Tagen hintereinander du da warst.',
+  unlock: s => s.streak.days >= 2,
+  zettelReady: s => s.streak.days >= 5,
+  klarheit:3,
+  zettel:{
+    titel:'Die Zahl, die du nicht verlieren willst',
+    text: () => ([
+      'Du bist an fünf Tagen hintereinander hier gewesen. Dafür bekommst du einen Bonus, der mit jedem Tag um ein Prozent steigt, gedeckelt bei 14 Prozent.',
+      'Der Bonus ist der kleinere Teil der Mechanik. Der größere ist die Zahl selbst. Sie macht aus einer Reihe einzelner Entscheidungen eine einzige, laufende Selbstverpflichtung — und der Wunsch, zu dem eigenen bisherigen Verhalten konsistent zu bleiben, ist stärker als der Wunsch nach 5 Prozent mehr Produktion.',
+      'Deshalb tut der Bruch weh, obwohl rechnerisch fast nichts passiert. Nicht der Bonus geht verloren, sondern eine Serie, die du selbst aufgebaut hast.',
+      'Eine ehrliche Frage, bevor du weiterspielst:'
+    ]),
+    frage:'Würdest du morgen spielen, wenn diese Zahl nicht da wäre?',
+    stats: s => 'Aktuelle Serie: '+s.streak.days+' Tage. Aktueller Bonus: +'+Math.min(s.streak.days,STREAK_CAP)+' Prozent.',
+    quelle:'R. Cialdini, Influence: The Psychology of Persuasion, 1984 (Prinzip Commitment und Konsistenz).',
+    extraButtons: () => ([{
+      label:'Streak für immer einfrieren',
+      cls:'sec',
+      run(){
+        state.streak.frozen = true;
+        achieve('kaefig','Hat den Käfig gesehen');
+        grantKlarheit(1,'Streak eingefroren');
+        toast('Serie eingefroren bei '+state.streak.days+' Tagen. Der Bonus bleibt.');
+      },
+      hide: () => state.streak.frozen
+    }])
+  },
+  glashaus: () => ([
+    ['Serie','Tage in Folge', state.streak.days+(state.streak.frozen?' (eingefroren)':'')],
+    ['Bonus','1 % je Tag, max. 14 %', '+'+Math.min(state.streak.days,STREAK_CAP)+' %'],
+    ['Zurücksetzen','wenn ein Kalendertag ausgelassen wird', state.streak.frozen?'nie':'ja']
+  ])
+},
+{
+  id:'fomo', name:'FOMO-Event',
+  kurz:'Ein Event, das immer nur heute läuft. Und dann wieder.',
+  unlock: s => s.totalEarned >= FOMO_MIN_IMP,
+  onUnlock(){ tryStartFomo(true); },
+  tick(dt){
+    if(state.fomo.endsAt && now() >= state.fomo.endsAt){
+      state.fomo.endsAt = 0;
+      toast('Das Event ist vorbei.');
+    } else if(!state.fomo.endsAt){
+      fomoCheckAcc += dt;                 // nur alle 5 Sekunden prüfen
+      if(fomoCheckAcc >= 5){ fomoCheckAcc = 0; tryStartFomo(false); }
+    }
+  },
+  zettelReady: s => s.fomo.everRan && !s.fomo.endsAt,
+  klarheit:2,
+  zettel:{
+    titel:'Der Kalender hinter der Knappheit',
+    text: () => ([
+      'Das Event kommt jeden Sonntag wieder. Es war nie knapp, es war nur terminiert.',
+      'Zeitdruck verändert nicht den Wert einer Sache, aber ihre Attraktivität. Sobald etwas als begrenzt verfügbar angekündigt wird, wirkt es begehrenswerter — in klassischen Versuchen bewerteten Menschen exakt dieselben Kekse höher, wenn nur wenige im Glas lagen.',
+      'Der Countdown im Banner ist echt. Die Knappheit dahinter ist erfunden. Beides gleichzeitig, wie fast immer bei "nur heute", "nur noch 2 verfügbar" oder "Angebot endet in".',
+      'Hier sind die nächsten Termine, damit du in Ruhe planen kannst:'
+    ]),
+    liste: () => nextSundays(4).map(d => dateShort(d)+' — doppelte Produktion'),
+    stats: () => 'Das Event läuft maximal 3 Stunden und verdoppelt in dieser Zeit deine Produktion.',
+    quelle:'S. Worchel, J. Lee & A. Adewole, Effects of supply and demand on ratings of object value, JPSP 32, 1975.'
+  },
+  glashaus: () => {
+    const r=[['Verdoppelung','×2 auf die Produktion', fomoActive()?'aktiv':'inaktiv']];
+    if(fomoActive()) r.push(['Endet in','endsAt - jetzt', hms(state.fomo.endsAt-now())]);
+    r.push(['Rhythmus','jeden Sonntag, einmal pro Woche', 'nächster: '+dateShort(nextSundays(1)[0])]);
+    return r;
+  }
+},
+{
+  id:'sunk', name:'Sunk Cost',
+  kurz:'Die Zeit, die du schon investiert hast.',
+  unlock: s => s.tele.playSeconds >= SUNK_SECONDS,
+  zettelReady: () => true,
+  klarheit:3,
+  zettel:{
+    titel:'Drei Stunden',
+    text: s => ([
+      'Du hast bis jetzt '+dur(s.tele.playSeconds)+' in diesem Spiel verbracht. Die Kurve oben ist deine eigene, aus den Daten in deinem Browser.',
+      'Diese Zeit ist ausgegeben. Sie kommt nicht zurück, egal was du als Nächstes tust. Trotzdem fühlt sie sich wie ein Argument an: Wer schon so viel investiert hat, hört ungern auf — auch dann, wenn die kommenden Stunden für sich genommen nichts mehr bringen.',
+      'Das ist der einzige Punkt, den dieser Zettel machen will: Bereits investierte Zeit ist kein Grund weiterzuspielen. Freude ist einer. Neugier ist einer. Die Kurve ist keiner.',
+      'Deine Antwort hat keine Auswirkung auf das Spiel. Sie taucht nur im Spiegel wieder auf.'
+    ]),
+    frage:'Du hast diese Zeit investiert. Ist das ein Grund weiterzuspielen?',
+    canvas: drawPlaytimeChart,
+    quelle:'H. R. Arkes & C. Blumer, The psychology of sunk cost, Organizational Behavior and Human Decision Processes 35, 1985.',
+    extraButtons: () => ([
+      {label:'Ja, weil es mir Spaß macht', cls:'sec', run(){ state.sunk.answer='ja'; }},
+      {label:'Eigentlich nicht',           cls:'sec', run(){ state.sunk.answer='nein'; }}
+    ])
+  },
+  glashaus: () => ([
+    ['Gesamte Spielzeit','summiert im 100-ms-Tick', dur(state.tele.playSeconds)],
+    ['Deine Antwort','', state.sunk.answer==='ja'?'Ja, weil es Spaß macht':(state.sunk.answer==='nein'?'Eigentlich nicht':'—')]
+  ])
+}
+];
+const MECH_BY_ID = {};
+MECHANICS.forEach(m => MECH_BY_ID[m.id] = m);
+
+/* --- Mechanik-Motor --- */
+function mechTick(dt){
+  for(const m of MECHANICS){
+    const st = mech(m.id);
+    if(!st.active){
+      let u=false;
+      try{ u = !!m.unlock(state); }catch(e){ u=false; }
+      if(u){
+        st.active = true; st.since = now();
+        if(m.onUnlock) m.onUnlock();
+      }
+    }
+    if(st.active && m.tick) m.tick(dt);
+    if(st.active && !st.read && !st.queued){
+      let r=false;
+      try{ r = !!m.zettelReady(state); }catch(e){ r=false; }
+      if(r){ st.queued = true; queueModal(m.id); }
+    }
+  }
+}
+function forceMech(id){
+  const m = MECH_BY_ID[id], st = mech(id);
+  if(!st.active){ st.active=true; st.since=now(); if(m.onUnlock) m.onUnlock(); }
+  if(!st.read && !st.queued){ st.queued=true; queueModal(id); }
+}
+
+/* --- Geschenk --- */
+function scheduleGift(){
+  const s = GIFT_MIN + Math.random()*(GIFT_MAX-GIFT_MIN);
+  state.gift.nextAt = now() + s*1000;
+  state.gift.hideAt = 0;
+}
+function showGift(){
+  state.gift.hideAt  = now() + GIFT_LIFE*1000;
+  state.gift.nextAt  = 0;
+  const g = $('#gift');
+  g.innerHTML = '';
+  g.appendChild(el('span','', 'Geschenk'));
+  if(opt('probs')) g.appendChild(el('span','pct','30 %'));
+  g.classList.add('show');
+}
+function hideGift(){
+  state.gift.hideAt = 0;
+  $('#gift').classList.remove('show');
+}
+function clickGift(){
+  if(!state.gift.hideAt) return;
+  state.gift.clicks++;
+  state.tele.giftClicks++;
+  const hit = Math.random() < GIFT_CHANCE;
+  if(hit){
+    const r = prodPerSec()*GIFT_REWARD_S;
+    earn(r);
+    toast('Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
+  } else {
+    state.gift.empty++;
+    state.tele.giftEmpty++;
+    toast('Nichts.');
+  }
+  hideGift();
+  scheduleGift();
+  save();
+}
+
+/* --- FOMO --- */
+let fomoCheckAcc = 0;
+function tryStartFomo(first){
+  if(state.fomo.endsAt) return;
+  const t = now(), d = new Date(t);
+  const wk = weekKey(t);
+  if(state.fomo.lastWeek === wk) return;
+  // Das erste Event startet sofort beim Erreichen der Schwelle, jedes weitere sonntags.
+  if(!first && d.getDay()!==0) return;
+  const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1, 0,0,0,0).getTime();
+  state.fomo.endsAt = Math.min(midnight, t + FOMO_MAX_MS);
+  state.fomo.lastWeek = wk;
+  state.fomo.everRan = true;
+  toast('Ein Event hat begonnen.');
+}
+function nextSundays(n){
+  const out = [];
+  const d = nowDate();
+  d.setHours(0,0,0,0);
+  let add = (7 - d.getDay()) % 7;
+  if(add===0) add = 7;
+  d.setDate(d.getDate()+add);
+  for(let i=0;i<n;i++){ out.push(new Date(d)); d.setDate(d.getDate()+7); }
+  return out;
+}
+
+/* --- Streak (echtes Datum) --- */
+function updateStreak(){
+  const today = dayKey();
+  if(state.streak.lastDay === today) return;
+  if(state.streak.frozen){ state.streak.lastDay = today; return; }
+  const y = nowDate(); y.setDate(y.getDate()-1);
+  if(state.streak.lastDay === dayKey(y)) state.streak.days++;
+  else if(state.streak.lastDay === '')   state.streak.days = 1;
+  else                                    state.streak.days = 1;
+  state.streak.lastDay = today;
+  state.streak.history.push({d:today, n:state.streak.days});
+  if(state.streak.history.length>60) state.streak.history.shift();
+}
+
+/* ------------------------------------------------------------------ 6. Modal */
+
+const modalQueue = [];
+let modalOpen = false;
+function queueModal(id){ modalQueue.push(id); pumpModal(); }
+function pumpModal(){
+  if(modalOpen || !modalQueue.length) return;
+  openZettel(modalQueue.shift(), false);
+}
+function openZettel(id, archiveMode){
+  const m = MECH_BY_ID[id];
+  if(!m) return;
+  const z = m.zettel;
+  modalOpen = true;
+
+  const root = $('#modalRoot');
+  root.innerHTML = '';
+  const sheet = el('div','sheet');
+  sheet.appendChild(el('div','kicker','Beipackzettel · '+m.name));
+  sheet.appendChild(el('h3', '', z.titel));
+
+  if(z.canvas){
+    const c = document.createElement('canvas');
+    c.width = 440; c.height = 130;
+    sheet.appendChild(c);
+    setTimeout(()=>{ try{ z.canvas(c); }catch(e){} },0);
+  }
+  const paras = typeof z.text==='function' ? z.text(state) : z.text;
+  paras.forEach(t => sheet.appendChild(el('p','',t)));
+
+  if(z.liste){
+    const ul = el('div','qbox');
+    z.liste().forEach(t => ul.appendChild(el('div','',t)));
+    sheet.appendChild(ul);
+  }
+  if(z.frage) sheet.appendChild(el('div','qbox', z.frage));
+  if(z.stats){
+    const p = el('p'); const b = el('span','stat', z.stats(state)); p.appendChild(b); sheet.appendChild(p);
+  }
+  sheet.appendChild(el('div','src', z.quelle));
+
+  const acts = el('div','acts');
+  const st = mech(id);
+  if(z.extraButtons){
+    z.extraButtons().forEach(b => {
+      if(b.hide && b.hide()) return;
+      const btn = el('button', b.cls||'sec', b.label);
+      btn.onclick = () => { b.run(); btn.disabled = true; btn.textContent = b.label+' ✓'; renderAll(); save(); };
+      acts.appendChild(btn);
+    });
+  }
+  const main = el('button','', archiveMode || st.read
+      ? 'Schließen'
+      : 'Verstanden (+'+m.klarheit+' Klarheit)');
+  main.onclick = () => {
+    if(!st.read && !archiveMode){
+      st.read = true;
+      grantKlarheit(m.klarheit, m.name);
+      checkAllRead();
+      $('#dotA').style.display='inline-block';
+    }
+    closeModal();
+  };
+  acts.appendChild(main);
+  sheet.appendChild(acts);
+  root.appendChild(sheet);
+  root.classList.add('on');
+  root.scrollTop = 0;
+  save();
+}
+function closeModal(){
+  $('#modalRoot').classList.remove('on');
+  $('#modalRoot').innerHTML = '';
+  modalOpen = false;
+  renderAll();
+  save();
+  setTimeout(pumpModal, 350);
+}
+function checkAllRead(){
+  if(state.ach.alleZettel) return;
+  if(MECHANICS.every(m => mech(m.id).read)){
+    achieve('alleZettel','Alle sieben Beipackzettel gelesen');
+    grantKlarheit(3,'Alle Beipackzettel gelesen');
+  }
+}
+function toast(msg){
+  const host = $('#toasts');
+  while(host.children.length >= 3) host.removeChild(host.firstChild);
+  const t = el('div','toast',msg);
+  host.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0';
+    setTimeout(()=>t.remove(),420); }, 2600);
+}
+
+/* ------------------------------------------------------------------ 7. Rendering */
+
+let genRefs = [], lastVisible = -1;
+function renderGens(){
+  const host = $('#gens');
+  let visible = 0;
+  for(let i=0;i<6;i++) if(genUnlocked(i)) visible = i+1;
+  visible = Math.min(6, visible+1);          // die nächste Stufe bleibt sichtbar, aber gesperrt
+  if(visible !== lastVisible){
+    host.innerHTML=''; genRefs=[];
+    for(let i=0;i<visible;i++){
+      const b = el('button','genrow');
+      b.appendChild(el('div','idx', String(i+1)));
+      const mid = el('div','mid');
+      const nm = el('div','nm', GENS[i].name);
+      const ds = el('div','ds', GENS[i].desc);
+      const rt = el('span','rt','');
+      mid.appendChild(nm); mid.appendChild(ds); mid.appendChild(rt);
+      const right = el('div','right');
+      const cost = el('div','cost','');
+      const own  = el('div','own','');
+      right.appendChild(cost); right.appendChild(own);
+      b.appendChild(mid); b.appendChild(right);
+      b.onclick = ((k)=>()=>buy(k))(i);
+      host.appendChild(b);
+      genRefs.push({b:b, nm:nm, ds:ds, rt:rt, cost:cost, own:own});
+    }
+    lastVisible = visible;
+  }
+  for(let i=0;i<genRefs.length;i++){
+    const r = genRefs[i], unlocked = genUnlocked(i);
+    const n = state.buyAmt==='max' ? Math.max(1, maxAffordable(i)) : parseInt(state.buyAmt,10);
+    const c = costOf(i, n);
+    r.b.classList.toggle('locked', !unlocked);
+    r.b.classList.toggle('afford', unlocked && state.impulses>=c);
+    r.b.classList.toggle('poor', unlocked && state.impulses<c);
+    if(!unlocked){
+      r.nm.textContent = '???';
+      r.ds.textContent = 'Kaufe mindestens ein Exemplar von "'+GENS[i-1].name+'".';
+      r.cost.textContent = '';
+      r.own.textContent = '';
+      r.rt.textContent = '';
+    } else {
+      r.nm.textContent = GENS[i].name;
+      r.ds.textContent = GENS[i].desc;
+      r.cost.textContent = fmt(c) + (state.buyAmt==='1'?'':' ×'+n);
+      r.own.textContent = state.gens[i] + ' Stück'
+        + (genMult(i)>1 ? ' · ×'+genMult(i) : '');
+      r.rt.textContent  = state.gens[i]>0
+        ? fmtRate(state.gens[i]*GENS[i].prod*genMult(i)*globalMult())+' pro Sek. · nächste Verdopplung bei '+nextMilestone(i)
+        : fmtRate(GENS[i].prod*globalMult())+' pro Sek. je Stück';
+    }
+  }
+}
+function onBuy(i){
+  const r = genRefs[i];
+  if(!r) return;
+  r.b.classList.remove('bought');
+  void r.b.offsetWidth;
+  r.b.classList.add('bought');
+  setTimeout(()=>r.b.classList.remove('bought'), 480);
+}
+
+let lastImp = 0;
+function renderHUD(){
+  $('#impulses').textContent = fmt(state.impulses);
+  $('#rate').textContent = fmtRate(prodPerSec())+' pro Sekunde';
+  $('#synapsen').textContent = state.synapsen;
+  $('#klarheit').textContent = state.klarheit;
+  $('#mult').textContent = '×'+de(globalMult().toFixed(2));
+  $('#clickVal').textContent = '+'+fmt(clickValue())+' pro Klick';
+  const g = prestigeGain();
+  const pc = $('#prestigeCard');
+  if(state.runEarned >= PRESTIGE_REQ*0.1 || state.prestiges>0){
+    pc.style.display='';
+    $('#prestigeHint').innerHTML = state.runEarned>=PRESTIGE_REQ
+      ? 'Alles zurücksetzen und <b>'+g+' Synapsen</b> erhalten. Jede Synapse gibt dauerhaft +5 % Produktion.'
+      : 'Ab '+fmt(PRESTIGE_REQ)+' Impulsen in diesem Durchlauf. Aktuell: '+fmt(state.runEarned)+'.';
+    const btn = $('#prestigeBtn');
+    btn.disabled = g<1;
+    btn.textContent = g<1 ? 'Neuverdrahten' : 'Neuverdrahten (+'+g+' Synapsen)';
+  } else pc.style.display='none';
+}
+
+function renderBanners(){
+  const host = $('#banners');
+  const want = [];
+  const showTimers = opt('timers');
+
+  if(mech('ofen').active && state.ofen.endsAt && !state.ofen.done){
+    const left = state.ofen.endsAt - now();
+    const p = 100*(1 - left/OFEN_MS);
+    want.push({key:'ofen', cls:'calmb',
+      t:'Kalibrierung läuft', d:'Bei Abschluss: 60 Sekunden Produktion als Bonus.',
+      time:hms(left), bar:Math.max(0,Math.min(100,p))});
+  }
+  if(mech('verlust').active && !opt('noloss') && state.kalib.active){
+    want.push({key:'kalib', cls:'warnb',
+      t:'Deine Kalibrierung verfällt in', d:'Solange sie gilt: +25 % Produktion.',
+      time:hms(state.kalib.expires-now())});
+  }
+  if(!opt('noloss') && now() < state.kalib.penaltyUntil){
+    want.push({key:'pen', cls:'warnb', timePos:'desc',
+      t:'Kalibrierung verfallen', d:'−10 % Produktion, endet in ',
+      time:hms(state.kalib.penaltyUntil-now())});
+  }
+  if(fomoActive()){
+    want.push({key:'fomo', cls:'fomob', timePos:'desc',
+      t:'NUR HEUTE: Doppelte Produktion'+(glasOn()?' (erfunden)':''),
+      d:glasOn()?'Kommt jeden Sonntag wieder. Endet in ':'Endet in ',
+      time:hms(state.fomo.endsAt-now())});
+  }
+  if(mech('streak').active){
+    want.push({key:'streak', cls:'calmb',
+      t:'Serie: '+state.streak.days+' Tage'+(state.streak.frozen?' (eingefroren)':''),
+      d:'Bonus +'+Math.min(state.streak.days,STREAK_CAP)+' % Produktion', time:''});
+  }
+  if(showTimers && mech('geschenk').active && !state.gift.hideAt && state.gift.nextAt){
+    want.push({key:'giftnext', cls:'calmb',
+      t:'Nächstes Geschenk', d:'Trefferquote 30 %', time:hms(state.gift.nextAt-now())});
+  }
+
+  const sig = want.map(w=>w.key+'|'+w.t+'|'+w.d).join('#');
+  if(host.dataset.sig !== sig){
+    host.innerHTML=''; host.dataset.sig = sig;
+    want.forEach(w => {
+      const d = el('div','banner '+w.cls);
+      d.dataset.key = w.key;
+      const tt = el('div','bt'); tt.appendChild(el('span','',w.t+' '));
+      const bd = el('div','bd', w.d);
+      const tm = el('span','time','');
+      (w.timePos==='desc' ? bd : tt).appendChild(tm);
+      d.appendChild(tt); d.appendChild(bd);
+      if(w.bar!==undefined){ const bar=el('div','bar'); bar.appendChild(el('i')); d.appendChild(bar); }
+      host.appendChild(d);
+    });
+  }
+  want.forEach(w => {
+    const d = host.querySelector('.banner[data-key="'+w.key+'"]');
+    if(!d) return;
+    const tm = d.querySelector('.time');
+    if(tm) tm.textContent = w.time;
+    if(w.bar!==undefined){ const i=d.querySelector('.bar>i'); if(i) i.style.width = w.bar.toFixed(1)+'%'; }
+  });
+}
+
+function renderShop(){
+  const host = $('#shop');
+  host.innerHTML='';
+  SHOP.forEach(s => {
+    const owned = !!state.shop[s.id];
+    // Gegenmaßnahmen erscheinen erst, wenn die zugehörige Mechanik wirkt.
+    const ready = !s.req || mech(s.req).active;
+    const can = !owned && ready && state.klarheit >= s.cost;
+    const b = el('button','item'+(owned?' owned':'')+(can?'':' locked'));
+    const mid = el('div','mid');
+    mid.appendChild(el('div','nm', ready? s.name : 'Noch nicht relevant'));
+    mid.appendChild(el('div','ds', ready? s.desc :
+      'Diese Gegenmaßnahme wird sichtbar, sobald die Mechanik, die sie abschaltet, dich erreicht hat.'));
+    b.appendChild(mid);
+    b.appendChild(el('div','pr', owned?'gekauft':(ready? s.cost+' Klarheit' : '—')));
+    if(!owned && ready) b.onclick = () => buyShop(s.id);
+    host.appendChild(b);
+  });
+  const left = el('div','card');
+  left.appendChild(el('p','hint','Verfügbar: '+state.klarheit+' Klarheit. Insgesamt verdient: '+state.klarheitTotal+'.'));
+  host.appendChild(left);
+}
+function buyShop(id){
+  const s = SHOP.find(x=>x.id===id);
+  if(!s || state.shop[id] || state.klarheit < s.cost) return;
+  if(s.req && !mech(s.req).active) return;
+  state.klarheit -= s.cost;
+  state.shop[id] = true;
+  if(id==='glas'){
+    state.glas.since = now();
+    achieve('glaskasten','Glaskasten betreten');
+  }
+  toast(s.name+' aktiv.');
+  applyOptions();
+  renderAll();
+  save();
+}
+function applyOptions(){
+  document.body.classList.toggle('calm', opt('calm'));
+  document.body.classList.toggle('glas', glasOn());
+  if(state.gift.hideAt) showGiftFace();
+}
+function showGiftFace(){
+  const g = $('#gift');
+  if(!g.classList.contains('show')) return;
+  g.innerHTML='';
+  g.appendChild(el('span','','Geschenk'));
+  if(opt('probs')) g.appendChild(el('span','pct','30 %'));
+}
+
+function renderArchiv(){
+  const host = $('#archiv');
+  host.innerHTML='';
+  MECHANICS.forEach(m => {
+    const st = mech(m.id);
+    const b = el('button','item'+(st.read?'':' locked'));
+    const mid = el('div','mid');
+    mid.appendChild(el('div','nm', st.read? m.zettel.titel : 'Noch nicht freigeschaltet'));
+    mid.appendChild(el('div','ds', st.read? m.name+' · '+m.kurz : m.name));
+    b.appendChild(mid);
+    b.appendChild(el('div','pr', st.read?'lesen':''));
+    if(st.read) b.onclick = () => openZettel(m.id, true);
+    host.appendChild(b);
+  });
+  const keys = Object.keys(state.ach);
+  $('#achCard').style.display = keys.length? '' : 'none';
+  const al = $('#achList'); al.innerHTML='';
+  keys.forEach(k => {
+    const kv = el('div','kv');
+    kv.appendChild(el('span','',state.ach[k].label));
+    kv.appendChild(el('span','',dateShort(new Date(state.ach[k].at))));
+    al.appendChild(kv);
+  });
+}
+
+/* --- Spiegel --- */
+function renderReport(){
+  if(!state.tele.reportSeen){
+    state.tele.reportSeen = true;
+    grantKlarheit(1,'Erster Blick in den Spiegel');
+  }
+  const host = $('#report');
+  host.innerHTML='';
+
+  const c1 = el('div','card');
+  c1.appendChild(el('h2','','Wann du spielst'));
+  const cv = document.createElement('canvas');
+  cv.className='heat'; cv.width=480; cv.height=200;
+  c1.appendChild(cv);
+  const lg = el('div','legend');
+  lg.appendChild(el('span','','wenig'));
+  ['#1b202a','#22423c','#2d6157','#3f8a7c','#6fb3a5'].forEach(col=>{
+    const i=el('i'); i.style.background=col; lg.appendChild(i);
+  });
+  lg.appendChild(el('span','','viel'));
+  c1.appendChild(lg);
+  host.appendChild(c1);
+  setTimeout(()=>drawHeat(cv),0);
+
+  const g = state.tele.grid;
+  let best=0, bi=0, sum=0;
+  for(let i=0;i<168;i++){ sum+=g[i]; }
+  const byHour = new Array(24).fill(0);
+  for(let d=0; d<7; d++) for(let h=0; h<24; h++) byHour[h]+=g[d*24+h];
+  for(let h=0;h<24;h++) if(byHour[h]>best){ best=byHour[h]; bi=h; }
+
+  const c2 = el('div','card');
+  c2.appendChild(el('h2','','Zahlen'));
+  const L = state.tele.log;
+  const rows = [
+    ['Gesamte Spielzeit', dur(state.tele.playSeconds)],
+    ['Erste Sitzung', state.tele.firstStart? dateShort(new Date(state.tele.firstStart)) : '—'],
+    ['Sitzungen', String(state.tele.sessions)],
+    ['Längste Sitzung', L.length? dur(Math.max.apply(null, L.map(x=>(x.e-x.s)/1000)))  : '—'],
+    ['Klicks von Hand', fmtInt(state.tele.clicks)],
+    ['Klicks vom Autoclicker', fmtInt(state.tele.autoClicks)],
+    ['Geschenke angeklickt', String(state.tele.giftClicks)],
+    ['davon leer', state.tele.giftEmpty+' ('+(state.tele.giftClicks? Math.round(100*state.tele.giftEmpty/state.tele.giftClicks):0)+' Prozent)'],
+    ['Längste Serie', Math.max(state.streak.days, ...state.streak.history.map(h=>h.n), 0)+' Tage'],
+    ['Beipackzettel gelesen', MECHANICS.filter(m=>mech(m.id).read).length+' von '+MECHANICS.length],
+    ['Meistgespielte Uhrzeit', best>0 ? String(bi).padStart(2,'0')+':00 bis '+String((bi+1)%24).padStart(2,'0')+':00' : 'noch zu wenig Daten']
+  ];
+  rows.forEach(r=>{
+    const kv=el('div','kv'); kv.appendChild(el('span','',r[0])); kv.appendChild(el('span','',r[1])); c2.appendChild(kv);
+  });
+  host.appendChild(c2);
+
+  const c3 = el('div','card');
+  c3.appendChild(el('h2','','Kommentar'));
+  c3.appendChild(el('div','quote', hourComment(bi, best, sum)));
+  if(state.tele.giftClicks>=7){
+    const q = Math.round(100*state.tele.giftEmpty/state.tele.giftClicks);
+    c3.appendChild(el('div','quote','Von deinen '+state.tele.giftClicks+' Geschenk-Klicks waren '+q+
+      ' Prozent leer. Das entspricht ungefähr dem, was die Mechanik vorsieht. Sie hat dich nicht betrogen. Sie musste nicht.'));
+  }
+  if(state.sunk.answer){
+    c3.appendChild(el('div','quote','Auf die Frage, ob die investierte Zeit ein Grund zum Weiterspielen ist, hast du geantwortet: '+
+      (state.sunk.answer==='ja'?'"Ja, weil es mir Spaß macht."':'"Eigentlich nicht."')+
+      (state.sunk.answer==='nein'?' Seitdem sind '+dur(state.tele.playSeconds)+' Gesamtspielzeit auf der Uhr.':'')));
+  }
+  if(state.streak.frozen){
+    c3.appendChild(el('div','quote','Du hast deine Serie eingefroren. Der Bonus blieb, der Zwang ging.'));
+  }
+  host.appendChild(c3);
+
+  const c4 = el('div','card');
+  c4.appendChild(el('h2','','Herkunft dieser Daten'));
+  c4.appendChild(el('p','hint','Alles auf dieser Seite stammt aus dem localStorage deines Browsers. '+
+    'Es gibt keinen Server, keine Anfrage nach außen, keine Kennung. Wenn du den Spielstand löschst, ist auch dieser Bericht weg.'));
+  host.appendChild(c4);
+  save();
+}
+function hourComment(h, best, sum){
+  if(best<=0 || sum<300) return 'Noch zu wenig Daten für eine Aussage. Das ist ein gutes Zeichen.';
+  if(h>=22 || h<2) return 'Du spielst vor dem Einschlafen. Du bist damit nicht allein.';
+  if(h>=2 && h<6)  return 'Deine Hauptspielzeit liegt zwischen zwei und sechs Uhr morgens. Das ist die Uhrzeit, in der Idle-Games am wenigsten Widerstand finden.';
+  if(h>=6 && h<9)  return 'Du spielst früh am Morgen. Vermutlich noch vor dem ersten, was du eigentlich vorhattest.';
+  if(h>=9 && h<12) return 'Deine Hauptspielzeit liegt am Vormittag. Zwischen zwei anderen Dingen, nehmen wir an.';
+  if(h>=12 && h<14)return 'Du spielst mittags. Das ist die Pause, in der man kurz etwas aufmacht.';
+  if(h>=14 && h<18)return 'Deine Hauptspielzeit liegt am Nachmittag. Der Teil des Tages, an dem Konzentration am billigsten verkauft wird.';
+  return 'Du spielst am frühen Abend. Die Zeit, die man am ehesten für frei hält.';
+}
+function drawHeat(cv){
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  const padL=26, padT=16, padB=14, padR=6;
+  const cw = (W-padL-padR)/24, ch = (H-padT-padB)/7;
+  const g = state.tele.grid;
+  let max=0; for(let i=0;i<168;i++) max=Math.max(max,g[i]);
+  const days=['Mo','Di','Mi','Do','Fr','Sa','So'];
+  ctx.font='9px sans-serif'; ctx.fillStyle='#8b94a5';
+  for(let d=0; d<7; d++) ctx.fillText(days[d], 4, padT+ch*d+ch/2+3);
+  for(let h=0; h<24; h+=3) ctx.fillText(String(h), padL+cw*h+1, 10);
+  for(let d=0; d<7; d++) for(let h=0; h<24; h++){
+    const v = max>0 ? g[d*24+h]/max : 0;
+    ctx.fillStyle = v<=0 ? '#1b202a' :
+      v<0.25 ? '#22423c' : v<0.5 ? '#2d6157' : v<0.75 ? '#3f8a7c' : '#6fb3a5';
+    ctx.fillRect(padL+cw*h+0.5, padT+ch*d+0.5, cw-1, ch-1);
+  }
+}
+function drawPlaytimeChart(cv){
+  const ctx = cv.getContext('2d');
+  const W=cv.width, H=cv.height;
+  ctx.fillStyle='#e5dfd2'; ctx.fillRect(0,0,W,H);
+  const keys = Object.keys(state.tele.daily).sort();
+  const pad=22;
+  ctx.strokeStyle='#b9b09b'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pad,6); ctx.lineTo(pad,H-pad); ctx.lineTo(W-6,H-pad); ctx.stroke();
+  ctx.fillStyle='#6b6455'; ctx.font='9px sans-serif';
+  if(!keys.length){ ctx.fillText('noch keine Daten', pad+8, H/2); return; }
+  let cum=0; const pts=[];
+  keys.forEach(k => { cum += state.tele.daily[k]; pts.push({k:k, v:cum}); });
+  const maxV = Math.max(cum, 1);
+  ctx.fillText(dur(maxV), 2, 12);
+  ctx.fillText(keys[0].slice(5), pad, H-8);
+  if(keys.length>1) ctx.fillText(keys[keys.length-1].slice(5), W-40, H-8);
+  ctx.beginPath();
+  pts.forEach((p,i) => {
+    const x = pad + (pts.length===1 ? (W-pad-8) : (W-pad-8)*i/(pts.length-1));
+    const y = (H-pad) - (H-pad-10)*(p.v/maxV);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#3f3a30'; ctx.lineWidth=1.6; ctx.stroke();
+  pts.forEach((p,i) => {
+    const x = pad + (pts.length===1 ? (W-pad-8) : (W-pad-8)*i/(pts.length-1));
+    const y = (H-pad) - (H-pad-10)*(p.v/maxV);
+    ctx.fillStyle='#232019'; ctx.beginPath(); ctx.arc(x,y,2.4,0,6.284); ctx.fill();
+  });
+}
+
+/* --- Glashaus --- */
+let ghOpen = false;
+function renderGlashaus(){
+  if(!ghOpen) return;
+  const body = $('#ghBody');
+  const rows = [];
+  rows.push(['grp','Grundwerte']);
+  rows.push(['r','Produktion/Sek.','Summe(Anzahl × Basis) × Multiplikator', fmtRate(prodPerSec())]);
+  rows.push(['r','Basisproduktion','ohne Multiplikatoren', fmtRate(baseProd())]);
+  rows.push(['r','Klickwert','1 + 1,00 × Produktion/Sek.', fmt(clickValue())]);
+  rows.push(['r','Kostenformel','Basis × 1,15^Anzahl','×1,15']);
+  rows.push(['r','Stufenbonus','2^floor(Anzahl / 10) je Generator',
+    state.gens.map((n,i)=>'×'+genMult(i)).join(' ')]);
+  rows.push(['r','Prestige','floor(sqrt(Impulse / 1e9))', String(prestigeGain())]);
+  rows.push(['r','Offline-Gutschrift','Produktion × Zeit, gedeckelt', '8 h']);
+  rows.push(['grp','Multiplikator '+de(globalMult().toFixed(4))]);
+  rows.push(['r','Synapsen','1 + 0,05 × '+state.synapsen, '×'+de((1+SYN_BONUS*state.synapsen).toFixed(2))]);
+  rows.push(['r','Serie','1 + min(Tage,14)/100', '×'+de(streakMult().toFixed(2))]);
+  rows.push(['r','Kalibrierung','+25 % solange gültig', kalibActive()?'×1,25':'×1,00']);
+  rows.push(['r','Strafe','×0,9 für 60 min nach Ablauf',
+    (!opt('noloss') && now()<state.kalib.penaltyUntil)?'×0,90':'×1,00']);
+  rows.push(['r','Event','×2 während des Events', fomoActive()?'×2,00':'×1,00']);
+
+  MECHANICS.forEach(m => {
+    const st = mech(m.id);
+    rows.push(['grp', m.name + (st.active?'':' — inaktiv')]);
+    let rs=[]; try{ rs = m.glashaus(state)||[]; }catch(e){ rs=[]; }
+    rs.forEach(r => rows.push(['r', r[0], r[1], r[2]]));
+  });
+  rows.push(['grp','Optionen']);
+  SHOP.forEach(s => rows.push(['r', s.name, 'Klarheit '+s.cost, state.shop[s.id]?'aktiv':'nicht gekauft']));
+
+  const html = rows.map(r => r[0]==='grp'
+    ? '<tr class="grp"><td colspan="3">'+esc(r[1])+'</td></tr>'
+    : '<tr><td>'+esc(r[1])+'</td><td class="f">'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('');
+  body.innerHTML = '<tr><th>Größe</th><th>Formel</th><th>Wert</th></tr>'+html;
+}
+function esc(s){ return String(s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* --- Glaskasten / Abspann --- */
+function checkGlaskasten(offlineMs){
+  if(!glasOn() || state.glas.ended || state.glas.continued) return;
+  const daysIn = (now()-state.glas.since)/86400000;
+  const away = (offlineMs||0)/86400000;
+  if(daysIn >= GLAS_DAYS || away >= GLAS_AWAY_D) showAbspann();
+}
+function showAbspann(){
+  state.glas.ended = true;
+  const s = $('#abspannStats');
+  s.innerHTML='';
+  const rows = [
+    ['Gesamte Spielzeit', dur(state.tele.playSeconds)],
+    ['Sitzungen', String(state.tele.sessions)],
+    ['Impulse insgesamt', fmt(state.totalEarned)],
+    ['Neuverdrahtungen', String(state.prestiges)],
+    ['Synapsen', String(state.synapsen)],
+    ['Klicks von Hand', fmtInt(state.tele.clicks)],
+    ['Geschenke angeklickt', state.tele.giftClicks+' ('+state.tele.giftEmpty+' leer)'],
+    ['Längste Serie', Math.max(state.streak.days,0)+' Tage'],
+    ['Klarheit verdient', String(state.klarheitTotal)]
+  ];
+  rows.forEach(r=>{
+    const kv=el('div','kv'); kv.appendChild(el('span','',r[0])); kv.appendChild(el('span','',r[1])); s.appendChild(kv);
+  });
+  const a = $('#abspannArchiv'); a.innerHTML='';
+  MECHANICS.forEach(m=>{
+    if(mech(m.id).read) a.appendChild(el('div','', m.name+' — '+m.zettel.titel));
+  });
+  $('#abspann').classList.add('on');
+  save();
+}
+
+/* --- Offline --- */
+function applyOffline(){
+  if(!state.lastSave) return 0;
+  const gap = Math.max(0, now()-state.lastSave);
+  const secs = Math.min(gap/1000, OFFLINE_CAP);
+  if(secs < 30) return gap;
+  const gain = prodPerSec()*secs;
+  if(gain>0){
+    earn(gain);
+    setTimeout(()=>toast('Offline für '+dur(gap/1000)+'. Gutgeschrieben: '+fmt(gain)+' Impulse'+
+      (gap/1000>OFFLINE_CAP?' (auf 8 Stunden gedeckelt).':'.')), 500);
+  }
+  return gap;
+}
+
+/* ------------------------------------------------------------------ 8. Loop */
+
+let timeScale = 1;
+let autoAcc = 0;
+let lastPerf = performance.now();
+let loopTimer = 0, saveTimer = 0;
+
+function tick(){
+  const t = performance.now();
+  let real = (t-lastPerf)/1000; lastPerf = t;
+  if(real<0) real=0;
+  if(real>60) real=60;             // sehr lange Pausen übernimmt die Offline-Rechnung
+  const dt = real*timeScale;
+  if(timeScale>1) state.clockOffset += (timeScale-1)*real*1000;
+
+  earn(prodPerSec()*dt);
+
+  if(opt('auto')){
+    autoAcc += dt*5;
+    while(autoAcc>=1){ doClick(true); autoAcc--; }
+  }
+
+  // Telemetrie
+  const d = nowDate();
+  const di = ((d.getDay()+6)%7)*24 + d.getHours();
+  state.tele.grid[di] += dt;
+  const dk = dayKey(d);
+  state.tele.daily[dk] = (state.tele.daily[dk]||0) + dt;
+  state.tele.playSeconds += dt;
+
+  updateStreak();
+  mechTick(dt);
+  checkGlaskasten(0);
+
+  renderHUD();
+  renderGens();
+  renderBanners();
+  renderGlashaus();
+
+  slowAcc += real;
+  if(slowAcc >= 1){                      // langsamer Takt für Listen, die selten wechseln
+    slowAcc = 0;
+    if(state.tab==='klarheit') renderShop();
+    if(state.tab==='archiv')   renderArchiv();
+  }
+}
+let slowAcc = 0;
+
+function renderAll(){
+  renderHUD(); renderGens(); renderBanners();
+  renderShop(); renderArchiv(); renderGlashaus();
+  applyOptions();
+  $('#dotK').style.display = state.klarheit>0 ? 'inline-block':'none';
+  $('#dotA').style.display = MECHANICS.some(m=>mech(m.id).read) ? 'inline-block':'none';
+}
+
+/* ------------------------------------------------------------------ 9. Bindings */
+
+function setTab(name){
+  state.tab = name;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===name));
+  $$('section.tab').forEach(s => s.classList.toggle('on', s.id==='tab-'+name));
+  if(name==='klarheit') renderShop();
+  if(name==='archiv') renderArchiv();
+  window.scrollTo(0,0);
+}
+$$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+$('#clicker').addEventListener('click', function(ev){
+  const before = clickValue();
+  doClick(false);
+  const f = el('div','floaty','+'+fmt(before));
+  const r = this.getBoundingClientRect();
+  f.style.left = (ev.clientX - r.left)+'px';
+  f.style.top  = (ev.clientY - r.top - 10)+'px';
+  this.appendChild(f);
+  setTimeout(()=>f.remove(), 950);
+});
+$('#gift').addEventListener('click', clickGift);
+$('#prestigeBtn').addEventListener('click', doPrestige);
+$$('#buyrow button').forEach(b => b.onclick = () => {
+  state.buyAmt = b.dataset.amt;
+  $$('#buyrow button').forEach(x=>x.classList.toggle('on', x===b));
+  renderGens();
+});
+$('#reportBtn').addEventListener('click', renderReport);
+$('#ghLink').addEventListener('click', () => {
+  ghOpen = !ghOpen;
+  $('#glashaus').classList.toggle('on', ghOpen);
+  renderGlashaus();
+});
+$('#wipeLink').addEventListener('click', () => {
+  if(confirm('Spielstand und alle lokalen Daten wirklich löschen?')) wipe();
+});
+// Aus dem Abspann heraus wird nicht neu geladen: löschen heißt hier gehen.
+$('#abWipe').addEventListener('click', () => {
+  if(!confirm('Spielstand und alle lokalen Daten wirklich löschen?')) return;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  clearInterval(loopTimer); clearInterval(saveTimer);
+  window.removeEventListener('beforeunload', save);
+  window.removeEventListener('pagehide', save);
+  const inner = $('#abspann .inner');
+  inner.innerHTML = '';
+  inner.appendChild(el('h2','','Gelöscht.'));
+  inner.appendChild(el('p','hint','Es ist nichts mehr da. Kein Spielstand, keine Telemetrie, keine Serie. '+
+    'Du kannst das Fenster jetzt schließen.'));
+});
+$('#abStay').addEventListener('click', () => {
+  state.glas.continued = true;
+  $('#abspann').classList.remove('on');
+  save();
+});
+function wipe(){
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  location.reload();
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState==='hidden') save();
+  else lastPerf = performance.now();
+});
+window.addEventListener('beforeunload', save);
+window.addEventListener('pagehide', save);
+
+/* ------------------------------------------------------------------ Start */
+
+function boot(){
+  const had = load();
+  if(!state.tele.firstStart) state.tele.firstStart = now();
+  state.tele.sessions++;
+  state.tele.log.push({s:now(), e:now()});
+  if(state.tele.log.length > 200) state.tele.log.shift();
+
+  const gap = had ? applyOffline() : 0;
+
+  updateStreak();
+
+  // Wer während einer laufenden Kalibrierung länger als 24 Stunden weg war,
+  // bekommt die Strafe auch dann, wenn er beim Ablauf nicht anwesend war.
+  if(state.kalib.active && !opt('noloss') && now() >= state.kalib.expires){
+    state.kalib.active = false;
+    state.kalib.penaltyUntil = now()+KALIB_PEN_MS;
+    setTimeout(()=>toast('Deine Kalibrierung ist in deiner Abwesenheit verfallen. −10 % für eine Stunde.'), 900);
+  }
+
+  // Verlust-Timer: scharfgestellt bei der ersten Neuverdrahtung, aktiviert sich
+  // beim nächsten Sitzungsstart. Danach bei jedem Start neu auf 24 Stunden.
+  if(state.kalib.armed && !opt('noloss')){
+    state.kalib.active = true;
+    state.kalib.expires = now()+KALIB_MS;
+    state.kalib.bannerSince = now();
+  }
+  // Ein noch laufender Kalibrierungsbalken wird beim Laden fortgesetzt; ein
+  // während der Abwesenheit abgelaufener wird beim nächsten Tick abgerechnet.
+  // Ein Geschenk, das während der Abwesenheit erschienen ist, wird neu geplant.
+  state.gift.hideAt = 0;
+  if(mech('geschenk').active) scheduleGift();
+
+  applyOptions();
+  setTab(state.tab||'fabrik');
+  $$('#buyrow button').forEach(x=>x.classList.toggle('on', x.dataset.amt===state.buyAmt));
+  lastVisible = -1;
+  renderAll();
+  checkGlaskasten(gap);
+
+  lastPerf = performance.now();
+  loopTimer = setInterval(tick, 100);
+  saveTimer = setInterval(save, 10000);
+  setupDebug();
+}
+
+/* ------------------------------------------------------------------ Debug */
+
+function setupDebug(){
+  const params = new URLSearchParams(location.search);
+  if(params.get('debug')!=='1') return;
+  const panel = $('#dev'), toggle = $('#devToggle');
+  toggle.classList.add('on');
+  toggle.onclick = () => {
+    panel.classList.toggle('on');
+    toggle.style.display = panel.classList.contains('on') ? 'none' : 'block';
+  };
+  const btns = $('#devBtns');
+  function mk(host,label,fn){ const b=el('button','',label); b.onclick=fn; host.appendChild(b); }
+  mk(btns,'Zeitraffer ×60', function(){
+    timeScale = timeScale===1?60:1;
+    this.textContent = timeScale===1?'Zeitraffer ×60':'Zeitraffer AUS (×60)';
+  });
+  mk(btns,'+1 Tag', ()=>{ state.clockOffset += 86400000; updateStreak(); save(); });
+  mk(btns,'×1000 Impulse', ()=>{ earn(Math.max(1000, state.impulses*999)); });
+  mk(btns,'+1e7', ()=>earn(1e7));
+  mk(btns,'+1e9', ()=>earn(1e9));
+  mk(btns,'+5 Klarheit', ()=>grantKlarheit(5,'Debug'));
+  mk(btns,'Panel zu', ()=>{ panel.classList.remove('on'); toggle.style.display='block'; });
+  const mm = $('#devMech');
+  MECHANICS.forEach(m => mk(mm, m.name, () => forceMech(m.id)));
+  mk(mm,'Abspann', showAbspann);
+}
+
+boot();
+</script>
+</body>
+</html>

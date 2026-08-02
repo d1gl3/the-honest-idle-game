@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Skinner — ein Idle-Game, das seine eigenen Tricks verrät</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --paper:#f4f1ea; --ink:#221f19; --muted:#6d6657; --rule:#ddd6c6;
+  --accent:#2c6b60; --accent-soft:#e2ece9; --warn:#9a5f2c;
+  --bg:var(--paper); --fg:var(--ink); --dim:var(--muted); --line:var(--rule);
+  --card:#fbf9f4; --code:#efeade;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d0f13; --fg:#dde2ea; --dim:#8b94a5; --line:#262c38;
+    --accent:#6fb3a5; --accent-soft:#16241f; --warn:#c98a5b;
+    --card:#151920; --code:#11151c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d0f13; --fg:#dde2ea; --dim:#8b94a5; --line:#262c38;
+  --accent:#6fb3a5; --accent-soft:#16241f; --warn:#c98a5b;
+  --card:#151920; --code:#11151c;
+}
+:root[data-theme="light"]{
+  --bg:#f4f1ea; --fg:#221f19; --dim:#6d6657; --line:#ddd6c6;
+  --accent:#2c6b60; --accent-soft:#e2ece9; --warn:#9a5f2c;
+  --card:#fbf9f4; --code:#efeade;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;
+  font-size:19px; line-height:1.62; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:44rem;margin:0 auto;padding:0 1.25rem}
+h1,h2,h3,.ui{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:clamp(2rem,6vw,3rem);line-height:1.08;letter-spacing:-.02em;font-weight:650;margin:0 0 .6rem;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.2;letter-spacing:-.01em;font-weight:650;margin:3.4rem 0 .2rem;text-wrap:balance}
+h2::after{content:"";display:block;width:2.2rem;height:2px;background:var(--accent);margin-top:.7rem}
+h3{font-size:1.05rem;font-weight:650;letter-spacing:.01em;margin:2.2rem 0 .5rem}
+p{margin:0 0 1.15rem}
+a{color:var(--accent);text-underline-offset:3px}
+hr{border:none;border-top:1px solid var(--line);margin:3rem 0}
+.eyebrow{font-family:inherit;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:1.1rem}
+.standfirst{font-size:1.2rem;line-height:1.5;color:var(--dim);margin:0 0 1.6rem}
+.byline{font-size:.82rem;color:var(--dim);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0;margin-bottom:3rem;display:flex;gap:1.2rem;flex-wrap:wrap}
+header.top{padding:4rem 0 0}
+main{padding-bottom:5rem}
+
+/* Beipackzettel-Kasten: bleibt bewusst in beiden Themes Papier */
+.zettel{background:#f2efe6;color:#232019;border-radius:5px;padding:1.4rem 1.5rem;margin:2rem 0;
+  box-shadow:0 10px 30px rgba(0,0,0,.16)}
+.zettel .k{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.65rem;
+  letter-spacing:.2em;text-transform:uppercase;color:#7d7566;margin-bottom:.55rem}
+.zettel p{font-size:1rem;line-height:1.55;margin:0 0 .7rem}
+.zettel p:last-child{margin-bottom:0}
+.zettel .src{font-style:italic;font-size:.8rem;color:#6b6455;border-top:1px solid #d8d1c2;padding-top:.6rem;margin-top:.9rem}
+
+figure{margin:2.4rem 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+figure.pair{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+figure.pair img{border-radius:6px}
+figcaption{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.8rem;color:var(--dim);
+  margin-top:.7rem;line-height:1.45}
+figure.tall img{max-height:none}
+.shot-narrow{max-width:22rem;margin-left:auto;margin-right:auto}
+
+.fx{border-top:1px solid var(--line);padding:.95rem 0}
+.fx:last-child{border-bottom:1px solid var(--line)}
+.fx .n{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:1rem;font-weight:650;margin-bottom:.2rem}
+.fx .n em{font-style:normal;color:var(--dim);font-weight:400;font-size:.85rem;margin-left:.4rem}
+.fx .d{font-size:.98rem;line-height:1.5;margin:0 0 .35rem}
+.fx .b{font-size:.92rem;line-height:1.5;color:var(--dim);margin:0}
+.fx .b b{color:var(--accent);font-weight:650;font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-right:.45rem}
+
+.korrektur{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
+  border-radius:6px;padding:1.1rem 1.25rem;margin:1.2rem 0}
+.korrektur .h{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:650;font-size:1rem;margin-bottom:.4rem}
+.korrektur p{font-size:.95rem;line-height:1.55;margin:0 0 .6rem}
+.korrektur p:last-child{margin-bottom:0}
+.korrektur .tag{display:inline-block;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:.66rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:.5rem}
+
+.zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:2rem 0}
+.zahlen div{background:var(--bg);padding:.9rem 1rem}
+.zahlen .v{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:1.5rem;font-weight:650;
+  font-variant-numeric:tabular-nums;line-height:1.1;color:var(--accent)}
+.zahlen .l{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:.75rem;color:var(--dim);margin-top:.25rem}
+
+ol.q{font-size:.88rem;line-height:1.55;padding-left:1.4rem;color:var(--fg)}
+ol.q li{margin-bottom:.7rem}
+ol.q li b{font-weight:650}
+.qgroup{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:.72rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);margin:1.8rem 0 .7rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:var(--code);
+  padding:.1em .35em;border-radius:3px}
+.note{font-size:.9rem;color:var(--dim);border-left:2px solid var(--line);padding-left:1rem;margin:1.6rem 0}
+footer{border-top:1px solid var(--line);padding:2rem 0 4rem;font-size:.85rem;color:var(--dim)}
+@media (max-width:600px){
+  body{font-size:17.5px}
+  figure.pair{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Projekt · Medienpsychologie · Gamedev</div>
+  <h1>Skinner: ein Idle-Game, das seine eigenen Tricks verrät</h1>
+  <p class="standfirst">Ich habe ein Leerlaufspiel gebaut, das 31 Bindungsmechaniken erst auf mich anwendet
+  und sie dann seziert — mit Quellenangabe. Beim Faktencheck habe ich vier Fehler in meinem eigenen
+  Spiel gefunden.</p>
+  <div class="byline">
+    <span>Eine HTML-Datei, kein Server</span><span>31 Mechaniken, 30 Gegenmaßnahmen</span><span>Lesezeit ~18 Minuten</span>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+
+<p>Mein erstes Idle-Game war Cookie Clicker. Ich weiß nicht mehr, wann genau ich angefangen habe,
+aber ich weiß noch, wann ich aufgehört habe — nicht weil es langweilig wurde, sondern weil ich
+mich dabei ertappt habe, wie ich morgens vor dem Kaffee den Tab geöffnet habe, um zu sehen, was
+über Nacht angefallen war. Da war nichts zu sehen. Eine Zahl war größer geworden. Ich hatte nichts
+getan, das Spiel hatte nichts getan, und trotzdem war ich da.</p>
+
+<p>Seitdem habe ich einige davon gespielt. Adventure Capitalist, Melvor, ein paar Handyspiele, die
+ich nach zwei Wochen wieder gelöscht habe. Und irgendwann fing ich an, beim Spielen die Mechanik zu
+sehen statt das Spiel: Ah, ein Tagesbonus. Ah, ein Countdown, der nichts kostet außer meiner
+Rückkehr. Ah, jetzt kommt die Lootbox.</p>
+
+<p>Das Ärgerliche daran ist: Es hat nicht aufgehört zu funktionieren. Ich habe die Mechanik gesehen
+<em>und bin trotzdem wiedergekommen</em>. Genau das wollte ich bauen — ein Spiel, das gut genug ist,
+dass man es spielen will, und ehrlich genug, dass es einem dabei erklärt, warum man es spielt.</p>
+
+<h2>Die Idee: der Beipackzettel</h2>
+
+<p>Die Regel des Projekts ist einfach und lässt sich in einem Satz sagen: <strong>Jede Mechanik wirkt
+zuerst, dann wird sie offengelegt.</strong> Nicht andersherum. Ein Warnhinweis vor dem Spiel wäre
+folgenlos — man liest ihn, nickt, und spielt trotzdem. Ein Hinweis <em>nachdem</em> der Mechanismus
+schon an einem gearbeitet hat, ist etwas anderes: Man kann ihn an der eigenen Erfahrung prüfen.</p>
+
+<p>Deshalb heißt die Textsorte im Spiel „Beipackzettel". Sie sieht anders aus als der Rest — heller
+Papierkasten in einem dunklen Interface, Serifenschrift, ruhiger Ton. Drei bis fünf Sätze, eine
+Quellenzeile, und, wo möglich, die <em>eigene Statistik des Spielers</em>, fett gesetzt.</p>
+
+<figure>
+  <img src="img/a2-zettel.jpg" alt="Ein Beipackzettel-Modal im Spiel: heller Papierkasten mit der Überschrift &quot;Das Fast. ist eingebaut&quot;, Erklärtext, Quellenangabe und der persönlichen Statistik des Spielers." width="620" height="1341">
+  <figcaption>Der Beipackzettel zum Beinahe-Treffer. Die fett gesetzte Zeile ist keine Behauptung
+  aus der Literatur, sondern aus dem eigenen Klickverhalten gemessen: Das Spiel zählt die Klicks in
+  den zehn Sekunden nach jedem Ergebnis, getrennt nach „Fast." und „Nichts.".</figcaption>
+</figure>
+
+<p>Diese Messung ist mir das Liebste am ganzen Projekt. Der Text sagt nicht „Studien zeigen, dass
+Beinahe-Treffer die Handlungsrate erhöhen". Er sagt: <em>Du hast nach einem Fast im Schnitt 3,4 Mal
+geklickt, nach einem klaren Nichts 1,6 Mal.</em> Man kann der Literatur misstrauen. Den eigenen
+Zahlen zu misstrauen ist schwerer.</p>
+
+<h2>Wie es sich spielt</h2>
+
+<p>Unter der Aufklärungsschicht liegt ein richtiges Idle-Game, und das war Bedingung, nicht Beiwerk.
+Ein schlechtes Spiel hätte niemanden lang genug gehalten, um irgendetwas zu zeigen. Ressource sind
+<em>Impulse</em>, es gibt einen Klickknopf und sechs Generatoren mit den klassischen Kosten
+(15 / 100 / 1.100 / 12.000 / 130.000 / 1,4 Mio.) und dem klassischen Wachstumsfaktor 1,15 — die
+Cookie-Clicker-Kurve, bewusst.</p>
+
+<figure class="shot-narrow">
+  <img src="img/a1-start.jpg" alt="Das Spiel nach wenigen Minuten: Impulszähler, Klickknopf, zwei gekaufte Generatoren und ein laufender Kalibrierungsbalken." width="620" height="1341">
+  <figcaption>Die ersten Minuten. Der Balken oben ist die erste Mechanik, die auf mich losgeht:
+  eine vier Minuten laufende „Kalibrierung", die nichts anderes tut, als offen dazustehen.</figcaption>
+</figure>
+
+<p>Beim Balancing habe ich zwei Dinge selbst entschieden und im Code dokumentiert: Ein Klick ist
+eine Sekunde Produktion wert, und je zehn Exemplare eines Generators verdoppelt sich dessen Ausstoß.
+Ohne diese beiden Kurven ist die 1,15er-Kostenspirale in den ersten zehn Minuten nicht einholbar —
+ich habe das numerisch durchsimuliert, bevor ich es geraten habe. Mit ihnen erreicht ein normal
+aktiver Spieler die dritte Stufe nach etwa neun Minuten.</p>
+
+<h2>Die 31 Effekte, kurz erklärt</h2>
+
+<p>Was folgt, ist der eigentliche Katalog: was der Mechanismus tut, und wodurch er bindet. Ich habe
+sie nach Wirkungsart gruppiert, nicht nach Einbaureihenfolge.</p>
+
+<h3>Wahrnehmung</h3>
+
+<div class="fx">
+  <div class="n">Zahlenrausch <em>Weber-Fechner</em></div>
+  <p class="d">Ab 1.000 zeigt das Spiel nur noch drei Ziffern und einen Buchstaben: 1,20 K, später
+  1,20 B. Der Sprung sieht identisch aus, obwohl er eine Million Mal größer ist.</p>
+  <p class="b"><b>Bindung</b> Das Gefühl von Fortschritt bleibt konstant, während der reale Zuwachs
+  exponentiell davonläuft. Jede Sitzung fühlt sich gleich produktiv an — auch die dreihundertste.</p>
+</div>
+
+<h3>Belohnung und Zufall</h3>
+
+<div class="fx">
+  <div class="n">Variable Belohnung <em>Ferster &amp; Skinner 1957</em></div>
+  <p class="d">Alle 45 bis 120 Sekunden erscheint ein Geschenk-Knopf für acht Sekunden. In 30 Prozent
+  der Fälle gibt es einen Bonus, in 70 Prozent steht dort: Nichts.</p>
+  <p class="b"><b>Bindung</b> Belohnung ja, Zeitpunkt unvorhersehbar. Wenn jeder Versuch der richtige
+  sein könnte, gibt es keinen guten Moment aufzuhören — die Unsicherheit hält die Handlung am Laufen,
+  nicht die Belohnung.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Verhältnisplan <em>Ferster &amp; Skinner 1957</em></div>
+  <p class="d">Ein zweiter, unsichtbarer Zähler schüttet alle acht bis zwanzig <em>Klicks</em> aus —
+  nicht alle paar Sekunden.</p>
+  <p class="b"><b>Bindung</b> Bei einem Zeitplan bringt schnelleres Handeln nichts, bei einem
+  Verhältnisplan bringt es die Belohnung näher. Deshalb erzeugt er die höchste und
+  löschungsresistenteste Handlungsrate von allen Verstärkungsplänen.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Beinahe-Treffer <em>Chase &amp; Clark 2010; Harrigan &amp; Dixon 2009</em></div>
+  <p class="d">55 Prozent aller Fehlschläge werden als „● ● ○ Fast." angezeigt. Bei ehrlichem Zufall
+  wären es 6 Prozent — zwei von 32 Walzenpositionen liegen neben dem Treffer.</p>
+  <p class="b"><b>Bindung</b> Ein Verlust, der wie Fortschritt aussieht. Spielautomaten steuern die
+  Position neben dem Jackpot seit den 1980ern über virtuelle Walzen künstlich häufig an.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Als Gewinn getarnter Verlust <em>Dixon et al. 2010</em></div>
+  <p class="d">Die „Verdichtung" zahlt das 0,3- bis 1,6-fache des Einsatzes zurück und feiert jede
+  Auszahlung mit Konfetti — auch die 54 Prozent, die netto ein Verlust sind.</p>
+  <p class="b"><b>Bindung</b> Die Bilanz im Kopf wird besser als die echte. In der Analyse aller
+  259 Millionen Ergebnisse eines Mehrlinien-Automaten reagierte die Hautleitfähigkeit auf getarnte
+  Verluste genauso stark wie auf echte Gewinne.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Automat mit Mitleidszähler <em>Zendle &amp; Cairns 2018</em></div>
+  <p class="d">Ein Prozent Grundchance auf ein seltenes Abzeichen; ab Zug 75 steigt sie, bei Zug 90
+  ist der Treffer garantiert. Doppelte geben Funken zurück.</p>
+  <p class="b"><b>Bindung</b> Der garantierte Treffer verwandelt Zufall in eine Schuld, die man
+  abbezahlt: Ab einem gewissen Zählerstand fühlt sich Aufhören wie Verschenken an.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Heimliche Anpassung <em>Csikszentmihalyi 1975; Hunicke 2005</em></div>
+  <p class="d">Die Trefferquote des Geschenks folgt dem eigenen Verlauf: nach Pech steigt sie, nach
+  einer Glückssträhne sinkt sie, begrenzt auf 20 bis 42 Prozent.</p>
+  <p class="b"><b>Bindung</b> Weder Frust noch Langeweile — man bleibt im Flow-Kanal. Das ist die
+  einzige Mechanik im Spiel, die man ohne Offenlegung nicht bemerken kann; deshalb bekommt sie mehr
+  Klarheit als die anderen.</p>
+</div>
+
+<h3>Zeit und Rhythmus</h3>
+
+<div class="fx">
+  <div class="n">Der Ofenblick <em>Ovsiankina 1928</em></div>
+  <p class="d">Der erste Generatorkauf startet einen sichtbaren Vier-Minuten-Balken. Der Bonus
+  entspricht 60 Sekunden Produktion — man hätte ihn auch durch Warten bekommen.</p>
+  <p class="b"><b>Bindung</b> Eine sichtbar unterbrochene Handlung erzeugt den Drang, sie
+  wiederaufzunehmen. Es geht nicht um die 60 Sekunden, sondern darum, dass man den Tab offen lässt.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Energie <em>Zagal, Björk &amp; Lewis 2013</em></div>
+  <p class="d">Fünf Einheiten, eine alle acht Minuten. Sie begrenzt nicht die Produktion, sondern nur,
+  wie oft man selbst eingreifen darf.</p>
+  <p class="b"><b>Bindung</b> „Playing by appointment": Eine langsam nachwachsende Ressource macht aus
+  einem Spiel eine Terminsache. Volle Energie fühlt sich außerdem an wie etwas, das man verschwendet.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Login-Kalender <em>Nunes &amp; Drèze 2006; Lally et al. 2010</em></div>
+  <p class="d">Sieben Tage mit steigender Belohnung. Ein ausgelassener Tag setzt auf Tag 1 zurück.</p>
+  <p class="b"><b>Bindung</b> Der Reset kehrt die Logik um: Es fühlt sich nicht an, als würde das
+  Kommen belohnt, sondern als würde das Wegbleiben bestraft.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Streak <em>Cialdini 1984</em></div>
+  <p class="d">Ein Tageszähler mit einem Bonus von einem Prozent pro Tag, gedeckelt bei 14.</p>
+  <p class="b"><b>Bindung</b> Der Bonus ist der kleinere Teil. Der größere ist die Zahl selbst: Sie
+  macht aus einzelnen Entscheidungen eine laufende Selbstverpflichtung.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Verlust-Timer <em>Kahneman &amp; Tversky 1979</em></div>
+  <p class="d">Nach der ersten Neuverdrahtung: „Deine Kalibrierung verfällt in 23:59:59." Bei Ablauf
+  minus zehn Prozent für eine Stunde.</p>
+  <p class="b"><b>Bindung</b> Ein Bonus, den man bekommen kann, motiviert mäßig. Einer, den man
+  verlieren kann, etwa doppelt so stark. Die Strafe ist absichtlich mild — sie muss nur existieren.</p>
+</div>
+
+<div class="fx">
+  <div class="n">FOMO-Event <em>Worchel, Lee &amp; Adewole 1975</em></div>
+  <p class="d">„NUR HEUTE: Doppelte Produktion." Der Countdown ist echt, das Event kommt jeden Sonntag
+  wieder. Der Beipackzettel zeigt danach die nächsten vier Termine.</p>
+  <p class="b"><b>Bindung</b> Angekündigte Begrenztheit erhöht die Attraktivität, ohne den Wert zu
+  verändern. Dieselben Kekse werden höher bewertet, wenn nur wenige im Glas liegen.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Saison <em>Zagal et al. 2013; Arkes &amp; Blumer 1985</em></div>
+  <p class="d">Vierzehn Tage, zehn Stufen, nicht Abgeholtes verfällt. Eine zweite Spur kostet Funken
+  und schaltet rückwirkend frei.</p>
+  <p class="b"><b>Bindung</b> Fortschritt mit Ablaufdatum wird zur Frist. Und der Anreiz zu zahlen
+  steigt mit dem Fortschritt, den man bereits ohne Zahlung gemacht hat.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Künstliche Wartezeit <em>Zagal et al. 2013</em></div>
+  <p class="d">Ausbaustufen kosten Impulse und wirken erst nach 20, dann 30, dann 45 Minuten. Ein
+  Knopf überspringt das gegen Funken.</p>
+  <p class="b"><b>Bindung</b> Erst die künstliche Bremse erzeugt das Bedürfnis, das der
+  Beschleunigen-Knopf befriedigt. Nebenbei ist die laufende Uhr eine weitere offene Schleife.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Überlaufender Zwischenspeicher</div>
+  <p class="d">Fünf Prozent der Produktion laufen in einen Behälter, der nach etwa 15 Minuten
+  überläuft. Was danach kommt, ist weg.</p>
+  <p class="b"><b>Bindung</b> Das hebelt die Kernidee des Genres aus. Ein Leerlaufspiel läuft ohne
+  dich weiter — ein überlaufender Behälter verwandelt es zurück in etwas, das Anwesenheit verlangt.</p>
+</div>
+
+<h3>Fortschritt und Besitz</h3>
+
+<div class="fx">
+  <div class="n">Vorgefüllte Stempelkarte <em>Nunes &amp; Drèze 2006</em></div>
+  <p class="d">Zehn Felder, zwei davon von Anfang an gefüllt. Man braucht acht echte Käufe — genau so
+  viele wie bei einer leeren Achterkarte.</p>
+  <p class="b"><b>Bindung</b> Im Feldversuch mit 300 Autowasch-Kunden lösten 34 Prozent die
+  vorgestempelte Zehnerkarte ein, aber nur 19 Prozent die leere Achterkarte. Wer bei null steht, hat
+  nichts begonnen; wer bei zwei von zehn steht, ist schon dabei.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Zielgradient <em>Kivetz, Urminsky &amp; Zheng 2006</em></div>
+  <p class="d">Alle Fortschrittsbalken zeigen nicht den Fortschritt, sondern den Fortschritt hoch 1,35.
+  Sie hinken in der Mitte hinterher und holen zum Schluss auf.</p>
+  <p class="b"><b>Bindung</b> Je näher das Ziel, desto stärker die Anstrengung — im Kaffeekarten-Versuch
+  kauften Kunden umso schneller, je näher der Gratiskaffee rückte. Nach der Einlösung kommt der
+  Einbruch, und genau dann steht das nächste Ziel bereit.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Katalog mit Lücken <em>McIntosh &amp; Schmeichel 2004</em></div>
+  <p class="d">24 Sammelplätze, sichtbar leer. Sobald der Katalog voll ist, kommen acht neue dazu.
+  Die Abzeichen heißen Klingelton, Roter Punkt, Countdown, Autoplay.</p>
+  <p class="b"><b>Bindung</b> Die Lücke nagt stärker, als der Besitz freut. Der Zähler „17 von 24" ist
+  die eigentliche Mechanik, nicht die Sammlung.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Erfolgsliste <em>Ovsiankina 1928</em></div>
+  <p class="d">Vierzehn Erfolge mit Prozentanzeige. Kein einziger verändert Produktion, Kosten oder
+  Ablauf.</p>
+  <p class="b"><b>Bindung</b> Wirksam ist allein die unfertige Liste. „86 Prozent" zieht zurück, ohne
+  dass irgendetwas auf dem Spiel steht.</p>
+</div>
+
+<div class="fx">
+  <div class="n">IKEA-Effekt <em>Norton, Mochon &amp; Ariely 2012</em></div>
+  <p class="d">Generatoren und Anlage lassen sich benennen. Der eigene Name steht danach in der
+  Kopfzeile. An den Werten ändert das nichts.</p>
+  <p class="b"><b>Bindung</b> Selbstgebautes wird systematisch höher bewertet als identisches
+  Fertiges. Genau deshalb funktionieren Prestige-Systeme: Sie verlangen etwas, das rechnerisch nichts
+  kostet und sich nach Verlust anfühlt.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Sunk Cost <em>Arkes &amp; Blumer 1985</em></div>
+  <p class="d">Nach drei Stunden Spielzeit: ein Modal mit der eigenen Zeitkurve, gezeichnet aus der
+  lokalen Telemetrie, und der Frage, ob das ein Grund zum Weiterspielen ist.</p>
+  <p class="b"><b>Bindung</b> Bereits investierte Zeit fühlt sich wie ein Argument an. Beide
+  Antwortknöpfe haben keine Spielkonsequenz — die Antwort taucht nur im Spiegel wieder auf.</p>
+</div>
+
+<h3>Sozial (vollständig simuliert)</h3>
+
+<div class="fx">
+  <div class="n">Erfundene Mitspieler <em>Asch 1951; Cialdini 1984</em></div>
+  <p class="d">„Gerade aktiv: 14.203 Spieler." Die Zahl entsteht aus einem Grundwert, einer Tabelle mit
+  24 Stundengewichten und einem aus dem Datum berechneten Zufallswert.</p>
+  <p class="b"><b>Bindung</b> Soziale Bewährtheit beantwortet die Frage „ist das hier sinnvoll?", ohne
+  sie zu beantworten. Die Kaufempfehlung darunter ist aus dem eigenen Spielstand errechnet.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Der Nachbar <em>Festinger 1954</em></div>
+  <p class="d">Neben der eigenen Produktion steht die eines Nachbarn. Sein Wert ist der eigene mal 1,1.</p>
+  <p class="b"><b>Bindung</b> Aufwärtsvergleich, den man nicht gewinnen kann: Weil sein Wert aus dem
+  eigenen berechnet wird, verkleinert Fortschritt den Abstand nie. Man wird schneller und bleibt
+  gleich weit zurück.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Rangliste mit Gummiband <em>Festinger 1954; Hunicke 2005</em></div>
+  <p class="d">Acht Namen an festen Vielfachen. Wer gerade direkt über einem steht, wird laufend auf
+  drei bis acht Prozent Vorsprung nachgeführt.</p>
+  <p class="b"><b>Bindung</b> Die Formel stellt den Zustand her, in dem Aufgeben am
+  unwahrscheinlichsten ist: knapp dahinter. Einholen unmöglich, Abgehängtwerden auch.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Parasoziale Figur <em>Horton &amp; Wohl 1956</em></div>
+  <p class="d">„Klara, die Maschinistin" begrüßt einen, merkt sich den selbst eingetragenen Namen und
+  schenkt gelegentlich etwas. Sie besteht aus rund fünfzehn Sätzen und einem Timer.</p>
+  <p class="b"><b>Bindung</b> Einseitige Zuwendung erzeugt Verbundenheit, Geschenke erzeugen
+  Reziprozität. Deshalb schenkt sie Kleinigkeiten, statt sie einfach gutzuschreiben.</p>
+</div>
+
+<h3>Aufmerksamkeit und Geld</h3>
+
+<div class="fx">
+  <div class="n">Premiumwährung <em>Prelec &amp; Loewenstein 1998</em></div>
+  <p class="d">Man kauft „Funken" mit Impulsen, und mit Funken alles Weitere. Die Pakete werden pro
+  Einheit günstiger, die Preise lassen immer einen Rest übrig.</p>
+  <p class="b"><b>Bindung</b> Der Umweg trennt das Bezahlen vom Kaufen. Der unangenehme Moment liegt
+  beim Paketkauf, der Kaufmoment Stunden später fühlt sich gratis an.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Rückmeldung / Juice <em>Juul &amp; Begy 2016; Kao 2020</em></div>
+  <p class="d">Jeder Kauf wackelt, jede Auszahlung feiert, jeder Klick wirft eine Zahl nach oben.
+  Nichts davon verändert einen Wert.</p>
+  <p class="b"><b>Bindung</b> Sie belohnt jede einzelne Handlung und lädt damit zur Wiederholung ein.
+  Im direkten Vergleich zweier identischer Spielversionen bewerteten Testpersonen die saftige besser
+  — und erzielten darin niedrigere Punktzahlen.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Titel-Trigger <em>Fogg 2009</em></div>
+  <p class="d">Sobald der Tab im Hintergrund liegt, wechselt sein Titel zwischen „Skinner" und einer
+  Meldung mit roter Eins. Das Symbol bekommt einen roten Punkt — per Canvas gezeichnet.</p>
+  <p class="b"><b>Bindung</b> Ein äußerer Auslöser für ein Verhalten, das ohnehin leichtfällt. Die
+  Meldung ist meistens leer: „Deine Fabrik läuft weiter" ist der Normalzustand.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Endloser Verlauf <em>Lopez et al. 2024</em></div>
+  <p class="d">Das Ereignisprotokoll lädt weiter, solange man scrollt. Ab dem Ende der echten Einträge
+  erzeugt eine Formel neue.</p>
+  <p class="b"><b>Bindung</b> Nicht das Weitermachen wird belohnt, sondern das Aufhören bleibt
+  unmarkiert. Kein Stopp-Signal, kein naheliegender Moment zu gehen.</p>
+</div>
+
+<div class="fx">
+  <div class="n">Need-Frustration <em>Przybylski, Rigby &amp; Ryan 2010</em></div>
+  <p class="d">Alle 45 Minuten fällt ein Generator für fünf Minuten aus. Die Reparatur kostet zwanzig
+  Klicks oder sechzig Funken.</p>
+  <p class="b"><b>Bindung</b> Erst wird das Kompetenzgefühl gezielt frustriert, dann die Erleichterung
+  angeboten. Etwas wegzunehmen bindet stärker, als etwas zu geben.</p>
+</div>
+
+<figure class="pair tall">
+  <img src="img/a3-anlage.jpg" alt="Der Anlage-Tab mit Klara, Verdichter, Stempelkarte, Saison, Tagesbonus, Ausbau, Zwischenspeicher, Rangliste und Verlauf." width="480" height="2864">
+  <img src="img/a4-laden.jpg" alt="Der Laden mit Funken-Paketen, Mengenrabatten und den offengelegten Preisen in Impulsen." width="480" height="1993">
+  <figcaption>Links der Anlage-Tab: neun Systeme, die alle gleichzeitig etwas von einem wollen. Rechts
+  der Laden, hier mit gekaufter Gegenmaßnahme „Alle Preise in Impulsen" — man sieht, dass jeder
+  Gegenstand weniger zurückgibt, als er kostet.</figcaption>
+</figure>
+
+<h2>Die Gegenwährung: Klarheit</h2>
+
+<p>Ein Spiel, das nur erklärt, wäre ein Vortrag. Deshalb gibt es eine zweite Währung. <strong>Klarheit
+bekommt man fürs Verstehen</strong> — für jeden gelesenen Beipackzettel — und man kauft damit keine
+Produktion, sondern schaltet Teile des Spiels ab.</p>
+
+<figure class="shot-narrow">
+  <img src="img/a5-klarheit.jpg" alt="Der Klarheit-Shop mit Gegenmaßnahmen wie Wahrscheinlichkeiten einblenden, Pulsieren abschalten, Verlust-Timer deaktivieren und Autoclicker." width="560" height="1211">
+  <figcaption>Dreißig Gegenmaßnahmen. Jede schaltet genau die Mechanik ab, deren Beipackzettel sie
+  bezahlt hat.</figcaption>
+</figure>
+
+<p>Die Ökonomie dahinter hat eine Regel, auf die ich einigen Wert gelegt habe: <strong>Der
+Beipackzettel jeder Mechanik finanziert mindestens ihre eigene Gegenmaßnahme.</strong> Wer verstanden
+hat, wie der Verlust-Timer arbeitet, kann ihn abschalten. Wer eine Mechanik nie erlebt hat, braucht
+ihr Gegenmittel auch nicht — die entsprechenden Shop-Einträge bleiben verdeckt.</p>
+
+<p>Der ehrlichste Eintrag ist der Autoclicker: fünf Klicks pro Sekunde, automatisch, mit der
+Beschreibung „Die ehrlichste Idle-Mechanik von allen". Der teuerste ist der Glaskasten-Modus.</p>
+
+<h2>Das Glashaus: die Formeln liegen offen</h2>
+
+<p>Im Fußbereich sitzt ein Link namens „Quellcode der Wahrscheinlichkeiten". Er klappt eine Tabelle
+auf, die jede aktive Wahrscheinlichkeit, jeden Timer und jede Formel live aus dem Spielzustand
+zeigt — über 200 Zeilen.</p>
+
+<figure>
+  <img src="img/a6-glashaus.jpg" alt="Das Glashaus-Panel: eine Tabelle mit Größe, Formel und aktuellem Wert für jede Mechanik." width="620" height="1341">
+  <figcaption>Größe, Formel, aktueller Wert. Kein Marketing, keine Rundung.</figcaption>
+</figure>
+
+<p>Damit das keine leere Geste ist, sind alle erfundenen Zahlen <strong>deterministisch</strong>: Die
+Spielerzahl, die Rangliste und die Ziehungen am Automaten kommen aus einem gesäten Pseudozufall.
+Das Panel kann deshalb <em>vorhersagen</em>, welches Abzeichen der nächste Zug bringt. Eine Tabelle,
+die behauptet, alles offenzulegen, aber den nächsten Zug nicht nennen kann, wäre selbst wieder eine
+Behauptung.</p>
+
+<div class="zettel">
+  <div class="k">Aus dem Spiel · Beipackzettel „Anpassung"</div>
+  <p>Der Geschenk-Button trägt 30 Prozent auf sich, und der frühere Beipackzettel hat 30 Prozent
+  genannt. Beides stimmte nur im Mittel.</p>
+  <p>Tatsächlich verschiebt das Spiel die Quote nach deinem Verlauf: Nach mehreren leeren Geschenken
+  hintereinander steigt sie, nach einer Glückssträhne sinkt sie, begrenzt auf 20 bis 42 Prozent.</p>
+  <div class="src">M. Csikszentmihalyi (1975), Beyond Boredom and Anxiety; R. Hunicke (2005), The case
+  for dynamic difficulty adjustment in games, ACE 05.</div>
+</div>
+
+<p>Das ist die einzige Stelle, an der das Spiel den Spieler wirklich anlügt — und die Lüge ist
+eingebaut, damit sie später auffliegt. Bis der zugehörige Zettel gelesen ist, zeigt der Knopf den
+Nennwert. Danach den echten.</p>
+
+<h2>Der Spiegel: Telemetrie, die niemandem gehört</h2>
+
+<p>Das Spiel misst mit: Sitzungen, Klicks, Leerklicks, gelesene Zettel, Streak-Verlauf, die Antwort
+auf die Sunk-Cost-Frage. <strong>Kein Byte verlässt das Gerät.</strong> Es gibt keinen Server, keine
+Anfrage nach außen, keine Kennung — das steht so auch im Interface, und es ist die einzige Aussage
+im ganzen Projekt, die man mir glauben muss. Der Rest ist im Quelltext nachlesbar.</p>
+
+<figure class="shot-narrow">
+  <img src="img/a7-spiegel.jpg" alt="Der Spiegel-Tab: eine Heatmap der Spielzeiten nach Wochentag und Stunde, eine Zahlentabelle und trockene Kommentare." width="480" height="2124">
+  <figcaption>Die Heatmap zeigt, wann gespielt wurde. Bei einer Häufung zwischen 22 und 24 Uhr steht
+  darunter: „Du spielst vor dem Einschlafen. Du bist damit nicht allein."</figcaption>
+</figure>
+
+<h2>Faktencheck: vier Fehler in meinem eigenen Spiel</h2>
+
+<p>Ein Spiel, dessen ganzer Zweck Ehrlichkeit ist, darf sich keine schludrigen Zitate leisten. Also
+habe ich alle 31 Quellenangaben nachgeschlagen statt sie aus dem Gedächtnis stehen zu lassen. Vier
+Behauptungen haben das nicht überlebt.</p>
+
+<div class="korrektur">
+  <div class="tag">Korrektur 1 · Der Ofenblick</div>
+  <div class="h">Der Zeigarnik-Effekt trägt die Mechanik nicht</div>
+  <p>Ich hatte geschrieben: „Unerledigtes wird besser erinnert als Erledigtes." Das ist die berühmte
+  Version der Geschichte — und sie hält nicht. Eine Meta-Analyse von 59 Publikationen (2025) findet
+  über 37 Studien hinweg ein Erinnerungsverhältnis von 0,99, also exakt keinen Vorteil.</p>
+  <p>Was dieselbe Auswertung sehr wohl findet, ist die <em>Wiederaufnahme-Tendenz</em>: Unterbrochene
+  Handlungen werden von selbst wieder aufgenommen. Das ist der Ovsiankina-Effekt, und der ist der
+  richtige Beleg für einen Fortschrittsbalken, der einen zurückholt. Zettel und Quellenzeile sind
+  entsprechend umgeschrieben.</p>
+</div>
+
+<div class="korrektur">
+  <div class="tag">Korrektur 2 · Der endlose Verlauf</div>
+  <div class="h">Ein diskreditierter Autor und eine halb so große Wirkung</div>
+  <p>Das „73 Prozent mehr Suppe"-Experiment ist der Klassiker für fehlende Stopp-Signale. Sein
+  Erstautor wurde 2018/19 der wissenschaftlichen Fehlpraxis überführt, verlor seine Professur und hat
+  rund achtzehn zurückgezogene Arbeiten. Diese Zahl einfach hinzuschreiben, wäre fahrlässig gewesen.</p>
+  <p>Der Effekt ist trotzdem real: Eine vorregistrierte Wiederholung von 2024 mit 464 statt 54
+  Personen hat ihn bestätigt — allerdings bei etwa halber Effektstärke (d = 0,45 gegenüber d = 0,84).
+  Der Zettel zitiert jetzt die Replikation als Hauptquelle und benennt das Problem ausdrücklich.</p>
+</div>
+
+<div class="korrektur">
+  <div class="tag">Korrektur 3 · Die Rückmeldung</div>
+  <div class="h">Falscher Autor für den richtigen Befund</div>
+  <p>„Testpersonen bewerteten die saftige Variante besser, schnitten darin aber schlechter ab" — das
+  hatte ich Kao (2020) zugeschrieben. Falsch: Kao fand ein Optimum, mittlere und hohe Dosierung
+  schnitten besser ab als gar keine und als die übertriebene.</p>
+  <p>Der Befund „besser bewertet, schlechter gespielt" stammt aus einer anderen Untersuchung (Juul &amp;
+  Begy 2016, zwei mechanisch identische Spielversionen). Jetzt stehen beide da, mit dem jeweils
+  richtigen Namen.</p>
+</div>
+
+<div class="korrektur">
+  <div class="tag">Korrektur 4 · Getarnter Verlust</div>
+  <div class="h">„Häufiger als" war zu stark</div>
+  <p>Ich hatte behauptet, getarnte Verluste träten <em>häufiger</em> auf als echte Gewinne. Die
+  Originalarbeit formuliert vorsichtiger: Bei voller Linienzahl <em>erreicht oder übertrifft</em> ihre
+  Häufigkeit die der echten Gewinne. Der Zettel nennt jetzt zusätzlich die Grundlage — alle
+  259.440.000 möglichen Ergebnisse eines einzigen Automaten.</p>
+</div>
+
+<p>Dazu kommen fünf Präzisierungen, wo Seitenzahlen, Stichprobengrößen oder Effektstärken fehlten.
+Und vier Stellen, an denen der Beipackzettel schon vorher ausdrücklich vor sich selbst warnt:</p>
+
+<ul>
+  <li><strong>Die 66-Tage-Regel</strong> ist ein Median mit einer Spanne von 18 bis 254 Tagen. In
+  derselben Studie zeigte sich außerdem, dass ein einzelner ausgelassener Tag den Gewohnheitsaufbau
+  nicht messbar stört — der Rücksetzer im Login-Kalender bildet also nichts Reales ab.</li>
+  <li><strong>Parasoziale Bindung</strong> beeinflusst das Ausgabeverhalten kaum direkt; sie wirkt
+  indirekt über Zufriedenheit und Verbundenheit.</li>
+  <li><strong>Phantomvibrieren</strong> ist überwiegend aus Selbstauskünften belegt und gilt als
+  weitgehend harmlos.</li>
+  <li><strong>Bildschirmzeit und Wohlbefinden</strong>: Der Zusammenhang ist in großen Datensätzen
+  real, aber winzig — höchstens 0,4 Prozent der Unterschiede, bei 355.358 Jugendlichen.</li>
+</ul>
+
+<p class="note">Das ist mir wichtiger als jede einzelne Mechanik: Ein Aufklärungsprojekt, das
+übertreibt, arbeitet gegen sich selbst. Wer einmal merkt, dass eine Zahl zu gut klingt, glaubt auch
+den richtigen nicht mehr.</p>
+
+<h2>Das Ende: gewinnen, indem man geht</h2>
+
+<p>Für acht Klarheit gibt es den Glaskasten-Modus. Danach läuft alles weiter — aber nichts ist mehr
+versteckt: Wahrscheinlichkeiten stehen auf den Knöpfen, nichts pulsiert, alle Timer sind sichtbar,
+das FOMO-Banner trägt den Zusatz „(erfunden)", und hinter jedem erfundenen Verlaufseintrag steht,
+dass er erfunden ist.</p>
+
+<p>Nach sieben Tagen im Glaskasten — oder wenn man drei Tage wegbleibt und zurückkommt — kommt der
+Abspann.</p>
+
+<figure class="shot-narrow">
+  <img src="img/a8-abspann.jpg" alt="Der Abspann: schwarzer Bildschirm mit dem Satz &quot;Du hast gewonnen, indem du gegangen bist&quot;, darunter die Gesamtstatistik und die Liste aller gelesenen Beipackzettel." width="520" height="1761">
+  <figcaption>Zwei Knöpfe: „Spielstand löschen und gehen" und „Trotzdem weiterspielen". Beide sind
+  echt gemeint. Wer löscht, bekommt keinen neuen Spielstand, sondern eine leere Seite.</figcaption>
+</figure>
+
+<p>Ich habe lange überlegt, ob der zweite Knopf da hingehört. Er gehört da hin. Ein Projekt, das
+einem vorschreibt, wann man aufzuhören hat, wäre nur die andere Sorte Bevormundung. Die Wahl gehört
+dem Spieler — das ist der ganze Punkt der Klarheit-Währung.</p>
+
+<h2>Technisches, kurz</h2>
+
+<div class="zahlen">
+  <div><div class="v">1</div><div class="l">HTML-Datei, kein Build</div></div>
+  <div><div class="v">31</div><div class="l">Mechaniken mit Beipackzettel</div></div>
+  <div><div class="v">30</div><div class="l">abschaltbare Gegenmaßnahmen</div></div>
+  <div><div class="v">0</div><div class="l">Netzwerkanfragen</div></div>
+</div>
+
+<p>Alles steckt in einer <code>index.html</code> mit eingebettetem CSS und Vanilla-JavaScript: keine
+Frameworks, keine Build-Tools, keine externen Abhängigkeiten. Doppelklick genügt, ein Server ist
+nicht nötig. Persistenz und Telemetrie liegen im <code>localStorage</code>, Auto-Save alle zehn
+Sekunden und beim Verlassen des Tabs, Offline-Fortschritt bis acht Stunden.</p>
+
+<p>Die Mechaniken liegen in einem deklarativen Registry-Objekt: jede mit <code>unlock</code>,
+<code>tick</code>, <code>zettelReady</code>, dem Beipackzettel-Text, der Klarheit-Belohnung, der
+zugehörigen Gegenmaßnahme und ihren Zeilen fürs Glashaus. Neue Mechaniken sind dadurch ein
+Array-Eintrag und kein Eingriff in die Spiellogik — bei 31 Stück war das keine Kür, sondern
+Voraussetzung.</p>
+
+<p>Für Tests hängt man <code>?debug=1</code> an die URL: Zeitraffer ×60, Tagessprung,
+Ressourcen-Cheats und ein Auslöser für jede einzelne Mechanik. Im Normalbetrieb ist davon nichts
+sichtbar.</p>
+
+<p>Was mich beim Balancing am meisten Zeit gekostet hat, war nicht das Bauen, sondern das
+Nachrechnen. Alle Belohnungen sind in „Sekunden Produktion" ausgedrückt statt in absoluten Zahlen —
+dadurch skalieren sie mit dem Spielstand und können die Kurve nicht sprengen. Zusammen bringen alle
+24 nachgerüsteten Mechaniken rund fünf Prozent Mehreinkommen. Das ursprüngliche Geschenk allein
+bringt 44 Prozent. Und beim Automaten habe ich jede Umtauschrate gegengerechnet, damit kein
+Kreislauf entsteht, in dem sich Impulse in Funken in mehr Impulse verwandeln.</p>
+
+<h2>Was ich beim Bauen gelernt habe</h2>
+
+<p><strong>Erstens:</strong> Die Mechaniken sind einzeln harmlos und zusammen erdrückend. Nach der
+zweiten Ausbaustufe hatte die Fabrik-Seite elf Karten, die alle gleichzeitig etwas von mir wollten —
+Tagesbonus abholen, Saisonstufe abholen, Zwischenspeicher leeren, Verdichtung starten, Energie ist
+voll. Ich musste einen eigenen Tab dafür bauen, weil das Spiel sonst unspielbar geworden wäre. Genau
+so sehen echte Mobile-Games aus, und ich verstehe jetzt besser, warum: Keine dieser Mechaniken wurde
+je gegen die anderen abgewogen. Jede wurde einzeln eingebaut, weil sie einzeln funktioniert.</p>
+
+<p><strong>Zweitens:</strong> Der Autoclicker hat mich verraten. Irgendwann fiel auf, dass der Zähler
+schneller stieg als die angezeigte Produktion — Faktor 5,75. Die Anzeige rechnete nur die
+Generatoren, während der Autoclicker fünf Klicks pro Sekunde beisteuerte, jeder eine Sekunde
+Produktion wert. Ein banaler Fehler, aber ausgerechnet in diesem Spiel die peinlichste Sorte: Die
+eigene Kennzahl log. Jetzt steht dort das Gesamteinkommen und darunter, wie viel davon der
+Autoclicker beisteuert.</p>
+
+<p><strong>Drittens:</strong> Die stärkste Zeile im ganzen Projekt ist keine, die ich geschrieben
+habe. Es ist die, die das Spiel aus den Daten des Spielers zusammensetzt — 3,4 Klicks nach einem
+„Fast" gegen 1,6 nach einem „Nichts". Alles andere kann man wegargumentieren. Das nicht.</p>
+
+<p>Und ja: Ich spiele es. Ich habe es gebaut, ich kenne jede Formel, ich habe die Wahrscheinlichkeiten
+selbst eingetippt — und mache trotzdem den Tab auf, um zu sehen, was angefallen ist. Das ist kein
+Widerspruch zum Projekt, das ist der Befund. Verstehen schaltet nichts ab. Man muss es abschalten.</p>
+
+<hr>
+
+<h2>Quellen</h2>
+
+<p>Alle im Spiel zitierten Arbeiten, nachgeschlagen und geprüft. Wo ein Befund umstritten oder
+repliziert wurde, steht es dabei.</p>
+
+<div class="qgroup">Verstärkung, Zufall und Glücksspiel</div>
+<ol class="q">
+  <li>Ferster, C. B. &amp; Skinner, B. F. (1957). <b>Schedules of Reinforcement.</b> Appleton-Century-Crofts.</li>
+  <li>Chase, H. W. &amp; Clark, L. (2010). <b>Gambling severity predicts midbrain response to near-miss
+  outcomes.</b> Journal of Neuroscience 30(18), 6180–6187. DOI 10.1523/JNEUROSCI.5758-09.2010</li>
+  <li>Harrigan, K. &amp; Dixon, M. (2009). <b>PAR Sheets, probabilities, and slot machine play.</b>
+  Journal of Gambling Issues 23, 81–110.</li>
+  <li>Dixon, M. J., Harrigan, K. A., Sandhu, R., Collins, K. &amp; Fugelsang, J. A. (2010). <b>Losses
+  disguised as wins in modern multi-line video slot machines.</b> Addiction 105(10), 1819–1824.
+  Analyse aller 259.440.000 möglichen Ergebnisse; Hautleitfähigkeit bei getarnten Verlusten wie bei
+  echten Gewinnen.</li>
+  <li>Zendle, D. &amp; Cairns, P. (2018). <b>Video game loot boxes are linked to problem gambling:
+  Results of a large-scale survey.</b> PLOS ONE 13(11), e0206767. n = 7.422; η² = 0,054. Korrektur
+  2019 publiziert.</li>
+</ol>
+
+<div class="qgroup">Entscheidung, Verlust und Fortschritt</div>
+<ol class="q" start="6">
+  <li>Kahneman, D. &amp; Tversky, A. (1979). <b>Prospect Theory: An Analysis of Decision under Risk.</b>
+  Econometrica 47(2), 263–291.</li>
+  <li>Tversky, A. &amp; Kahneman, D. (1974). <b>Judgment under Uncertainty: Heuristics and Biases.</b>
+  Science 185(4157), 1124–1131. (Ankereffekt)</li>
+  <li>Arkes, H. R. &amp; Blumer, C. (1985). <b>The psychology of sunk cost.</b> Organizational Behavior
+  and Human Decision Processes 35(1), 124–140.</li>
+  <li>Nunes, J. C. &amp; Drèze, X. (2006). <b>The Endowed Progress Effect: How Artificial Advancement
+  Increases Effort.</b> Journal of Consumer Research 32(4), 504–512. Feldversuch mit 300 Kunden:
+  34 % gegen 19 % Einlösequote.</li>
+  <li>Kivetz, R., Urminsky, O. &amp; Zheng, Y. (2006). <b>The Goal-Gradient Hypothesis Resurrected.</b>
+  Journal of Marketing Research 43(1), 39–58.</li>
+  <li>Hull, C. L. (1932). <b>The goal-gradient hypothesis and maze learning.</b> Psychological Review
+  39(1), 25–43.</li>
+  <li>Norton, M. I., Mochon, D. &amp; Ariely, D. (2012). <b>The IKEA effect: When labor leads to love.</b>
+  Journal of Consumer Psychology 22(3), 453–460.</li>
+</ol>
+
+<div class="qgroup">Unterbrochene Handlungen</div>
+<ol class="q" start="13">
+  <li>Ovsiankina, M. (1928). <b>Die Wiederaufnahme unterbrochener Handlungen.</b> Psychologische
+  Forschung 11, 302–379.</li>
+  <li>Zeigarnik, B. (1927). <b>Über das Behalten von erledigten und unerledigten Handlungen.</b>
+  Psychologische Forschung 9, 1–85. <em>Der Gedächtnisbefund gilt heute als nicht belegt.</em></li>
+  <li>Ghibellini, R. &amp; Meier, B. (2025). <b>Interruption, recall and resumption: a meta-analysis of
+  the Zeigarnik and Ovsiankina effects.</b> Humanities and Social Sciences Communications 12, 962.
+  59 Publikationen; kein Gedächtnisvorteil (Verhältnis 0,99 über 37 Studien), Wiederaufnahme-Tendenz
+  bestätigt.</li>
+</ol>
+
+<div class="qgroup">Sozialer Einfluss</div>
+<ol class="q" start="16">
+  <li>Cialdini, R. B. (1984). <b>Influence: The Psychology of Persuasion.</b> (Commitment und
+  Konsistenz; soziale Bewährtheit)</li>
+  <li>Asch, S. E. (1951). <b>Effects of group pressure upon the modification and distortion of
+  judgments.</b> In: Guetzkow (Hrsg.), Groups, Leadership and Men.</li>
+  <li>Festinger, L. (1954). <b>A theory of social comparison processes.</b> Human Relations 7(2), 117–140.</li>
+  <li>Worchel, S., Lee, J. &amp; Adewole, A. (1975). <b>Effects of supply and demand on ratings of
+  object value.</b> Journal of Personality and Social Psychology 32(5), 906–914.</li>
+  <li>Horton, D. &amp; Wohl, R. R. (1956). <b>Mass Communication and Para-Social Interaction:
+  Observations on Intimacy at a Distance.</b> Psychiatry 19(3), 215–229.</li>
+  <li>Orben, A. &amp; Przybylski, A. K. (2019). <b>The association between adolescent well-being and
+  digital technology use.</b> Nature Human Behaviour 3, 173–182. n = 355.358; höchstens 0,4 % der
+  Varianz.</li>
+  <li>McIntosh, W. D. &amp; Schmeichel, B. (2004). <b>Collectors and Collecting: A Social Psychological
+  Perspective.</b> Leisure Sciences 26(1), 85–97.</li>
+</ol>
+
+<div class="qgroup">Gewohnheit, Motivation und Verhaltensdesign</div>
+<ol class="q" start="23">
+  <li>Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W. &amp; Wardle, J. (2010). <b>How are habits
+  formed: Modelling habit formation in the real world.</b> European Journal of Social Psychology
+  40(6), 998–1009. 96 Teilnehmende, 84 Tage; Median 66 Tage, Spanne 18–254; ein ausgelassener Tag
+  ohne messbare Wirkung.</li>
+  <li>Fogg, B. J. (2009). <b>A Behavior Model for Persuasive Design.</b> Persuasive '09.
+  DOI 10.1145/1541948.1541999</li>
+  <li>Przybylski, A. K., Rigby, C. S. &amp; Ryan, R. M. (2010). <b>A Motivational Model of Video Game
+  Engagement.</b> Review of General Psychology 14(2), 154–166.</li>
+  <li>Csikszentmihalyi, M. (1975). <b>Beyond Boredom and Anxiety.</b> Jossey-Bass.</li>
+  <li>Prelec, D. &amp; Loewenstein, G. (1998). <b>The Red and the Black: Mental Accounting of Savings
+  and Debt.</b> Marketing Science 17(1), 4–28.</li>
+  <li>Fechner, G. T. (1860). <b>Elemente der Psychophysik.</b> Breitkopf und Härtel.
+  (Weber-Fechner-Gesetz)</li>
+</ol>
+
+<div class="qgroup">Spieldesign</div>
+<ol class="q" start="29">
+  <li>Zagal, J. P., Björk, S. &amp; Lewis, C. (2013). <b>Dark Patterns in the Design of Games.</b>
+  Foundations of Digital Games 2013. (temporale, monetäre und sozialkapitalbasierte Muster)</li>
+  <li>Hunicke, R. (2005). <b>The case for dynamic difficulty adjustment in games.</b> ACE '05.</li>
+  <li>Juul, J. &amp; Begy, J. S. (2016). <b>Good Feedback for bad Players? A preliminary Study of
+  „juicy" Interface feedback.</b> First Joint FDG/DiGRA Conference, Dundee. Saftige Fassung besser
+  bewertet, zugleich niedrigere Punktzahlen.</li>
+  <li>Kao, D. (2020). <b>The effects of juiciness in an action RPG.</b> Entertainment Computing 34,
+  100359. Vier Abstufungen; mittlere und hohe schlagen keine und übertriebene.</li>
+</ol>
+
+<div class="qgroup">Stopp-Signale</div>
+<ol class="q" start="33">
+  <li>Lopez, A., Choi, A. K., Dellawar, N. C., Cullen, B. C., Avila Contreras, S., Rosenfeld, D. L. &amp;
+  Tomiyama, A. J. (2024). <b>Visual cues and food intake: A preregistered replication of Wansink et
+  al. (2005).</b> Journal of Experimental Psychology: General 153(2), 275–281. N = 464; d = 0,45
+  gegenüber d = 0,84 im Original.</li>
+  <li>Wansink, B., Painter, J. E. &amp; North, J. (2005). <b>Bottomless bowls: why visual cues of
+  portion size may influence intake.</b> Obesity Research 13(1), 93–100. <em>Der Erstautor wurde
+  2018/19 der wissenschaftlichen Fehlpraxis überführt; nur zusammen mit der Replikation zu
+  zitieren.</em></li>
+</ol>
+
+<hr>
+
+<p class="note">Skinner läuft komplett im Browser, speichert nur lokal und sendet nichts. Wenn du es
+ausprobierst und nach zwei Tagen merkst, dass du den Tab morgens aufmachst, um zu sehen, was
+angefallen ist: Das ist kein Fehler im Spiel. Das ist der Beipackzettel.</p>
+
+</div></main>
+
+<footer><div class="wrap">
+  <p>Skinner — eine HTML-Datei, 31 Beipackzettel, kein Server. Alle Screenshots aus dem laufenden
+  Spiel.</p>
+</div></footer>
+</body>
+</html>

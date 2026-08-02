@@ -1170,12 +1170,13 @@ const MECHANICS = [
     titel:'Die offene Schleife',
     text: () => ([
       'Vier Minuten lang lief ein Balken. Er hat nichts getan, was du nicht auch durch Warten bekommen hättest — der Bonus entspricht 60 Sekunden deiner Produktion.',
-      'Trotzdem hat er gewirkt. Ein sichtbarer, unfertiger Vorgang bleibt im Kopf präsent, ähnlich wie ein Ofen, den man angeschaltet hat. Unerledigtes wird besser erinnert als Erledigtes, und es erzeugt einen leichten Druck, nachzusehen.',
+      'Trotzdem hat er gewirkt. Eine sichtbar unterbrochene Handlung erzeugt den Drang, sie wieder aufzunehmen — so wie ein Ofen, den man angeschaltet hat. Das ist gut belegt: Eine Zusammenfassung von 59 Untersuchungen findet diese Wiederaufnahme-Tendenz zuverlässig.',
+      'Was dieselbe Auswertung nicht findet, ist der berühmtere Teil der Geschichte. Dass man Unerledigtes besser erinnert, ließ sich über 37 Studien hinweg nicht bestätigen — das Verhältnis lag bei 0,99, also bei genau keinem Vorteil. Der Ofen zieht dich zurück, aber er brennt sich nicht ins Gedächtnis.',
       'Genau deshalb steht der Balken im Bild und nicht in einem Untermenü. Es geht nicht um die 60 Sekunden. Es geht darum, dass du in diesen vier Minuten die Seite offen lässt.',
       'Jeder Ladebalken, jeder "3 von 5 Schritten abgeschlossen", jeder halb ausgefüllte Fortschrittsring in einer App arbeitet mit demselben Effekt.'
     ]),
     stats: () => 'Die Kalibrierung lief '+dur(OFEN_MS/1000)+' und hat dir '+OFEN_REWARD_S+' Sekunden Produktion gegeben.',
-    quelle:'B. Zeigarnik, Über das Behalten von erledigten und unerledigten Handlungen, Psychologische Forschung 9, 1927.'
+    quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379; R. Ghibellini & B. Meier (2025), Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects, Humanities and Social Sciences Communications 12:962. Der ursprüngliche Befund: B. Zeigarnik (1927), Psychologische Forschung 9:1–85.'
   },
   glashaus: () => {
     const r=[['Kalibrierung','4:00 Minuten, einmalig','']];
@@ -1565,7 +1566,7 @@ const MECHANICS_NEU = [
         + (a>b ? ' Der Beinahe-Treffer hat dich schneller weitermachen lassen.'
                : ' Bei dir ist der Unterschied klein — das kommt vor.');
     },
-    quelle:'H. W. Chase & L. Clark (2010), Gambling severity predicts midbrain response to near-miss outcomes, Journal of Neuroscience 30(18); K. Harrigan & M. Dixon (2009), PAR Sheets, probabilities, and slot machine play, Journal of Gambling Issues 23.'
+    quelle:'H. W. Chase & L. Clark (2010), Gambling severity predicts midbrain response to near-miss outcomes, Journal of Neuroscience 30(18):6180–6187; K. Harrigan & M. Dixon (2009), PAR Sheets, probabilities, and slot machine play, Journal of Gambling Issues 23.'
   },
   glashaus: () => ([
     ['Beinahe-Treffer','Anteil der Fehlschläge',
@@ -1672,7 +1673,7 @@ const MECHANICS_NEU = [
     text: s => ([
       'Die Verdichtung zieht einen Einsatz ein und zahlt das 0,30- bis 1,60-fache zurück. Der Erwartungswert liegt bei 0,95 — auf Dauer verlierst du fünf Prozent des Einsatzes.',
       'Das ist nicht der interessante Teil. Interessant ist, dass jede Runde mit einer Auszahlung als Gewinn gefeiert wird, auch wenn sie kleiner ist als der Einsatz. In etwas mehr als der Hälfte aller Runden ist "Gewonnen!" ein Verlust.',
-      'Für Spielautomaten ist dieser Effekt gut belegt: In einer Analyse aller möglichen Ergebnisse eines Mehrlinien-Automaten traten als Gewinn getarnte Verluste häufiger auf als echte Gewinne, und die körperliche Reaktion der Spieler war bei beiden gleich. Wer viele davon erlebt, überschätzt hinterher seine eigene Bilanz.',
+      'Für Spielautomaten ist dieser Effekt gut belegt: In einer Analyse aller 259.440.000 möglichen Ergebnisse eines Mehrlinien-Automaten erreichte oder übertraf die Häufigkeit getarnter Verluste bei voller Linienzahl die der echten Gewinne. Die Hautleitfähigkeit der Spieler reagierte auf beide gleich stark und auf klare Verluste schwächer. Wer viele davon erlebt, überschätzt hinterher, wie oft er gewonnen hat.',
       'Die Zahl bleibt dieselbe, egal wie sie gefeiert wird.'
     ]),
     stats: s => 'In '+s.verd.runs+' Runden hat das Spiel '+s.verd.ldw
@@ -2146,7 +2147,7 @@ const MECHANICS_3 = [
     stats: s => 'Du hast '+s.gacha.draws+' Mal gezogen, davon '+s.gacha.dups
       +' Doppelte, und '+s.gacha.rares+' seltene Abzeichen erhalten. Dein Zähler steht bei '
       + s.gacha.pity+' von '+GACHA_HARD+'.',
-    quelle:'D. Zendle & P. Cairns (2018), Video game loot boxes are linked to problem gambling, PLOS ONE 13(11); zur gesetzlichen Offenlegungspflicht in China seit 2017 vgl. L. Y. Xiao (2021), Regulating loot boxes as gambling.'
+    quelle:'D. Zendle & P. Cairns (2018), Video game loot boxes are linked to problem gambling: Results of a large-scale survey, PLOS ONE 13(11):e0206767 (n = 7.422); zur gesetzlichen Offenlegungspflicht in China seit 2017 vgl. L. Y. Xiao (2021), Regulating loot boxes as gambling.'
   },
   glashaus: () => {
     const p = gachaPreview();
@@ -2200,7 +2201,7 @@ const MECHANICS_3 = [
       'Dieselbe Mechanik steckt in jedem Profil, das zu 20 Prozent ausgefüllt startet, und in jedem Treueprogramm, das dich mit Bonuspunkten begrüßt.'
     ]),
     stats: s => 'Du hast '+s.stamp.rewards+' Karte(n) vollgemacht — mit je acht echten Schritten und zwei geschenkten.',
-    quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512.'
+    quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512 (Feldversuch mit 300 Kunden).'
   },
   glashaus: () => ([
     ['Stempelkarte','gefüllt / Felder', state.stamp.filled+' / '+STAMP_SLOTS],
@@ -2284,11 +2285,11 @@ const MECHANICS_3 = [
     text: () => ([
       'Im Archiv steht eine Liste mit Erfolgen und darüber eine Prozentzahl. Kein einziger dieser Erfolge tut irgendetwas. Sie verändern weder Produktion noch Kosten noch Ablauf.',
       'Wirksam ist allein die unfertige Liste. Eine begonnene und unterbrochene Handlung erzeugt einen Drang zur Wiederaufnahme — beschrieben 1928 an Versuchspersonen, die unterbrochene Aufgaben aus eigenem Antrieb wieder aufnahmen, ohne dass jemand sie darum bat.',
-      'Ehrlich bleiben heißt hier, zwischen zwei Behauptungen zu trennen. Der verwandte und viel bekanntere Zeigarnik-Effekt — dass man Unerledigtes besser erinnert — hält heutigen Wiederholungsstudien kaum stand. Der Drang zur Wiederaufnahme selbst ist gut belegt, der Gedächtnisvorteil nicht.',
+      'Ehrlich bleiben heißt hier, zwischen zwei Behauptungen zu trennen. Eine Zusammenfassung von 59 Untersuchungen bestätigt die Wiederaufnahme-Tendenz, findet aber keinen Gedächtnisvorteil für Unerledigtes: über 37 Studien hinweg lag das Verhältnis bei 0,99. Der bekanntere Zeigarnik-Effekt trägt diese Mechanik also nicht — der Ovsiankina-Effekt schon.',
       'Wenn dich eine Zahl wie "86 Prozent" stört, dann stört dich nicht das Fehlende, sondern die Anzeige.'
     ]),
     stats: () => 'Du hast '+achCount()+' von '+ACHIEVEMENTS.length+' Erfolgen, das sind '+achPct()+' Prozent.',
-    quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379.'
+    quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379; R. Ghibellini & B. Meier (2025), Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects, Humanities and Social Sciences Communications 12:962.'
   },
   glashaus: () => ([
     ['Erfolge','erreicht / gesamt', achCount()+' / '+ACHIEVEMENTS.length],
@@ -2312,7 +2313,8 @@ const MECHANICS_3 = [
     text: s => ([
       'Jeder Kauf wackelt, jede Auszahlung feiert, jeder Klick wirft eine Zahl nach oben. Nichts davon verändert einen Wert. Es ist reine Rückmeldung — im Fachjargon "Juice".',
       'Sie wirkt trotzdem, weil sie jede einzelne Handlung belohnt und damit zur Wiederholung einlädt. Eine Handlung mit sattem Feedback wird häufiger ausgeführt als dieselbe Handlung ohne.',
-      'Bemerkenswert ist der Nebenbefund: In Untersuchungen zu Spielrückmeldungen bewerteten Testpersonen die "saftige" Variante besser, schnitten darin aber schlechter ab. Mehr Rückmeldung heißt mehr Wiederholung, nicht mehr Können.',
+      'Bemerkenswert ist der Nebenbefund: In einem Vergleich zweier mechanisch identischer Spielversionen bewerteten die Testpersonen die "saftige" Fassung besser — und erzielten darin zugleich niedrigere Punktzahlen. Mehr Rückmeldung heißt mehr Wiederholung, nicht mehr Können.',
+      'Es gibt allerdings ein Optimum. Eine größere Untersuchung mit vier Abstufungen fand mittlere und hohe Dosierung besser als gar keine — und besser als die übertriebene Variante. Zu viel Konfetti schadet, wie zu wenig.',
       'Der Unterschied zum bereits abschaltbaren Pulsieren: Das Pulsieren will deinen Blick, bevor du handelst. Das hier belohnt dich, nachdem du gehandelt hast.'
     ]),
     stats: s => {
@@ -2321,7 +2323,7 @@ const MECHANICS_3 = [
       return 'In den fünfzehn Sekunden nach einem Effekt hast du '+de(a.toFixed(1))
         +' Mal pro Minute geklickt, sonst '+de(b.toFixed(1))+' Mal.';
     },
-    quelle:'K. Hicks, K. Gerling, P. Dickinson & V. Vanden Abeele (2019), Juicy Game Design, CHI PLAY; D. Kao (2020), The effects of juiciness in an action RPG, Entertainment Computing 34.'
+    quelle:'J. Juul & J. S. Begy (2016), Good Feedback for bad Players? A preliminary Study of \'juicy\' Interface feedback, Proceedings of the First Joint FDG/DiGRA Conference, Dundee; D. Kao (2020), The effects of juiciness in an action RPG, Entertainment Computing 34:100359.'
   },
   glashaus: () => ([
     ['Rückmeldung','Konfetti, Wackeln, Zahlen', opt('nojuice')?'reduziert':'voll'],
@@ -2485,7 +2487,7 @@ const MECHANICS_4 = [
     ]),
     stats: s => 'Vierhaus steht bei '+fmt(nachbarWert())+' Impulsen, du bei '+fmt(s.totalEarned)
       +'. Der Abstand beträgt konstant 10 Prozent.',
-    quelle:'L. Festinger (1954), A theory of social comparison processes, Human Relations 7(2):117–140; A. Orben & A. K. Przybylski (2019), The association between adolescent well-being and digital technology use, Nature Human Behaviour 3:173–182.'
+    quelle:'L. Festinger (1954), A theory of social comparison processes, Human Relations 7(2):117–140; A. Orben & A. K. Przybylski (2019), The association between adolescent well-being and digital technology use, Nature Human Behaviour 3:173–182 (n = 355.358).'
   },
   glashaus: () => ([
     ['Nachbar','totalEarned × 1,10', fmt(nachbarWert())],
@@ -2535,14 +2537,15 @@ const MECHANICS_4 = [
     titel:'Kein Boden in der Schüssel',
     text: s => ([
       'Der Verlauf lädt weiter, solange du scrollst. Er endet nicht, weil er keinen Boden hat: Ab einer bestimmten Stelle sind die Einträge erfunden und werden aus einer Formel erzeugt, sobald du unten ankommst.',
-      'Fehlende Stopp-Signale verändern das Verhalten erheblich. In einem Versuch mit Suppentellern, die unbemerkt von unten nachgefüllt wurden, aßen die Teilnehmer 73 Prozent mehr als aus normalen Tellern — und fühlten sich dabei nicht satter. Sie hatten kein Signal, an dem Aufhören naheliegt.',
+      'Fehlende Stopp-Signale verändern das Verhalten. Bekannt wurde das durch einen Versuch mit Suppentellern, die unbemerkt von unten nachgefüllt wurden: Die Teilnehmer aßen deutlich mehr als aus normalen Tellern, ohne sich satter zu fühlen. Ihnen fehlte das Signal, an dem Aufhören naheliegt.',
+      'Diese Studie muss man mit Vorsicht zitieren. Ihr Erstautor wurde später der wissenschaftlichen Fehlpraxis überführt, verlor seine Professur und hat rund achtzehn zurückgezogene Arbeiten. Eine vorregistrierte Wiederholung mit 464 statt 54 Personen hat den Effekt 2024 aber bestätigt — bei etwa halber Stärke.',
       'Der endlose Verlauf, das automatisch startende nächste Video und die Zeitleiste ohne Ende arbeiten alle mit derselben Auslassung. Nicht das Weitermachen wird belohnt, sondern das Aufhören wird unmarkiert gelassen.',
       'Der Erfinder des unendlichen Scrollens hat das später öffentlich bedauert. Eingebaut ist es trotzdem fast überall.'
     ]),
     stats: s => 'Du hast '+s.verlauf.pages+' Mal nachgeladen. Echte Einträge hast du '
       + Math.min(s.log.length, s.verlauf.pages*SCROLL_PAGE)+' gesehen, erfundene '
       + Math.max(0, s.verlauf.pages*SCROLL_PAGE - s.log.length)+'.',
-    quelle:'B. Wansink, J. E. Painter & J. North (2005), Bottomless bowls: why visual cues of portion size may influence intake, Obesity Research 13(1):93–100.'
+    quelle:'A. Lopez, A. K. Choi, N. C. Dellawar, B. C. Cullen, S. Avila Contreras, D. L. Rosenfeld & A. J. Tomiyama (2024), Visual cues and food intake: A preregistered replication of Wansink et al. (2005), Journal of Experimental Psychology: General 153(2):275–281 (N = 464, d = 0,45 gegenüber d = 0,84 im Original). Original: B. Wansink, J. E. Painter & J. North (2005), Obesity Research 13(1):93–100 — der Erstautor wurde 2018/19 der Fehlpraxis überführt.'
   },
   glashaus: () => ([
     ['Verlauf','Einträge je Nachladung', String(SCROLL_PAGE)],

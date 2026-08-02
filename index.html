@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Skinner</title>
+<title>The Honest Idle Game</title>
 <style>
 /* ---------------------------------------------------------------------------
-   Skinner - Design: ruhiges Dark Theme, mobile-first, keine Emojis.
+   The Honest Idle Game - Design: ruhiges Dark Theme, mobile-first, keine Emojis.
    Akzent nur dort, wo das Spiel etwas von dir will. Das ist Absicht.
 --------------------------------------------------------------------------- */
 :root{
@@ -45,9 +45,9 @@ header#hud{
   background:linear-gradient(180deg,rgba(13,15,19,.98),rgba(13,15,19,.92));
   border-bottom:1px solid var(--line);
 }
-.brand{display:flex;align-items:baseline;justify-content:space-between;padding-top:10px}
-.brand h1{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.brand .sub{font-size:11px;color:#5d6577;letter-spacing:.04em}
+.brand{padding-top:10px}
+.brand h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.brand .sub{font-size:11px;color:#5d6577;letter-spacing:.04em;margin-top:2px}
 .counter{padding:6px 0 10px}
 .counter .big{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .counter .unit{font-size:13px;color:var(--muted);margin-left:6px;font-weight:400}
@@ -344,7 +344,7 @@ body.glas #topbar{top:20px}
 <header id="hud">
   <div class="wrap">
     <div class="brand">
-      <h1>Skinner</h1>
+      <h1>The Honest Idle Game</h1>
       <div class="sub" id="brandSub">Fabrik für Aufmerksamkeit</div>
     </div>
     <div class="counter">
@@ -599,7 +599,7 @@ body.glas #topbar{top:20px}
 <script>
 "use strict";
 /* ===========================================================================
-   SKINNER
+   THE HONEST IDLE GAME
    Ein Idle-Game, das seine eigenen Mechaniken offenlegt, während sie wirken.
    Eine Datei, kein Framework, kein Netzwerk, kein Server.
 
@@ -756,7 +756,8 @@ const NEIGHBOR_NAME = 'Vierhaus';
 const NEIGHBOR_FACT = 1.10;      // der Nachbar liegt immer zehn Prozent vorn
 const SCROLL_PAGE = 12;          // Einträge je Nachladung im Verlauf
 const DDA_MIN = 0.20, DDA_MAX = 0.42, DDA_STEP = 0.03;
-const SAVE_KEY      = 'skinner.save.v2';
+const SAVE_KEY      = 'honest-idle.save.v1';
+const SAVE_KEY_ALT  = 'skinner.save.v2';   // Spielstände aus der Zeit vor der Umbenennung
 
 /* Klarheit-Ökonomie:
    Beipackzettel geben 1+1+2+2+3+2+3 = 14 Klarheit.
@@ -891,7 +892,10 @@ function save(){
 }
 function load(){
   let raw=null;
-  try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){ return false; }
+  try{
+    raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) raw = localStorage.getItem(SAVE_KEY_ALT);   // alter Schlüssel wird übernommen
+  }catch(e){ return false; }
   if(!raw) return false;
   try{
     const d = JSON.parse(raw);
@@ -1914,7 +1918,7 @@ function shake(){
 }
 
 /* --- Titel- und Favicon-Trigger --- */
-let titleOrig = 'Skinner', titleTimer = 0, titleOn = 0;
+let titleOrig = 'The Honest Idle Game', titleTimer = 0, titleOn = 0;
 function titleMessage(){
   if(state.gift.hideAt > now())               return '(1) Ein Geschenk wartet.';
   if(calClaimable() && mech('kalender').active) return '(1) Dein Tagesbonus liegt bereit.';
@@ -1923,10 +1927,10 @@ function titleMessage(){
   return '(1) Deine Fabrik läuft weiter.';
 }
 function setFavicon(an){
-  let link = document.querySelector('link[rel="icon"][data-skinner]');
+  let link = document.querySelector('link[rel="icon"][data-hig]');
   if(!link){
     link = document.createElement('link');
-    link.rel = 'icon'; link.setAttribute('data-skinner','1');
+    link.rel = 'icon'; link.setAttribute('data-hig','1');
     document.head.appendChild(link);
   }
   const c = document.createElement('canvas');
@@ -2342,7 +2346,7 @@ const MECHANICS_3 = [
   zettel:{
     titel:'Der Tab, der blinkt',
     text: s => ([
-      'Sobald du diesen Tab verlässt, beginnt sein Titel zu wechseln: zwischen "Skinner" und einer Meldung mit einer roten Eins davor. Das Symbol im Tab bekommt einen roten Punkt dazu.',
+      'Sobald du diesen Tab verlässt, beginnt sein Titel zu wechseln: zwischen dem Spielnamen und einer Meldung mit einer roten Eins davor. Das Symbol im Tab bekommt einen roten Punkt dazu.',
       'Das ist eine Benachrichtigung, gebaut aus Bordmitteln. Kein Server, keine Erlaubnisabfrage, keine Push-Nachricht — nur der Fenstertitel und ein gezeichnetes Symbol. Die Wirkung ist dieselbe, weil sie an derselben Stelle ansetzt: einem äußeren Auslöser, der ein Verhalten anstößt, das ohnehin leicht fällt.',
       'Die Meldung ist außerdem meistens leer. "Deine Fabrik läuft weiter" ist keine Nachricht, sondern der Normalzustand. Die Eins in Klammern steht für nichts.',
       'Eine Einordnung zum Schluss: Das oft erzählte Phantomvibrieren — das eingebildete Klingeln in der Tasche — ist überwiegend aus Selbstauskünften belegt und gilt als weitgehend harmlos. Der Trigger wirkt, die Schadensbehauptung wäre übertrieben.'
@@ -3868,7 +3872,7 @@ $('#wipeLink').addEventListener('click', () => {
 // Aus dem Abspann heraus wird nicht neu geladen: löschen heißt hier gehen.
 $('#abWipe').addEventListener('click', () => {
   if(!confirm('Spielstand und alle lokalen Daten wirklich löschen?')) return;
-  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
   clearInterval(loopTimer); clearInterval(saveTimer);
   window.removeEventListener('beforeunload', save);
   window.removeEventListener('pagehide', save);
@@ -3884,7 +3888,7 @@ $('#abStay').addEventListener('click', () => {
   save();
 });
 function wipe(){
-  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
   location.reload();
 }
 document.addEventListener('visibilitychange', () => {
@@ -3934,7 +3938,7 @@ function boot(){
   if(mech('saison').active)  saisonCheck();
   if(mech('wait').active)    ausbauTick();
   if(!state.wartung.next) state.wartung.next = now()+MAINT_EVERY;
-  titleOrig = document.title || 'Skinner';
+  titleOrig = document.title || 'The Honest Idle Game';
   achTick();
 
   applyOptions();

@@ -1,4 +1,4 @@
-# Skinner
+# The Honest Idle Game
 
 Ein Idle-Game, das seine eigenen Manipulationsmechaniken offenlegt, während sie wirken.
 
@@ -60,3 +60,9 @@ löschen“ entfernt sie vollständig.
 `index.html?debug=1` blendet ein Dev-Panel ein: Zeitraffer ×60, Sprung um einen Tag,
 Ressourcen-Cheats und ein manueller Auslöser für jede der sieben Mechaniken. Ohne den
 Parameter ist davon nichts sichtbar.
+
+## Artikel
+
+`blog/the-honest-idle-game.html` beschreibt das Projekt aus
+medienpsychologischer Sicht: alle 31 Effekte kurz erklärt, der Faktencheck der
+Quellen und eine geprüfte Literaturliste.

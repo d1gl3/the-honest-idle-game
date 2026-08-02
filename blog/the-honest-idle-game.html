@@ -111,9 +111,9 @@ footer{border-top:1px solid var(--line);padding:2rem 0 4rem;font-size:.85rem;col
 <header class="top"><div class="wrap">
   <div class="eyebrow">Projekt · Medienpsychologie · Gamedev</div>
   <h1>The Honest Idle Game: ein Leerlaufspiel, das seine eigenen Tricks verrät</h1>
-  <p class="standfirst">Ich habe ein Leerlaufspiel gebaut, das 31 Bindungsmechaniken erst auf mich anwendet
-  und sie dann seziert — mit Quellenangabe. Beim Faktencheck habe ich vier Fehler in meinem eigenen
-  Spiel gefunden.</p>
+  <p class="standfirst">Ein Leerlaufspiel, das 31 dokumentierte Bindungsmechaniken zuerst anwendet und
+  anschließend offenlegt — mit Quellenangabe, messbarer Wirkung und einem Schalter zum Abstellen.
+  Eine Prüfung der zitierten Literatur führte zu vier Korrekturen im Spieltext.</p>
   <div class="byline">
     <span>Eine HTML-Datei, kein Server</span><span>31 Mechaniken, 30 Gegenmaßnahmen</span><span>Lesezeit ~18 Minuten</span>
   </div>
@@ -121,20 +121,19 @@ footer{border-top:1px solid var(--line);padding:2rem 0 4rem;font-size:.85rem;col
 
 <main><div class="wrap">
 
-<p>Mein erstes Idle-Game war Cookie Clicker. Ich weiß nicht mehr, wann genau ich angefangen habe,
-aber ich weiß noch, wann ich aufgehört habe — nicht weil es langweilig wurde, sondern weil ich
-mich dabei ertappt habe, wie ich morgens vor dem Kaffee den Tab geöffnet habe, um zu sehen, was
-über Nacht angefallen war. Da war nichts zu sehen. Eine Zahl war größer geworden. Ich hatte nichts
-getan, das Spiel hatte nichts getan, und trotzdem war ich da.</p>
+<p>Mein Einstieg in das Genre war Cookie Clicker, und mit ihm die Beobachtung, die diesem Projekt
+zugrunde liegt: Leerlaufspiele halten Aufmerksamkeit mit Mitteln, die man benennen kann. Ein
+Tagesbonus. Ein Countdown, der nichts kostet außer der eigenen Rückkehr. Eine Belohnung in
+unvorhersehbaren Abständen.</p>
 
-<p>Seitdem habe ich einige davon gespielt. Adventure Capitalist, Melvor, ein paar Handyspiele, die
-ich nach zwei Wochen wieder gelöscht habe. Und irgendwann fing ich an, beim Spielen die Mechanik zu
-sehen statt das Spiel: Ah, ein Tagesbonus. Ah, ein Countdown, der nichts kostet außer meiner
-Rückkehr. Ah, jetzt kommt die Lootbox.</p>
+<p>Bemerkenswert ist weniger, dass diese Mittel wirken, als dass sie weiterwirken, nachdem man sie
+erkannt hat. Das Wissen um einen Mechanismus schaltet ihn nicht ab. Daraus ergab sich die
+Fragestellung: Lässt sich ein Spiel bauen, das gut genug ist, um gespielt zu werden, und dabei
+laufend offenlegt, womit es genau das erreicht?</p>
 
-<p>Das Ärgerliche daran ist: Es hat nicht aufgehört zu funktionieren. Ich habe die Mechanik gesehen
-<em>und bin trotzdem wiedergekommen</em>. Genau das wollte ich bauen — ein Spiel, das gut genug ist,
-dass man es spielen will, und ehrlich genug, dass es einem dabei erklärt, warum man es spielt.</p>
+<p>Das Ergebnis ist <strong>The Honest Idle Game</strong> — eine HTML-Datei, 31 Mechaniken, 30
+abschaltbare Gegenmaßnahmen, kein Server. Ich beschreibe im Folgenden den Aufbau, die verwendeten
+Effekte und die Prüfung der zitierten Literatur.</p>
 
 <h2>Die Idee: der Beipackzettel</h2>
 
@@ -154,18 +153,18 @@ Quellenzeile, und, wo möglich, die <em>eigene Statistik des Spielers</em>, fett
   den zehn Sekunden nach jedem Ergebnis, getrennt nach „Fast." und „Nichts.".</figcaption>
 </figure>
 
-<p>Diese Messung ist mir das Liebste am ganzen Projekt. Der Text sagt nicht „Studien zeigen, dass
-Beinahe-Treffer die Handlungsrate erhöhen". Er sagt: <em>Du hast nach einem Fast im Schnitt 3,4 Mal
-geklickt, nach einem klaren Nichts 1,6 Mal.</em> Man kann der Literatur misstrauen. Den eigenen
-Zahlen zu misstrauen ist schwerer.</p>
+<p>Diese Messung ist der methodische Kern des Projekts. Der Text behauptet nicht, dass
+Beinahe-Treffer die Handlungsrate erhöhen, sondern weist es am Verhalten des Lesers nach:
+<em>3,4 Klicks nach einem „Fast", 1,6 nach einem klaren „Nichts".</em> Gegen die Literatur lässt
+sich argumentieren, gegen die eigene Klickrate schwerer.</p>
 
 <h2>Wie es sich spielt</h2>
 
-<p>Unter der Aufklärungsschicht liegt ein richtiges Idle-Game, und das war Bedingung, nicht Beiwerk.
-Ein schlechtes Spiel hätte niemanden lang genug gehalten, um irgendetwas zu zeigen. Ressource sind
-<em>Impulse</em>, es gibt einen Klickknopf und sechs Generatoren mit den klassischen Kosten
-(15 / 100 / 1.100 / 12.000 / 130.000 / 1,4 Mio.) und dem klassischen Wachstumsfaktor 1,15 — die
-Cookie-Clicker-Kurve, bewusst.</p>
+<p>Unter der Aufklärungsschicht liegt ein vollständiges Idle-Game. Das ist Bedingung, nicht Beiwerk:
+Ein Spiel, das niemand spielt, demonstriert nichts. Ressource sind <em>Impulse</em>, es gibt einen
+Klickknopf und sechs Generatoren mit den genretypischen Kosten (15 / 100 / 1.100 / 12.000 /
+130.000 / 1,4 Mio.) und dem Wachstumsfaktor 1,15 — bewusst die Cookie-Clicker-Kurve, damit die
+Mechaniken auf vertrautem Grund sitzen.</p>
 
 <figure class="shot-narrow">
   <img src="img/a1-start.jpg" alt="Das Spiel nach wenigen Minuten: Impulszähler, Klickknopf, zwei gekaufte Generatoren und ein laufender Kalibrierungsbalken." width="620" height="1341">
@@ -173,11 +172,11 @@ Cookie-Clicker-Kurve, bewusst.</p>
   eine vier Minuten laufende „Kalibrierung", die nichts anderes tut, als offen dazustehen.</figcaption>
 </figure>
 
-<p>Beim Balancing habe ich zwei Dinge selbst entschieden und im Code dokumentiert: Ein Klick ist
-eine Sekunde Produktion wert, und je zehn Exemplare eines Generators verdoppelt sich dessen Ausstoß.
-Ohne diese beiden Kurven ist die 1,15er-Kostenspirale in den ersten zehn Minuten nicht einholbar —
-ich habe das numerisch durchsimuliert, bevor ich es geraten habe. Mit ihnen erreicht ein normal
-aktiver Spieler die dritte Stufe nach etwa neun Minuten.</p>
+<p>Zwei Balance-Parameter weichen von der Vorlage ab und sind im Quelltext als Entscheidung
+kenntlich gemacht: Ein Klick entspricht einer Sekunde Produktion, und je zehn Exemplare eines
+Generators verdoppelt sich dessen Ausstoß. Eine numerische Simulation der ersten zehn Minuten zeigt,
+dass die 1,15er-Kostenspirale ohne beide nicht einholbar ist; mit ihnen erreicht ein normal aktiver
+Spieler die dritte Generatorstufe nach etwa neun Minuten.</p>
 
 <h2>Die 31 Effekte, kurz erklärt</h2>
 
@@ -460,8 +459,8 @@ sie nach Wirkungsart gruppiert, nicht nach Einbaureihenfolge.</p>
 
 <h2>Die Gegenwährung: Klarheit</h2>
 
-<p>Ein Spiel, das nur erklärt, wäre ein Vortrag. Deshalb gibt es eine zweite Währung. <strong>Klarheit
-bekommt man fürs Verstehen</strong> — für jeden gelesenen Beipackzettel — und man kauft damit keine
+<p>Ein Spiel, das nur erklärt, wäre ein Vortrag. Die Gegenwährung schließt diese Lücke:
+<strong>Klarheit erhält man für jeden gelesenen Beipackzettel</strong>, und man kauft damit keine
 Produktion, sondern schaltet Teile des Spiels ab.</p>
 
 <figure class="shot-narrow">
@@ -470,13 +469,14 @@ Produktion, sondern schaltet Teile des Spiels ab.</p>
   bezahlt hat.</figcaption>
 </figure>
 
-<p>Die Ökonomie dahinter hat eine Regel, auf die ich einigen Wert gelegt habe: <strong>Der
-Beipackzettel jeder Mechanik finanziert mindestens ihre eigene Gegenmaßnahme.</strong> Wer verstanden
-hat, wie der Verlust-Timer arbeitet, kann ihn abschalten. Wer eine Mechanik nie erlebt hat, braucht
-ihr Gegenmittel auch nicht — die entsprechenden Shop-Einträge bleiben verdeckt.</p>
+<p>Die Ökonomie folgt einer Invariante: <strong>Der Beipackzettel jeder Mechanik finanziert
+mindestens ihre eigene Gegenmaßnahme.</strong> Wer verstanden hat, wie der Verlust-Timer arbeitet,
+kann ihn abschalten. Wer eine Mechanik nie erlebt hat, braucht ihr Gegenmittel nicht — die
+entsprechenden Einträge bleiben verdeckt. In Summe stehen 73 verdienbare Punkte 63 ausgebbaren
+gegenüber.</p>
 
-<p>Der ehrlichste Eintrag ist der Autoclicker: fünf Klicks pro Sekunde, automatisch, mit der
-Beschreibung „Die ehrlichste Idle-Mechanik von allen". Der teuerste ist der Glaskasten-Modus.</p>
+<p>Der bezeichnendste Eintrag ist der Autoclicker: fünf Klicks pro Sekunde, automatisch, beschrieben
+als „die ehrlichste Idle-Mechanik von allen". Der teuerste ist der Glaskasten-Modus.</p>
 
 <h2>Das Glashaus: die Formeln liegen offen</h2>
 
@@ -489,11 +489,10 @@ zeigt — über 200 Zeilen.</p>
   <figcaption>Größe, Formel, aktueller Wert. Kein Marketing, keine Rundung.</figcaption>
 </figure>
 
-<p>Damit das keine leere Geste ist, sind alle erfundenen Zahlen <strong>deterministisch</strong>: Die
-Spielerzahl, die Rangliste und die Ziehungen am Automaten kommen aus einem gesäten Pseudozufall.
-Das Panel kann deshalb <em>vorhersagen</em>, welches Abzeichen der nächste Zug bringt. Eine Tabelle,
-die behauptet, alles offenzulegen, aber den nächsten Zug nicht nennen kann, wäre selbst wieder eine
-Behauptung.</p>
+<p>Damit das keine leere Geste bleibt, sind alle erfundenen Zahlen <strong>deterministisch</strong>:
+Spielerzahl, Rangliste und die Ziehungen am Automaten stammen aus einem gesäten Pseudozufall. Das
+Panel kann deshalb <em>vorhersagen</em>, welches Abzeichen der nächste Zug bringt. Eine Tabelle, die
+Offenlegung behauptet, den nächsten Zug aber nicht nennen kann, wäre selbst nur eine Behauptung.</p>
 
 <div class="zettel">
   <div class="k">Aus dem Spiel · Beipackzettel „Anpassung"</div>
@@ -505,16 +504,16 @@ Behauptung.</p>
   for dynamic difficulty adjustment in games, ACE 05.</div>
 </div>
 
-<p>Das ist die einzige Stelle, an der das Spiel den Spieler wirklich anlügt — und die Lüge ist
-eingebaut, damit sie später auffliegt. Bis der zugehörige Zettel gelesen ist, zeigt der Knopf den
-Nennwert. Danach den echten.</p>
+<p>Das ist die einzige Stelle, an der das Spiel den Spieler tatsächlich falsch informiert, und die
+Abweichung ist eingebaut, damit sie später auffällt. Bis der zugehörige Zettel gelesen ist, zeigt der
+Knopf den Nennwert; danach den tatsächlichen.</p>
 
 <h2>Der Spiegel: Telemetrie, die niemandem gehört</h2>
 
-<p>Das Spiel misst mit: Sitzungen, Klicks, Leerklicks, gelesene Zettel, Streak-Verlauf, die Antwort
+<p>Das Spiel erfasst: Sitzungen, Klicks, Leerklicks, gelesene Zettel, Streak-Verlauf und die Antwort
 auf die Sunk-Cost-Frage. <strong>Kein Byte verlässt das Gerät.</strong> Es gibt keinen Server, keine
-Anfrage nach außen, keine Kennung — das steht so auch im Interface, und es ist die einzige Aussage
-im ganzen Projekt, die man mir glauben muss. Der Rest ist im Quelltext nachlesbar.</p>
+Anfrage nach außen, keine Kennung. Diese Aussage steht so auch im Interface und ist die einzige im
+Projekt, die Vertrauen verlangt — der Rest ist im Quelltext nachprüfbar.</p>
 
 <figure class="shot-narrow">
   <img src="img/a7-spiegel.jpg" alt="Der Spiegel-Tab: eine Heatmap der Spielzeiten nach Wochentag und Stunde, eine Zahlentabelle und trockene Kommentare." width="480" height="2144">
@@ -524,28 +523,29 @@ im ganzen Projekt, die man mir glauben muss. Der Rest ist im Quelltext nachlesba
 
 <h2>Faktencheck: vier Fehler in meinem eigenen Spiel</h2>
 
-<p>Ein Spiel, dessen ganzer Zweck Ehrlichkeit ist, darf sich keine schludrigen Zitate leisten. Also
-habe ich alle 31 Quellenangaben nachgeschlagen statt sie aus dem Gedächtnis stehen zu lassen. Vier
-Behauptungen haben das nicht überlebt.</p>
+<p>Ein Projekt, dessen Zweck Offenlegung ist, kann sich ungeprüfte Zitate nicht leisten. Ich habe
+deshalb alle 31 Quellenangaben gegen die Originalarbeiten geprüft, statt sie aus dem Gedächtnis
+stehen zu lassen. Vier Aussagen hielten dieser Prüfung nicht stand und sind im Spieltext korrigiert.</p>
 
 <div class="korrektur">
   <div class="tag">Korrektur 1 · Der Ofenblick</div>
   <div class="h">Der Zeigarnik-Effekt trägt die Mechanik nicht</div>
-  <p>Ich hatte geschrieben: „Unerledigtes wird besser erinnert als Erledigtes." Das ist die berühmte
-  Version der Geschichte — und sie hält nicht. Eine Meta-Analyse von 59 Publikationen (2025) findet
-  über 37 Studien hinweg ein Erinnerungsverhältnis von 0,99, also exakt keinen Vorteil.</p>
-  <p>Was dieselbe Auswertung sehr wohl findet, ist die <em>Wiederaufnahme-Tendenz</em>: Unterbrochene
-  Handlungen werden von selbst wieder aufgenommen. Das ist der Ovsiankina-Effekt, und der ist der
-  richtige Beleg für einen Fortschrittsbalken, der einen zurückholt. Zettel und Quellenzeile sind
-  entsprechend umgeschrieben.</p>
+  <p>Die ursprüngliche Formulierung lautete: „Unerledigtes wird besser erinnert als Erledigtes." Das
+  ist die verbreitete Version des Befunds, und sie hält nicht. Eine Meta-Analyse von 59 Publikationen
+  (2025) ermittelt über 37 Studien hinweg ein Erinnerungsverhältnis von 0,99 — also keinen Vorteil.</p>
+  <p>Dieselbe Auswertung bestätigt hingegen die <em>Wiederaufnahme-Tendenz</em>: Unterbrochene
+  Handlungen werden von selbst wieder aufgenommen. Das ist der Ovsiankina-Effekt und der tragfähige
+  Beleg für einen Fortschrittsbalken, der zurückholt. Zettel und Quellenzeile wurden entsprechend
+  umgestellt.</p>
 </div>
 
 <div class="korrektur">
   <div class="tag">Korrektur 2 · Der endlose Verlauf</div>
   <div class="h">Ein diskreditierter Autor und eine halb so große Wirkung</div>
-  <p>Das „73 Prozent mehr Suppe"-Experiment ist der Klassiker für fehlende Stopp-Signale. Sein
+  <p>Das „73 Prozent mehr Suppe"-Experiment gilt als Standardbeleg für fehlende Stopp-Signale. Sein
   Erstautor wurde 2018/19 der wissenschaftlichen Fehlpraxis überführt, verlor seine Professur und hat
-  rund achtzehn zurückgezogene Arbeiten. Diese Zahl einfach hinzuschreiben, wäre fahrlässig gewesen.</p>
+  rund achtzehn zurückgezogene Arbeiten. Die Zahl unkommentiert zu übernehmen, wäre nicht vertretbar
+  gewesen.</p>
   <p>Der Effekt ist trotzdem real: Eine vorregistrierte Wiederholung von 2024 mit 464 statt 54
   Personen hat ihn bestätigt — allerdings bei etwa halber Effektstärke (d = 0,45 gegenüber d = 0,84).
   Der Zettel zitiert jetzt die Replikation als Hauptquelle und benennt das Problem ausdrücklich.</p>
@@ -554,25 +554,26 @@ Behauptungen haben das nicht überlebt.</p>
 <div class="korrektur">
   <div class="tag">Korrektur 3 · Die Rückmeldung</div>
   <div class="h">Falscher Autor für den richtigen Befund</div>
-  <p>„Testpersonen bewerteten die saftige Variante besser, schnitten darin aber schlechter ab" — das
-  hatte ich Kao (2020) zugeschrieben. Falsch: Kao fand ein Optimum, mittlere und hohe Dosierung
-  schnitten besser ab als gar keine und als die übertriebene.</p>
-  <p>Der Befund „besser bewertet, schlechter gespielt" stammt aus einer anderen Untersuchung (Juul &amp;
-  Begy 2016, zwei mechanisch identische Spielversionen). Jetzt stehen beide da, mit dem jeweils
-  richtigen Namen.</p>
+  <p>Der Befund „Testpersonen bewerteten die saftige Variante besser, schnitten darin aber schlechter
+  ab" war Kao (2020) zugeschrieben. Das ist unzutreffend: Kao ermittelt ein Optimum, bei dem mittlere
+  und hohe Dosierung sowohl die Nulldosis als auch die übertriebene Variante schlagen.</p>
+  <p>Die Aussage „besser bewertet, schlechter gespielt" stammt aus einer anderen Untersuchung (Juul &amp;
+  Begy 2016, zwei mechanisch identische Spielversionen). Beide Befunde stehen nun getrennt und mit
+  korrekter Zuschreibung im Zettel.</p>
 </div>
 
 <div class="korrektur">
   <div class="tag">Korrektur 4 · Getarnter Verlust</div>
   <div class="h">„Häufiger als" war zu stark</div>
-  <p>Ich hatte behauptet, getarnte Verluste träten <em>häufiger</em> auf als echte Gewinne. Die
+  <p>Der Zettel behauptete, getarnte Verluste träten <em>häufiger</em> auf als echte Gewinne. Die
   Originalarbeit formuliert vorsichtiger: Bei voller Linienzahl <em>erreicht oder übertrifft</em> ihre
-  Häufigkeit die der echten Gewinne. Der Zettel nennt jetzt zusätzlich die Grundlage — alle
-  259.440.000 möglichen Ergebnisse eines einzigen Automaten.</p>
+  Häufigkeit die der echten Gewinne. Die Formulierung ist angepasst; zusätzlich nennt der Zettel die
+  Grundlage — alle 259.440.000 möglichen Ergebnisse eines einzigen Automaten.</p>
 </div>
 
-<p>Dazu kommen fünf Präzisierungen, wo Seitenzahlen, Stichprobengrößen oder Effektstärken fehlten.
-Und vier Stellen, an denen der Beipackzettel schon vorher ausdrücklich vor sich selbst warnt:</p>
+<p>Hinzu kommen fünf Präzisierungen, bei denen Seitenzahlen, Stichprobengrößen oder Effektstärken
+fehlten. An vier weiteren Stellen relativiert der Beipackzettel bereits im Original seine eigene
+Aussage:</p>
 
 <ul>
   <li><strong>Die 66-Tage-Regel</strong> ist ein Median mit einer Spanne von 18 bis 254 Tagen. In
@@ -586,9 +587,9 @@ Und vier Stellen, an denen der Beipackzettel schon vorher ausdrücklich vor sich
   real, aber winzig — höchstens 0,4 Prozent der Unterschiede, bei 355.358 Jugendlichen.</li>
 </ul>
 
-<p class="note">Das ist mir wichtiger als jede einzelne Mechanik: Ein Aufklärungsprojekt, das
-übertreibt, arbeitet gegen sich selbst. Wer einmal merkt, dass eine Zahl zu gut klingt, glaubt auch
-den richtigen nicht mehr.</p>
+<p class="note">Dieser Punkt wiegt schwerer als jede einzelne Mechanik: Ein Aufklärungsprojekt, das
+übertreibt, arbeitet gegen sich selbst. Sobald eine Zahl als zu gefällig auffällt, verlieren auch die
+belastbaren an Gewicht.</p>
 
 <h2>Das Ende: gewinnen, indem man geht</h2>
 
@@ -606,9 +607,9 @@ Abspann.</p>
   echt gemeint. Wer löscht, bekommt keinen neuen Spielstand, sondern eine leere Seite.</figcaption>
 </figure>
 
-<p>Ich habe lange überlegt, ob der zweite Knopf da hingehört. Er gehört da hin. Ein Projekt, das
-einem vorschreibt, wann man aufzuhören hat, wäre nur die andere Sorte Bevormundung. Die Wahl gehört
-dem Spieler — das ist der ganze Punkt der Klarheit-Währung.</p>
+<p>Der zweite Knopf ist eine bewusste Entscheidung. Ein Projekt, das vorschreibt, wann aufzuhören
+ist, wäre nur die andere Sorte Bevormundung. Die Wahl bleibt beim Spieler — das ist der Zweck der
+gesamten Klarheit-Ökonomie.</p>
 
 <h2>Technisches, kurz</h2>
 
@@ -634,36 +635,41 @@ Voraussetzung.</p>
 Ressourcen-Cheats und ein Auslöser für jede einzelne Mechanik. Im Normalbetrieb ist davon nichts
 sichtbar.</p>
 
-<p>Was mich beim Balancing am meisten Zeit gekostet hat, war nicht das Bauen, sondern das
-Nachrechnen. Alle Belohnungen sind in „Sekunden Produktion" ausgedrückt statt in absoluten Zahlen —
-dadurch skalieren sie mit dem Spielstand und können die Kurve nicht sprengen. Zusammen bringen alle
-24 nachgerüsteten Mechaniken rund fünf Prozent Mehreinkommen. Das ursprüngliche Geschenk allein
-bringt 44 Prozent. Und beim Automaten habe ich jede Umtauschrate gegengerechnet, damit kein
-Kreislauf entsteht, in dem sich Impulse in Funken in mehr Impulse verwandeln.</p>
+<p>Für die Balance habe ich durchgehend ein Prinzip angewendet: Belohnungen sind in „Sekunden
+Produktion" ausgedrückt statt in absoluten Zahlen. Dadurch skalieren sie mit dem Spielstand und können die Kurve
+nicht sprengen. Alle 24 nachgerüsteten Mechaniken zusammen bringen rund fünf Prozent Mehreinkommen;
+das ursprüngliche Geschenk allein bringt 44 Prozent.</p>
 
-<h2>Was ich beim Bauen gelernt habe</h2>
+<p>Zwei Stellen brauchten eine strengere Regel, weil die Skalierung dort auseinanderläuft. Beim
+Automaten ist jede Umtauschrate gegengerechnet, damit kein Kreislauf entsteht, in dem sich Impulse
+über Funken in mehr Impulse verwandeln — jeder Gegenstand gibt höchstens das 0,83-fache zurück. Und
+die Stempelkarte zahlt einen Anteil der eigenen Ausgaben zurück statt eines an der Gesamtproduktion
+bemessenen Festbetrags: Andernfalls koppelt sich die Belohnung an die Gesamtproduktion, das
+Nachfüllen aber nur an den billigsten Generator, und die Karte finanziert sich selbst.</p>
 
-<p><strong>Erstens:</strong> Die Mechaniken sind einzeln harmlos und zusammen erdrückend. Nach der
-zweiten Ausbaustufe hatte die Fabrik-Seite elf Karten, die alle gleichzeitig etwas von mir wollten —
+<h2>Drei Beobachtungen</h2>
+
+<p><strong>Die Mechaniken sind einzeln unauffällig und in Summe erdrückend.</strong> Nach dem
+vollständigen Einbau standen bei mir elf Karten auf einer Seite, die gleichzeitig Handlungen einforderten:
 Tagesbonus abholen, Saisonstufe abholen, Zwischenspeicher leeren, Verdichtung starten, Energie ist
-voll. Ich musste einen eigenen Tab dafür bauen, weil das Spiel sonst unspielbar geworden wäre. Genau
-so sehen echte Mobile-Games aus, und ich verstehe jetzt besser, warum: Keine dieser Mechaniken wurde
-je gegen die anderen abgewogen. Jede wurde einzeln eingebaut, weil sie einzeln funktioniert.</p>
+voll. Die Systeme brauchten einen eigenen Reiter, sonst wäre der Kern des Spiels nicht mehr erreichbar
+gewesen. Kommerzielle Mobilspiele sehen genauso aus, und der Grund ist strukturell: Keine dieser
+Mechaniken wird gegen die anderen abgewogen. Jede wird einzeln eingebaut, weil sie einzeln
+funktioniert.</p>
 
-<p><strong>Zweitens:</strong> Der Autoclicker hat mich verraten. Irgendwann fiel auf, dass der Zähler
-schneller stieg als die angezeigte Produktion — Faktor 5,75. Die Anzeige rechnete nur die
-Generatoren, während der Autoclicker fünf Klicks pro Sekunde beisteuerte, jeder eine Sekunde
-Produktion wert. Ein banaler Fehler, aber ausgerechnet in diesem Spiel die peinlichste Sorte: Die
-eigene Kennzahl log. Jetzt steht dort das Gesamteinkommen und darunter, wie viel davon der
-Autoclicker beisteuert.</p>
+<p><strong>Transparenz muss auch für die eigenen Kennzahlen gelten.</strong> Die Anzeige „pro Sekunde"
+berechnete zunächst nur die Generatoren, während der Autoclicker fünf Klicks pro Sekunde beisteuerte
+— jeder eine Sekunde Produktion wert. Gemessener Faktor zwischen Anzeige und tatsächlichem Zuwachs:
+5,75. In einem Spiel, das Offenlegung zum Gegenstand hat, ist eine falsche eigene Kennzahl kein
+Randfehler. Die Zeile nennt jetzt das Gesamteinkommen und darunter den Anteil des Autoclickers.</p>
 
-<p><strong>Drittens:</strong> Die stärkste Zeile im ganzen Projekt ist keine, die ich geschrieben
-habe. Es ist die, die das Spiel aus den Daten des Spielers zusammensetzt — 3,4 Klicks nach einem
-„Fast" gegen 1,6 nach einem „Nichts". Alles andere kann man wegargumentieren. Das nicht.</p>
+<p><strong>Der belastbarste Satz im Projekt ist nicht formuliert, sondern gemessen.</strong> Die Zeile,
+die das Spiel aus den Daten des Spielers zusammensetzt — 3,4 Klicks nach einem „Fast" gegen 1,6 nach
+einem „Nichts" — trägt weiter als jede Literaturangabe. Sie ist der einzige Teil des Textes, gegen
+den sich nicht argumentieren lässt.</p>
 
-<p>Und ja: Ich spiele es. Ich habe es gebaut, ich kenne jede Formel, ich habe die Wahrscheinlichkeiten
-selbst eingetippt — und mache trotzdem den Tab auf, um zu sehen, was angefallen ist. Das ist kein
-Widerspruch zum Projekt, das ist der Befund. Verstehen schaltet nichts ab. Man muss es abschalten.</p>
+<p>Der Befund, der das Projekt trägt, gilt auch für den Autor: Kenntnis der Formeln ändert nichts an
+der Wirkung. Verstehen schaltet keine Mechanik ab — man muss sie abschalten.</p>
 
 <hr>
 
@@ -780,9 +786,9 @@ repliziert wurde, steht es dabei.</p>
 
 <hr>
 
-<p class="note">The Honest Idle Game läuft komplett im Browser, speichert nur lokal und sendet nichts. Wenn du es
-ausprobierst und nach zwei Tagen merkst, dass du den Tab morgens aufmachst, um zu sehen, was
-angefallen ist: Das ist kein Fehler im Spiel. Das ist der Beipackzettel.</p>
+<p class="note">The Honest Idle Game läuft vollständig im Browser, speichert ausschließlich lokal und
+sendet nichts. Wer es ausprobiert und nach zwei Tagen bemerkt, dass er den Tab morgens öffnet, um
+nachzusehen, was angefallen ist, hat keinen Fehler im Spiel gefunden, sondern die Demonstration.</p>
 
 </div></main>
 

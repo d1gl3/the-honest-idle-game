@@ -73,6 +73,43 @@ löschen“ entfernt sie vollständig.
 Ressourcen-Cheats und ein manueller Auslöser für jede der sieben Mechaniken. Ohne den
 Parameter ist davon nichts sichtbar.
 
+## Container und Deployment
+
+Für den Betrieb auf einem Server liegt ein Container bei: nginx auf Alpine,
+darin nur `index.html` und der Artikel. Der Prozess läuft als Benutzer `nginx`
+auf Port 8080, das Dateisystem ist schreibgeschützt (`read_only`), nur `/tmp`
+ist beschreibbar, alle Capabilities sind entzogen.
+
+Die ausgelieferte Content-Security-Policy erlaubt `'unsafe-inline'` für Skript
+und Stil — beides steht ja in der Datei — sowie `data:` für das per Canvas
+gezeichnete Favicon, und sonst nichts. `connect-src 'none'` heißt: Kein `fetch`,
+kein XHR, kein WebSocket. Damit ist die Behauptung des Spiels, dass kein Byte
+das Gerät verlässt, nicht mehr nur eine Zusage im Footer, sondern eine Regel,
+die der Browser durchsetzt.
+
+**Routing über Traefik.** `docker-compose.yml` veröffentlicht keinen Port,
+sondern hängt sich in ein bestehendes Traefik-Netz und beschreibt sich über
+Labels: HTTPS-Router auf `honest-idle-game.org`, Weiterleitung von HTTP auf
+HTTPS, Weiterleitung von `www.` auf die nackte Domain, HSTS am TLS-Abschluss.
+Beide Namen müssen per DNS auf den Server zeigen.
+
+```sh
+cp .env.example .env          # Domain, Netzname, Certresolver anpassen
+docker network create traefik # nur falls das Netz noch nicht existiert
+docker compose up -d --build
+```
+
+Zum Ausprobieren ohne Traefik genügt der nackte Container:
+
+```sh
+docker build -t honest-idle-game .
+docker run --rm -p 8080:8080 honest-idle-game
+# http://localhost:8080  und  http://localhost:8080/healthz
+```
+
+`/healthz` antwortet mit `ok` und wird auch vom `HEALTHCHECK` des Images
+benutzt.
+
 ## Artikel
 
 `blog/the-honest-idle-game.html` beschreibt das Projekt aus

@@ -210,6 +210,27 @@ body.calm .verdresult.pop{animation:none}
   color:var(--warn);border:1px solid #5a3f2c;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 .item .sub{font-size:11px;color:var(--muted);margin-top:3px}
 
+.stamps{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:8px}
+.stamps i{aspect-ratio:1;border:1px solid var(--line);border-radius:50%;display:block}
+.stamps i.on{background:var(--accent-dim);border-color:var(--accent)}
+.stamps i.free{background:#3a3226;border-color:var(--warn)}
+.tiers{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:9px 0}
+.tiers span{height:6px;border-radius:2px;background:#0c0e12;display:block}
+.tiers span.done{background:var(--accent-dim)}
+.tiers span.ready{background:var(--warn)}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.badges .bg{border:1px solid var(--line);border-radius:7px;padding:7px 4px;text-align:center;
+  font-size:9.5px;line-height:1.25;color:var(--muted);min-height:44px;display:flex;
+  align-items:center;justify-content:center}
+.badges .bg.has{border-color:var(--accent-dim);color:var(--text);background:var(--panel2)}
+.badges .bg.rare{border-color:var(--warn);color:var(--warn)}
+.badges .bg.empty{opacity:.4}
+.badges .bg .n{display:block;font-size:8.5px;color:var(--muted)}
+body.shake{animation:shakeit .3s ease-out}
+@keyframes shakeit{0%,100%{transform:translate(0,0)}20%{transform:translate(-2px,1px)}
+  40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,-1px)}80%{transform:translate(1px,1px)}}
+.card.compact .full{display:none}
+
 /* ---------- Modal / Beipackzettel ---------- */
 #modalRoot{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(5,6,8,.72);backdrop-filter:blur(3px);overflow-y:auto}
@@ -366,6 +387,24 @@ body.glas #topbar{top:20px}
       <button class="btn small" id="enRefill">Energie sofort auffüllen</button>
     </div>
 
+    <div class="card sys" id="stampCard" style="display:none">
+      <h2>Stempelkarte</h2>
+      <div class="stamps" id="stampRow"></div>
+      <p class="hint tight" id="stampHint"></p>
+    </div>
+
+    <div class="card sys" id="saisonCard" style="display:none">
+      <h2>Saison</h2>
+      <div class="entext" id="saisonText"></div>
+      <div class="bar"><i id="saisonBar"></i></div>
+      <div class="full">
+        <div class="tiers" id="saisonTiers"></div>
+        <button class="btn primary" id="saisonBtn">Stufe abholen</button>
+        <div style="height:6px"></div>
+        <button class="btn small" id="saisonPrem">Zweite Spur freischalten</button>
+      </div>
+    </div>
+
     <div class="card sys" id="calCard" style="display:none">
       <h2>Täglicher Bonus</h2>
       <div class="calgrid" id="calGrid"></div>
@@ -402,6 +441,17 @@ body.glas #topbar{top:20px}
     <div id="funkPacks"></div>
     <div class="tagline" style="margin:14px 0 8px">Einlösen</div>
     <div id="funkItems"></div>
+    <div id="gachaBox" style="display:none">
+      <div class="tagline" style="margin:14px 0 8px">Automat</div>
+      <div class="card">
+        <div class="entext" id="gachaText"></div>
+        <div class="verdresult" id="gachaResult"></div>
+        <button class="btn primary" id="gachaOne">Einmal ziehen</button>
+        <div style="height:6px"></div>
+        <button class="btn small" id="gachaTen">Zehnmal ziehen</button>
+        <div id="gachaPool"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ======================= KLARHEIT ======================= -->
@@ -422,6 +472,11 @@ body.glas #topbar{top:20px}
       <p class="hint">Alle Beipackzettel, die du gelesen hast. Jederzeit nachlesbar.</p>
     </div>
     <div id="archiv"></div>
+    <div class="card" id="katalogCard" style="display:none">
+      <h2>Katalog</h2>
+      <p class="hint tight" id="katalogText"></p>
+      <div class="badges" id="badgeGrid"></div>
+    </div>
     <div class="card" id="achCard" style="display:none">
       <h2>Momente</h2>
       <div id="achList"></div>
@@ -582,6 +637,38 @@ const FUNK_ITEMS = [
 ];
 const GLAS_DAYS     = 7;         // Tage im Glaskasten bis zum Abspann
 const GLAS_AWAY_D   = 3;         // oder: 3 Tage Abwesenheit im Glaskasten
+/* ---- Stufe 3 der Mechaniken (Automat bis Titel-Trigger) ----
+   Auch hier gilt: Belohnungen in Sekunden Produktion, damit nichts entgleist.
+   Zusammen bringen sie rund 2 % Mehreinkommen. */
+const GACHA_COST   = 30;         // Funken je Zug
+const GACHA_TEN    = 270;        // Zehnerzug, zehn Prozent günstiger
+const GACHA_BASE   = 0.01;       // Grundchance auf ein seltenes Abzeichen
+const GACHA_SOFT   = 75;         // ab hier steigt die Chance je Zug
+const GACHA_STEP   = 0.06;       // um sechs Prozentpunkte
+const GACHA_HARD   = 90;         // spätestens hier garantiert
+const GACHA_DUP    = 5;          // Funken zurück bei einem Doppelten
+const GACHA_DIRECT = 200;        // Wunschabzeichen direkt, nur mit Gegenmaßnahme
+/* Die Abzeichen sind selbst Fachbegriffe für Aufmerksamkeitsfänger. */
+const BADGES = ['Klingelton','Vibration','Roter Punkt','Ungelesen','Vorschau','Countdown',
+                'Konfetti','Fanfare','Rangliste','Fortschrittsbalken','Ladekreis','Autoplay',
+                'Endloser Feed','Vorgefüllt','Zwischenstand','Zweite Chance','Letzte Chance',
+                'Nur heute','Nur für dich','Andere sahen auch','Fast geschafft','Streak',
+                'Tagesbonus','Sammelalbum',
+                /* Nachschub, der erst sichtbar wird, wenn der Katalog voll ist: */
+                'Wischgeste','Herzchen','Verifiziert','Erinnerung',
+                'Neu für dich','Empfohlen','Live','Jetzt oder nie'];
+const BADGE_START = 24;              // so viele Plätze zeigt der Katalog zu Beginn
+const BADGE_RARE  = [11,16,18,20,27];// seltene Abzeichen
+const BADGE_BONUS = 0.005;           // je Abzeichen +0,5 % Produktion
+const SAISON_DAYS  = 14;
+const SAISON_TIERS = 10;
+const SAISON_PER   = 100;        // Punkte je Stufe
+const SAISON_PREM  = 500;        // Funken für die zweite Spur
+const SAISON_REW_S = 20;         // Stufe n gibt n × 20 Sekunden Produktion
+const STAMP_SLOTS  = 10;
+const STAMP_FREE   = 2;          // zwei Stempel geschenkt, acht echte Schritte
+const STAMP_REW_S  = 180;
+const GOAL_EXP     = 1.35;       // Balken hinken zurück und holen zum Schluss auf
 const SAVE_KEY      = 'skinner.save.v2';
 
 /* Klarheit-Ökonomie:
@@ -615,6 +702,22 @@ const SHOP = [
    desc:'Die Figur bleibt, sagt aber nichts mehr und schenkt nichts mehr.'},
   {id:'onecurrency',cost:1,name:'Alle Preise in Impulsen', req:'funken',
    desc:'Jeder Funken-Preis trägt seinen echten Impulswert, und du kannst direkt kaufen - ohne Umweg und ohne Restguthaben.'},
+  {id:'pool',   cost:2, name:'Beutel und Zähler offenlegen', req:'gacha',
+   desc:'Alle Abzeichen mit ihren Chancen, der Mitleidszähler und der nächste Zug stehen offen. Wunschabzeichen direkt nehmbar.'},
+  {id:'nogaps', cost:1, name:'Leere Katalogplätze ausblenden', req:'sammlung',
+   desc:'Der Katalog zeigt nur, was du hast. Kein Vollständigkeitszähler mehr.'},
+  {id:'nostamp',cost:2, name:'Stempelkarte ohne geschenkten Vorsprung', req:'endowed',
+   desc:'Neue Karten beginnen bei null und brauchen nur noch acht Felder. Genau so viel Arbeit wie vorher.'},
+  {id:'linear', cost:2, name:'Fortschrittsbalken linear', req:'goal',
+   desc:'Balken zeigen den echten Stand statt eines eingebauten Endspurts.'},
+  {id:'nosaison',cost:2,name:'Saison-Verfall abschalten', req:'saison',
+   desc:'Nicht abgeholte Stufen verfallen nicht mehr. Die Leiter bleibt stehen.'},
+  {id:'noach',  cost:1, name:'Erfolgsliste ausblenden', req:'achieve',
+   desc:'Die Liste und ihr Prozentsatz verschwinden. Sie haben ohnehin nie etwas bewirkt.'},
+  {id:'nojuice',cost:2, name:'Rückmeldung auf das Nötige reduzieren', req:'juice',
+   desc:'Kein Konfetti, kein Wackeln, keine fliegenden Zahlen. Die Werte ändern sich weiterhin.'},
+  {id:'notitle',cost:2, name:'Titel und Symbol in Ruhe lassen', req:'titel',
+   desc:'Der Tab hört auf zu blinken, wenn du woanders bist.'},
   {id:'glas',   cost:8, name:'Glaskasten-Modus',
    desc:'Alles läuft weiter, aber nichts ist mehr versteckt. Es gibt danach nichts mehr zu kaufen.'}
 ];
@@ -646,6 +749,14 @@ function freshState(){
     social:{seenS:0, hint:''},
     klara:{name:'', asked:false, gifts:0, lastGift:0, line:'', greetedDay:''},
     funken:{val:0, packs:0, items:0, paidImp:0, gotImp:0, boostUntil:0},
+    gacha:{draws:0, pity:0, rares:0, dups:0, spent:0, last:'', direct:0},
+    slots:BADGE_START,                         // wächst, sobald der Katalog voll ist
+    badges:{},                                 // Index -> Anzahl
+    saison:{nr:1, start:0, points:0, claimed:0, premium:false, expired:0, lostTiers:0},
+    stamp:{cards:0, filled:STAMP_FREE, rewards:0},
+    goal:{clicksNah:0, secNah:0, clicksFern:0, secFern:0},
+    juice:{winUntil:0, clicksIn:0, secIn:0, clicksOut:0, secOut:0},
+    titel:{armed:0, returns:0, blinks:0},
     glas:{since:0, ended:false, continued:false},
     ach:{},
     tele:{clicks:0, autoClicks:0, giftClicks:0, giftEmpty:0, sessions:0,
@@ -755,7 +866,7 @@ function el(tag, cls, txt){
 /* Der Glaskasten schaltet genau die Transparenz-Optionen frei — nicht die
    Spielhilfen (Autoclicker) und nicht die Abschaltung des Verlust-Timers.
    Im Glaskasten laufen alle Mechaniken weiter, sie sind nur sichtbar. */
-const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1};
+const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1, pool:1, linear:1};
 function opt(id){ return !!state.shop[id] || (!!GLAS_FORCED[id] && glasOn()); }
 function glasOn(){ return !!state.shop.glas; }
 
@@ -784,6 +895,7 @@ function globalMult(){
   if(!opt('noloss') && now() < state.kalib.penaltyUntil) m *= KALIB_PENALTY;
   if(fomoActive()) m *= 2;
   if(boostActive()) m *= 2;
+  m *= badgeMult();
   return m;
 }
 function prodPerSec(){ return baseProd()*globalMult(); }
@@ -823,6 +935,11 @@ function doClick(auto){
     if(state.nm.windowMode==='nah') state.nm.clicksNah++;
     else                            state.nm.clicksPlain++;
   }
+  if(now() < state.juice.winUntil) state.juice.clicksIn++;
+  else                             state.juice.clicksOut++;
+  const bp = maxBar();
+  if(bp >= 0.85)    state.goal.clicksNah++;
+  else if(bp < 0.5) state.goal.clicksFern++;
 }
 function buy(i){
   if(!genUnlocked(i)) return;
@@ -836,6 +953,10 @@ function buy(i){
   if(c > state.impulses) return;
   state.impulses -= c;
   state.gens[i] += n;
+  for(let k=0;k<n;k++) stampAdd();
+  saisonPunkte(3*n);
+  juiceEvent();
+  shake();
   onBuy(i);
   renderGens();
 }
@@ -1200,6 +1321,7 @@ function runVerdichter(){
     setVerdText((net>=0?'+':'−')+fmt(Math.abs(net))+' Impulse netto · Faktor '+de(mult.toFixed(2)), false);
   } else {
     setVerdText('Gewonnen!  +'+fmt(payout)+' Impulse', true);
+    juiceEvent();
   }
   save();
 }
@@ -1508,6 +1630,443 @@ const MECHANICS_NEU = [
 MECHANICS.splice(3, 0, MECHANICS_NEU[0]);
 Array.prototype.push.apply(MECHANICS, MECHANICS_NEU.slice(1));
 
+/* ==================== Systeme der dritten Stufe ==================== */
+
+/* --- Automat mit Mitleidszähler --- */
+function gachaChance(pity){
+  if(pity < GACHA_SOFT) return GACHA_BASE;
+  return Math.min(1, GACHA_BASE + (pity-GACHA_SOFT+1)*GACHA_STEP);
+}
+function gachaPreview(){                      // was der nächste Zug bringt, vorab berechenbar
+  const g = state.gacha;
+  const r = prng01('automat|'+g.draws);
+  const treffer = (g.pity+1 >= GACHA_HARD) || r < gachaChance(g.pity);
+  const frei = BADGES.map((_,i)=>i).filter(i => i < state.slots);
+  const pool = frei.filter(i => (BADGE_RARE.indexOf(i)>=0) === treffer);
+  const idx = pool[Math.floor(prng01('automat-wahl|'+g.draws)*pool.length)];
+  return {treffer:treffer, idx:idx, chance:gachaChance(g.pity)};
+}
+function badgeCount(){ let n=0; for(const k in state.badges) if(state.badges[k]>0) n++; return n; }
+function badgeMult(){ return 1 + BADGE_BONUS*badgeCount(); }
+function gachaDraw(n){
+  const g = state.gacha;
+  const preis = n===10 ? GACHA_TEN : GACHA_COST*n;
+  if(state.funken.val < preis){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= preis; g.spent += preis;
+  let text = [];
+  for(let k=0;k<n;k++){
+    const p = gachaPreview();
+    g.draws++;
+    if(p.treffer){ g.pity = 0; g.rares++; } else g.pity++;
+    const hatte = (state.badges[p.idx]||0) > 0;
+    state.badges[p.idx] = (state.badges[p.idx]||0) + 1;
+    if(hatte){ g.dups++; state.funken.val += GACHA_DUP; }
+    text.push(BADGES[p.idx] + (p.treffer?' (selten)':'') + (hatte?' — doppelt':''));
+  }
+  g.last = text.join(', ');
+  checkKatalogVoll();
+  toast(n===1 ? g.last : n+' Züge: '+g.rares+' selten insgesamt');
+  save();
+}
+function gachaDirect(idx){                    // nur mit der Gegenmaßnahme
+  if(state.funken.val < GACHA_DIRECT){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= GACHA_DIRECT;
+  state.badges[idx] = (state.badges[idx]||0)+1;
+  state.gacha.direct++;
+  checkKatalogVoll();
+  toast(BADGES[idx]+' ohne Umweg genommen.');
+  save();
+}
+function checkKatalogVoll(){
+  // Sobald der Katalog voll ist, kommen neue Plätze dazu. Genau darum geht es.
+  if(badgeCount() >= state.slots && state.slots < BADGES.length){
+    state.slots = Math.min(BADGES.length, state.slots+8);
+    toast('Der Katalog wurde erweitert. Acht neue Plätze.');
+  }
+}
+
+/* --- Saison --- */
+function saisonEnde(){ return state.saison.start + SAISON_DAYS*86400000; }
+function saisonStufe(){ return Math.min(SAISON_TIERS, Math.floor(state.saison.points/SAISON_PER)); }
+function saisonCheck(){
+  const s = state.saison;
+  if(!s.start) s.start = now();
+  if(now() >= saisonEnde()){
+    const offen = saisonStufe() - s.claimed;
+    if(!opt('nosaison')){
+      s.lostTiers += Math.max(0, offen);
+      s.expired++;
+      s.nr++; s.points = 0; s.claimed = 0; s.premium = false;
+      toast('Die Saison ist vorbei.'+(offen>0?' '+offen+' nicht abgeholte Stufen sind verfallen.':''));
+    }
+    s.start = now();
+  }
+}
+function saisonPunkte(n){ if(mech('saison').active) state.saison.points += n; }
+function saisonReward(stufe){ return prodPerSec()*SAISON_REW_S*stufe*(state.saison.premium?2:1); }
+function saisonClaim(){
+  const s = state.saison;
+  if(s.claimed >= saisonStufe()) return;
+  s.claimed++;
+  const r = saisonReward(s.claimed);
+  earn(r);
+  toast('Saison-Stufe '+s.claimed+': +'+fmt(r)+' Impulse.');
+  save();
+}
+function saisonBuyPremium(){
+  if(state.saison.premium) return;
+  if(state.funken.val < SAISON_PREM){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= SAISON_PREM;
+  state.saison.premium = true;
+  toast('Zweite Spur freigeschaltet.');
+  save();
+}
+
+/* --- Stempelkarte --- */
+function stampAdd(){
+  if(!mech('endowed').active) return;
+  const st = state.stamp;
+  st.filled++;
+  if(st.filled >= STAMP_SLOTS){
+    const r = prodPerSec()*STAMP_REW_S;
+    earn(r);
+    st.cards++; st.rewards++;
+    st.filled = opt('nostamp') ? 0 : STAMP_FREE;   // ehrlich: leere Karte
+    toast('Karte voll: +'+fmt(r)+' Impulse. Neue Karte'
+      + (opt('nostamp') ? ' beginnt bei null.' : ' beginnt bei '+STAMP_FREE+' von '+STAMP_SLOTS+'.'));
+  }
+}
+function stampNeeded(){ return opt('nostamp') ? STAMP_SLOTS-STAMP_FREE : STAMP_SLOTS; }
+function stampProgress(){
+  return opt('nostamp') ? state.stamp.filled/stampNeeded() : state.stamp.filled/STAMP_SLOTS;
+}
+
+/* --- Zielgradient --- */
+function barShown(p){                        // wie der Balken aussieht
+  p = Math.max(0, Math.min(1, p));
+  return opt('linear') ? p : Math.pow(p, GOAL_EXP);
+}
+function maxBar(){
+  let m = 0;
+  if(mech('endowed').active) m = Math.max(m, stampProgress());
+  if(mech('saison').active)  m = Math.max(m, (state.saison.points%SAISON_PER)/SAISON_PER);
+  if(state.ofen.endsAt && !state.ofen.done) m = Math.max(m, 1-(state.ofen.endsAt-now())/OFEN_MS);
+  return m;
+}
+
+/* --- Erfolge --- */
+const ACHIEVEMENTS = [
+  {id:'ersterGen',  label:'Der erste Reiz',            cond:s=>s.gens.reduce((a,b)=>a+b,0)>=1},
+  {id:'zehnGen',    label:'Zehn Stück von irgendwas',  cond:s=>s.gens.reduce((a,b)=>a+b,0)>=10},
+  {id:'prestige',   label:'Einmal neu verdrahtet',     cond:s=>s.prestiges>=1},
+  {id:'leer',       label:'Zehnmal nichts bekommen',   cond:s=>s.gift.empty>=10},
+  {id:'fast',       label:'Zehnmal fast gewonnen',     cond:s=>s.nm.nah>=10},
+  {id:'verdichtet', label:'Zehn Verdichtungen',        cond:s=>s.verd.runs>=10},
+  {id:'kalender7',  label:'Eine volle Kalenderwoche',  cond:s=>s.cal.cycles>=1},
+  {id:'sammler',    label:'Zwölf Abzeichen',           cond:()=>badgeCount()>=12},
+  {id:'komplett',   label:'Katalog vollständig',       cond:()=>badgeCount()>=BADGES.length},
+  {id:'saison10',   label:'Saison durchgespielt',      cond:()=>saisonStufe()>=SAISON_TIERS},
+  {id:'nacht',      label:'Zwischen zwei und fünf',    cond:()=>{const h=nowDate().getHours(); return h>=2&&h<5;}},
+  {id:'kaefig',     label:'Hat den Käfig gesehen',     cond:()=>false},   // über die Streak-Taste
+  {id:'glaskasten', label:'Glaskasten betreten',       cond:()=>false},   // über den Kauf
+  {id:'alleZettel', label:'Alle Beipackzettel gelesen',cond:()=>false}    // über das Lesen
+];
+function achCount(){ return ACHIEVEMENTS.filter(a=>state.ach[a.id]).length; }
+function achPct(){ return Math.round(100*achCount()/ACHIEVEMENTS.length); }
+function achTick(){
+  for(const a of ACHIEVEMENTS){
+    if(state.ach[a.id]) continue;
+    let ok = false;
+    try{ ok = !!a.cond(state); }catch(e){ ok = false; }
+    if(ok) achieve(a.id, a.label);
+  }
+}
+
+/* --- Juice --- */
+function juiceEvent(){ state.juice.winUntil = now()+15000; }
+function shake(){
+  if(opt('nojuice') || opt('calm')) return;
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  setTimeout(()=>document.body.classList.remove('shake'), 320);
+}
+
+/* --- Titel- und Favicon-Trigger --- */
+let titleOrig = 'Skinner', titleTimer = 0, titleOn = 0;
+function titleMessage(){
+  if(state.gift.hideAt > now())               return '(1) Ein Geschenk wartet.';
+  if(calClaimable() && mech('kalender').active) return '(1) Dein Tagesbonus liegt bereit.';
+  if(state.ofen.endsAt && !state.ofen.done)   return '(1) Deine Kalibrierung läuft.';
+  if(mech('energie').active && state.energie.val>=EN_MAX) return '(1) Deine Energie ist voll.';
+  return '(1) Deine Fabrik läuft weiter.';
+}
+function setFavicon(an){
+  let link = document.querySelector('link[rel="icon"][data-skinner]');
+  if(!link){
+    link = document.createElement('link');
+    link.rel = 'icon'; link.setAttribute('data-skinner','1');
+    document.head.appendChild(link);
+  }
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d');
+  x.fillStyle = '#151920'; x.fillRect(0,0,32,32);
+  x.fillStyle = '#6fb3a5'; x.fillRect(6,14,20,4);
+  if(an){ x.fillStyle = '#c96b6b'; x.beginPath(); x.arc(24,8,7,0,6.284); x.fill(); }
+  try{ link.href = c.toDataURL('image/png'); }catch(e){}
+}
+function titleStart(){
+  if(titleTimer || opt('notitle') || !mech('titel').active) return;
+  const msg = titleMessage();
+  state.titel.armed = now();
+  state.titel.blinks++;
+  titleTimer = setInterval(() => {
+    titleOn ^= 1;
+    document.title = titleOn ? msg : titleOrig;
+    setFavicon(!!titleOn);
+  }, 1200);
+}
+function titleStop(){
+  if(titleTimer){ clearInterval(titleTimer); titleTimer = 0; }
+  titleOn = 0;
+  document.title = titleOrig;
+  setFavicon(false);
+  if(state.titel.armed){ state.titel.returns++; state.titel.armed = 0; }
+}
+
+/* ==================== Mechaniken der dritten Stufe ==================== */
+const MECHANICS_3 = [
+{
+  id:'gacha', name:'Automat',
+  kurz:'Ein Zug aus einem Beutel, mit garantiertem Treffer irgendwann.',
+  unlock: s => mech('funken').active && s.funken.packs >= 1,
+  zettelReady: s => s.gacha.draws >= 12,
+  klarheit:3, counter:'pool',
+  zettel:{
+    titel:'Der Zähler, der dich hält',
+    text: s => ([
+      'Der Automat zieht mit einem Prozent Grundchance ein seltenes Abzeichen. Ab dem 75. Zug ohne Treffer steigt die Chance um sechs Prozentpunkte pro Zug, beim 90. ist der Treffer garantiert.',
+      'Dieser Mitleidszähler wird oft als Entgegenkommen verkauft, und er verhindert tatsächlich endloses Pech. Er erzeugt aber auch etwas anderes: Ab einem gewissen Punkt ist der garantierte Treffer nah genug, dass Aufhören sich wie Verschenken anfühlt.',
+      'Damit verwandelt sich Zufall in eine Schuld, die man abbezahlt. Der Zähler bleibt stehen, wenn du aufhörst — er läuft nicht ab, aber er wartet.',
+      'Der zweite Griff ist der Doppelte. Ein Abzeichen, das du schon hast, ist kein Gewinn, wird aber als Ausschüttung verbucht und gibt fünf Funken zurück. So fühlt sich auch ein Fehlzug nach Ertrag an.'
+    ]),
+    stats: s => 'Du hast '+s.gacha.draws+' Mal gezogen, davon '+s.gacha.dups
+      +' Doppelte, und '+s.gacha.rares+' seltene Abzeichen erhalten. Dein Zähler steht bei '
+      + s.gacha.pity+' von '+GACHA_HARD+'.',
+    quelle:'D. Zendle & P. Cairns (2018), Video game loot boxes are linked to problem gambling, PLOS ONE 13(11); zur gesetzlichen Offenlegungspflicht in China seit 2017 vgl. L. Y. Xiao (2021), Regulating loot boxes as gambling.'
+  },
+  glashaus: () => {
+    const p = gachaPreview();
+    return [
+      ['Grundchance','GACHA_BASE', Math.round(GACHA_BASE*100)+' %'],
+      ['Aktuelle Chance','ab Zug 75 je +6 Punkte', de((gachaChance(state.gacha.pity)*100).toFixed(1))+' %'],
+      ['Mitleidszähler','garantiert bei 90', state.gacha.pity+' / '+GACHA_HARD],
+      ['Nächster Zug','prng(automat|'+state.gacha.draws+')',
+        (opt('pool')||glasOn()) ? (p.treffer?'selten: ':'')+BADGES[p.idx] : 'verdeckt'],
+      ['Doppelte','geben Funken zurück', state.gacha.dups+' × '+GACHA_DUP]
+    ];
+  }
+},
+{
+  id:'sammlung', name:'Katalog',
+  kurz:'Leere Plätze, die nach dir rufen.',
+  unlock: () => badgeCount() >= 3,
+  zettelReady: () => badgeCount() >= 10,
+  klarheit:2, counter:'nogaps',
+  zettel:{
+    titel:'Die Lücke arbeitet',
+    text: () => ([
+      'Im Katalog stehen deine Abzeichen — und die leeren Plätze daneben. Der Zähler "17 von 24" ist die eigentliche Mechanik, nicht der Besitz.',
+      'Eine sichtbare Lücke erzeugt mehr Zug als ein voller Platz Freude macht. Sammlungen wirken über den Wunsch nach Ordnung und Vollständigkeit: Was fehlt, bleibt präsent, was da ist, verschwindet aus der Aufmerksamkeit.',
+      'Deshalb ist die Zahl der Plätze auch nicht endlich. Sobald du den Katalog vervollständigst, kommen acht neue Plätze dazu. Das ist kein Versehen und kein Nachschub — es ist der Zweck der Anzeige.',
+      'Die Abzeichen selbst heißen übrigens Klingelton, Roter Punkt, Countdown, Autoplay. Du sammelst die Werkzeuge, mit denen dieses Spiel und andere dich halten.'
+    ]),
+    stats: () => 'Du hast '+badgeCount()+' von '+state.slots+' Plätzen gefüllt. Jedes Abzeichen gibt +0,5 Prozent Produktion, alle zusammen +'
+      + de((BADGES.length*BADGE_BONUS*100).toFixed(0))+' Prozent.',
+    quelle:'M. McIntosh & B. Schmeichel (2004), Collectors and Collecting: A Social Psychological Perspective, Leisure Sciences 26(1).'
+  },
+  glashaus: () => ([
+    ['Abzeichen','gefüllt / Plätze', badgeCount()+' / '+state.slots],
+    ['Bonus','+0,5 % je Abzeichen', '×'+de(badgeMult().toFixed(3))],
+    ['Bei Vollständigkeit','neue Plätze','+8'],
+    ['Leere Plätze','sichtbar', opt('nogaps')?'ausgeblendet':'sichtbar']
+  ])
+},
+{
+  id:'endowed', name:'Vorgefüllte Karte',
+  kurz:'Ein Vorsprung, der keiner ist.',
+  unlock: s => s.totalEarned >= 150000,
+  zettelReady: s => s.stamp.rewards >= 1,
+  klarheit:2, counter:'nostamp',
+  zettel:{
+    titel:'Zwei geschenkte Stempel',
+    text: s => ([
+      'Deine Stempelkarte hat zehn Felder, und zwei davon waren von Anfang an gefüllt. Du brauchst also acht Käufe. Eine Karte mit acht Feldern und ohne Geschenk hätte genauso viele gebraucht.',
+      'Der Unterschied ist messbar. In einem Feldversuch mit Autowaschkarten wurde eine Zehnerkarte mit zwei vorgestempelten Feldern gegen eine leere Achterkarte getestet — identischer Aufwand. Die vorgestempelte Karte wurde von 34 Prozent der Kunden vollständig eingelöst, die leere von 19 Prozent.',
+      'Der Grund: Wer bei null steht, hat nichts begonnen. Wer bei zwei von zehn steht, ist schon dabei — und was man begonnen hat, bringt man eher zu Ende.',
+      'Dieselbe Mechanik steckt in jedem Profil, das zu 20 Prozent ausgefüllt startet, und in jedem Treueprogramm, das dich mit Bonuspunkten begrüßt.'
+    ]),
+    stats: s => 'Du hast '+s.stamp.rewards+' Karte(n) vollgemacht — mit je acht echten Schritten und zwei geschenkten.',
+    quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512.'
+  },
+  glashaus: () => ([
+    ['Stempelkarte','gefüllt / Felder', state.stamp.filled+' / '+STAMP_SLOTS],
+    ['Geschenkt','beim Kartenwechsel', opt('nostamp')?'0':String(STAMP_FREE)],
+    ['Echte Schritte','immer gleich', String(STAMP_SLOTS-STAMP_FREE)],
+    ['Belohnung','180 Sek. Produktion', fmt(prodPerSec()*STAMP_REW_S)]
+  ])
+},
+{
+  id:'goal', name:'Zielgradient',
+  kurz:'Balken, die kurz vor dem Ziel schneller wirken.',
+  unlock: s => mech('endowed').active && s.stamp.filled >= 6,
+  tick(dt){
+    const p = maxBar();
+    if(p >= 0.85)     state.goal.secNah  += dt;
+    else if(p < 0.5)  state.goal.secFern += dt;
+  },
+  zettelReady: s => s.goal.secNah >= 90 && s.goal.secFern >= 180,
+  klarheit:2, counter:'linear',
+  zettel:{
+    titel:'Der Endspurt ist eingezeichnet',
+    text: s => ([
+      'Die Fortschrittsbalken in diesem Spiel zeigen nicht den Fortschritt. Sie zeigen ihn hoch 1,35 — der Balken hinkt in der Mitte hinterher und holt zum Schluss auf. Die letzten Prozent wirken dadurch wie ein Sprint.',
+      'Das nutzt einen Antrieb, den es ohnehin gibt: Je näher ein Ziel, desto stärker die Anstrengung. Nachgewiesen wurde das an Kaffee-Treuekarten — die Kunden kauften umso schneller, je näher der Gratiskaffee rückte, und legten nach der Einlösung eine Pause ein.',
+      'Der zweite Teil ist der interessantere. Nach dem Erreichen kommt der Einbruch, und genau dann steht schon das nächste Ziel bereit. Aus dem Auf und Ab wird eine Kette.',
+      'In deinen eigenen Daten sieht das so aus:'
+    ]),
+    stats: s => {
+      const a = s.goal.secNah  ? 60*s.goal.clicksNah/s.goal.secNah   : 0;
+      const b = s.goal.secFern ? 60*s.goal.clicksFern/s.goal.secFern : 0;
+      return 'Wenn ein Balken über 85 Prozent stand, hast du '+de(a.toFixed(1))
+        +' Mal pro Minute geklickt. Unter 50 Prozent waren es '+de(b.toFixed(1))+'.';
+    },
+    quelle:'R. Kivetz, O. Urminsky & Y. Zheng (2006), The Goal-Gradient Hypothesis Resurrected, Journal of Marketing Research 43(1):39–58; C. L. Hull (1932).'
+  },
+  glashaus: () => ([
+    ['Balkenanzeige','Fortschritt hoch 1,35', opt('linear')?'linear':'gestaucht'],
+    ['Beispiel','echte 50 % erscheinen als', Math.round(barShown(0.5)*100)+' %'],
+    ['Beispiel','echte 90 % erscheinen als', Math.round(barShown(0.9)*100)+' %'],
+    ['Klicks je Minute','nah am Ziel / weit weg',
+      de((state.goal.secNah?60*state.goal.clicksNah/state.goal.secNah:0).toFixed(1))+' / '+
+      de((state.goal.secFern?60*state.goal.clicksFern/state.goal.secFern:0).toFixed(1))]
+  ])
+},
+{
+  id:'saison', name:'Saison',
+  kurz:'Eine Belohnungsleiter mit Ablaufdatum.',
+  unlock: s => s.totalEarned >= 2e6,
+  onUnlock(){ state.saison.start = now(); },
+  tick(dt){ saisonCheck(); saisonPunkte(dt/60); },
+  zettelReady: s => saisonStufe() >= 5 || s.saison.expired >= 1,
+  klarheit:2, counter:'nosaison',
+  zettel:{
+    titel:'Vierzehn Tage, dann ist es weg',
+    text: s => ([
+      'Die Saison läuft zwei Wochen. Was du bis dahin nicht abgeholt hast, verfällt, und die Leiter beginnt von vorn. Die Stufen selbst sind klein — zusammen etwa zwanzig Minuten Produktion.',
+      'Der Wert liegt nicht in den Stufen, sondern in der Uhr daneben. Ein Fortschritt mit Ablaufdatum verwandelt Spielen in eine Aufgabe, die man rechtzeitig erledigen muss, und je weiter die Leiter gefüllt ist, desto teurer fühlt sich Nichtweiterspielen an.',
+      'Dazu kommt die zweite Spur. Sie kostet Funken und schaltet rückwirkend die bessere Hälfte frei — der Anreiz zu zahlen steigt also mit dem Fortschritt, den du bereits ohne Zahlung gemacht hast.',
+      'Das ist derselbe Bau wie ein kommerzieller Kampfpass, nur ohne Geld.'
+    ]),
+    stats: s => 'Saison '+s.saison.nr+', Stufe '+saisonStufe()+' von '+SAISON_TIERS
+      + (s.saison.expired ? '. Bisher sind dir '+s.saison.lostTiers+' Stufen verfallen.' : '. Bisher ist dir nichts verfallen.'),
+    quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games; H. R. Arkes & C. Blumer (1985), The psychology of sunk cost.'
+  },
+  glashaus: () => ([
+    ['Saison','Nummer / Länge', state.saison.nr+' · '+SAISON_DAYS+' Tage'],
+    ['Endet in','start + 14 Tage - jetzt', hms(saisonEnde()-now())],
+    ['Stufe','Punkte / 100', saisonStufe()+' / '+SAISON_TIERS],
+    ['Verfall','nicht abgeholte Stufen', opt('nosaison')?'abgeschaltet':'aktiv'],
+    ['Zweite Spur','500 Funken, verdoppelt', state.saison.premium?'gekauft':'nein']
+  ])
+},
+{
+  id:'achieve', name:'Erfolge',
+  kurz:'Eine Liste, die fast vollständig ist.',
+  unlock: () => achCount() >= 3,
+  zettelReady: () => achPct() >= 50,
+  klarheit:2, counter:'noach',
+  zettel:{
+    titel:'Fast vollständig',
+    text: () => ([
+      'Im Archiv steht eine Liste mit Erfolgen und darüber eine Prozentzahl. Kein einziger dieser Erfolge tut irgendetwas. Sie verändern weder Produktion noch Kosten noch Ablauf.',
+      'Wirksam ist allein die unfertige Liste. Eine begonnene und unterbrochene Handlung erzeugt einen Drang zur Wiederaufnahme — beschrieben 1928 an Versuchspersonen, die unterbrochene Aufgaben aus eigenem Antrieb wieder aufnahmen, ohne dass jemand sie darum bat.',
+      'Ehrlich bleiben heißt hier, zwischen zwei Behauptungen zu trennen. Der verwandte und viel bekanntere Zeigarnik-Effekt — dass man Unerledigtes besser erinnert — hält heutigen Wiederholungsstudien kaum stand. Der Drang zur Wiederaufnahme selbst ist gut belegt, der Gedächtnisvorteil nicht.',
+      'Wenn dich eine Zahl wie "86 Prozent" stört, dann stört dich nicht das Fehlende, sondern die Anzeige.'
+    ]),
+    stats: () => 'Du hast '+achCount()+' von '+ACHIEVEMENTS.length+' Erfolgen, das sind '+achPct()+' Prozent.',
+    quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379.'
+  },
+  glashaus: () => ([
+    ['Erfolge','erreicht / gesamt', achCount()+' / '+ACHIEVEMENTS.length],
+    ['Anzeige','Prozentsatz', achPct()+' %'],
+    ['Wirkung auf das Spiel','keine','0'],
+    ['Liste','sichtbar', opt('noach')?'ausgeblendet':'sichtbar']
+  ])
+},
+{
+  id:'juice', name:'Rückmeldung',
+  kurz:'Konfetti, Wackeln, große Zahlen.',
+  unlock: s => s.tele.clicks >= 150,
+  tick(dt){
+    if(now() < state.juice.winUntil) state.juice.secIn  += dt;
+    else                             state.juice.secOut += dt;
+  },
+  zettelReady: s => s.juice.secIn >= 120 && s.juice.secOut >= 300,
+  klarheit:2, counter:'nojuice',
+  zettel:{
+    titel:'Das Konfetti macht dich nicht besser',
+    text: s => ([
+      'Jeder Kauf wackelt, jede Auszahlung feiert, jeder Klick wirft eine Zahl nach oben. Nichts davon verändert einen Wert. Es ist reine Rückmeldung — im Fachjargon "Juice".',
+      'Sie wirkt trotzdem, weil sie jede einzelne Handlung belohnt und damit zur Wiederholung einlädt. Eine Handlung mit sattem Feedback wird häufiger ausgeführt als dieselbe Handlung ohne.',
+      'Bemerkenswert ist der Nebenbefund: In Untersuchungen zu Spielrückmeldungen bewerteten Testpersonen die "saftige" Variante besser, schnitten darin aber schlechter ab. Mehr Rückmeldung heißt mehr Wiederholung, nicht mehr Können.',
+      'Der Unterschied zum bereits abschaltbaren Pulsieren: Das Pulsieren will deinen Blick, bevor du handelst. Das hier belohnt dich, nachdem du gehandelt hast.'
+    ]),
+    stats: s => {
+      const a = s.juice.secIn  ? 60*s.juice.clicksIn/s.juice.secIn   : 0;
+      const b = s.juice.secOut ? 60*s.juice.clicksOut/s.juice.secOut : 0;
+      return 'In den fünfzehn Sekunden nach einem Effekt hast du '+de(a.toFixed(1))
+        +' Mal pro Minute geklickt, sonst '+de(b.toFixed(1))+' Mal.';
+    },
+    quelle:'K. Hicks, K. Gerling, P. Dickinson & V. Vanden Abeele (2019), Juicy Game Design, CHI PLAY; D. Kao (2020), The effects of juiciness in an action RPG, Entertainment Computing 34.'
+  },
+  glashaus: () => ([
+    ['Rückmeldung','Konfetti, Wackeln, Zahlen', opt('nojuice')?'reduziert':'voll'],
+    ['Messfenster','15 Sekunden nach einem Effekt', dur(state.juice.secIn)],
+    ['Klicks je Minute','im Fenster / außerhalb',
+      de((state.juice.secIn?60*state.juice.clicksIn/state.juice.secIn:0).toFixed(1))+' / '+
+      de((state.juice.secOut?60*state.juice.clicksOut/state.juice.secOut:0).toFixed(1))]
+  ])
+},
+{
+  id:'titel', name:'Titel-Trigger',
+  kurz:'Der Tab ruft, während du woanders bist.',
+  unlock: s => s.tele.sessions >= 2 && s.totalEarned >= 100000,
+  zettelReady: s => s.titel.returns >= 2,
+  klarheit:2, counter:'notitle',
+  zettel:{
+    titel:'Der Tab, der blinkt',
+    text: s => ([
+      'Sobald du diesen Tab verlässt, beginnt sein Titel zu wechseln: zwischen "Skinner" und einer Meldung mit einer roten Eins davor. Das Symbol im Tab bekommt einen roten Punkt dazu.',
+      'Das ist eine Benachrichtigung, gebaut aus Bordmitteln. Kein Server, keine Erlaubnisabfrage, keine Push-Nachricht — nur der Fenstertitel und ein gezeichnetes Symbol. Die Wirkung ist dieselbe, weil sie an derselben Stelle ansetzt: einem äußeren Auslöser, der ein Verhalten anstößt, das ohnehin leicht fällt.',
+      'Die Meldung ist außerdem meistens leer. "Deine Fabrik läuft weiter" ist keine Nachricht, sondern der Normalzustand. Die Eins in Klammern steht für nichts.',
+      'Eine Einordnung zum Schluss: Das oft erzählte Phantomvibrieren — das eingebildete Klingeln in der Tasche — ist überwiegend aus Selbstauskünften belegt und gilt als weitgehend harmlos. Der Trigger wirkt, die Schadensbehauptung wäre übertrieben.'
+    ]),
+    stats: s => 'Der Titel hat '+s.titel.blinks+' Mal zu blinken begonnen, und du bist '
+      + s.titel.returns+' Mal zurückgekommen, während er lief.',
+    quelle:'B. J. Fogg (2009), A Behavior Model for Persuasive Design, Persuasive 09, DOI 10.1145/1541948.1541999.'
+  },
+  glashaus: () => ([
+    ['Titelwechsel','alle 1,2 Sekunden bei verdecktem Tab', opt('notitle')?'abgeschaltet':'aktiv'],
+    ['Aktuelle Meldung','abhängig vom Zustand', titleMessage()],
+    ['Ausgelöst','Zähler', String(state.titel.blinks)],
+    ['Rückkehr währenddessen','Zähler', String(state.titel.returns)]
+  ])
+}
+];
+Array.prototype.push.apply(MECHANICS, MECHANICS_3);
+
 const MECH_BY_ID = {};
 MECHANICS.forEach(m => MECH_BY_ID[m.id] = m);
 
@@ -1560,12 +2119,14 @@ function clickGift(){
   if(!state.gift.hideAt) return;
   state.gift.clicks++;
   state.tele.giftClicks++;
+  saisonPunkte(5);
   const hit = Math.random() < GIFT_CHANCE;
   if(hit){
     const r = prodPerSec()*GIFT_REWARD_S;
     earn(r);
     toast('● ● ●   Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
     state.nm.windowUntil = 0;
+    juiceEvent();
   } else {
     state.gift.empty++;
     state.tele.giftEmpty++;
@@ -1816,7 +2377,7 @@ function renderBanners(){
 
   if(mech('ofen').active && state.ofen.endsAt && !state.ofen.done){
     const left = state.ofen.endsAt - now();
-    const p = 100*(1 - left/OFEN_MS);
+    const p = 100*barShown(1 - left/OFEN_MS);
     want.push({key:'ofen', cls:'calmb',
       t:'Kalibrierung läuft', d:'Bei Abschluss: 60 Sekunden Produktion als Bonus.',
       time:hms(left), bar:Math.max(0,Math.min(100,p))});
@@ -1929,26 +2490,32 @@ function showGiftFace(){
 function renderArchiv(){
   const host = $('#archiv');
   host.innerHTML='';
+  let offen = 0;
   MECHANICS.forEach(m => {
     const st = mech(m.id);
-    const b = el('button','item'+(st.read?'':' locked'));
+    if(!st.read){ offen++; return; }
+    const b = el('button','item');
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', st.read? m.zettel.titel : 'Noch nicht freigeschaltet'));
-    mid.appendChild(el('div','ds', st.read? m.name+' · '+m.kurz : m.name));
+    mid.appendChild(el('div','nm', m.zettel.titel));
+    mid.appendChild(el('div','ds', m.name+' · '+m.kurz));
     b.appendChild(mid);
-    b.appendChild(el('div','pr', st.read?'lesen':''));
-    if(st.read) b.onclick = () => openZettel(m.id, true);
+    b.appendChild(el('div','pr','lesen'));
+    b.onclick = () => openZettel(m.id, true);
     host.appendChild(b);
   });
-  const keys = Object.keys(state.ach);
-  $('#achCard').style.display = keys.length? '' : 'none';
-  const al = $('#achList'); al.innerHTML='';
-  keys.forEach(k => {
-    const kv = el('div','kv');
-    kv.appendChild(el('span','',state.ach[k].label));
-    kv.appendChild(el('span','',dateShort(new Date(state.ach[k].at))));
-    al.appendChild(kv);
-  });
+  // Die noch nicht gelesenen stehen als eine Zeile darunter - eine Lücke,
+  // aber keine vierzehn.
+  if(offen){
+    const d = el('div','item locked');
+    const mid = el('div','mid');
+    mid.appendChild(el('div','nm', offen===1 ? 'Ein Beipackzettel fehlt noch'
+                                             : offen+' Beipackzettel fehlen noch'));
+    mid.appendChild(el('div','ds','Sie erscheinen hier, sobald die Mechanik dich erreicht hat.'));
+    d.appendChild(mid);
+    host.appendChild(d);
+  }
+  renderAch();
+  renderKatalog();
 }
 
 /* --- Oberfläche der zweiten Stufe --- */
@@ -2094,6 +2661,127 @@ function renderLaden(){
       d.onclick = () => { funkBuyDirect(it.id); renderLaden(); };
       items.appendChild(d);
     }
+  });
+}
+
+function renderStamp(){
+  const card = $('#stampCard'), on = mech('endowed').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const row = $('#stampRow');
+  if(row.children.length !== STAMP_SLOTS){
+    row.innerHTML = '';
+    for(let i=0;i<STAMP_SLOTS;i++) row.appendChild(el('i'));
+  }
+  const frei = opt('nostamp') ? 0 : STAMP_FREE;
+  for(let i=0;i<STAMP_SLOTS;i++){
+    const c = row.children[i];
+    c.classList.toggle('free', !opt('nostamp') && i<frei && state.stamp.filled>i);
+    c.classList.toggle('on',   state.stamp.filled>i && !(i<frei && !opt('nostamp')));
+    c.style.display = (opt('nostamp') && i>=stampNeeded()) ? 'none' : '';
+  }
+  const rest = Math.max(0, (opt('nostamp')?stampNeeded():STAMP_SLOTS) - state.stamp.filled);
+  $('#stampHint').textContent = 'Noch '+rest+' Käufe bis zur vollen Karte'
+    + (opt('nostamp') ? '.' : ' · zwei Felder waren geschenkt.');
+}
+function renderSaison(){
+  const card = $('#saisonCard'), on = mech('saison').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const s = state.saison, stufe = saisonStufe(), offen = stufe - s.claimed;
+  card.classList.toggle('compact', offen<=0);
+  $('#saisonText').textContent = 'Saison '+s.nr+' · Stufe '+stufe+' von '+SAISON_TIERS
+    + ' · endet in '+hms(saisonEnde()-now())
+    + (opt('nosaison') ? ' (kein Verfall)' : '');
+  const p = (s.points % SAISON_PER)/SAISON_PER;
+  $('#saisonBar').style.width = (barShown(stufe>=SAISON_TIERS?1:p)*100).toFixed(1)+'%';
+  const t = $('#saisonTiers');
+  if(t.children.length !== SAISON_TIERS){
+    t.innerHTML = '';
+    for(let i=0;i<SAISON_TIERS;i++) t.appendChild(el('span'));
+  }
+  for(let i=0;i<SAISON_TIERS;i++){
+    t.children[i].classList.toggle('done', i < s.claimed);
+    t.children[i].classList.toggle('ready', i>=s.claimed && i<stufe);
+  }
+  const btn = $('#saisonBtn');
+  btn.disabled = offen<=0;
+  btn.textContent = offen>0
+    ? 'Stufe '+(s.claimed+1)+' abholen · +'+fmt(saisonReward(s.claimed+1))
+    : 'Nichts abzuholen';
+  const pb = $('#saisonPrem');
+  pb.style.display = s.premium ? 'none' : (mech('funken').active ? '' : 'none');
+  pb.textContent = 'Zweite Spur freischalten · '+SAISON_PREM+' Funken (verdoppelt alle Stufen)';
+}
+function renderGacha(){
+  const box = $('#gachaBox'), on = mech('gacha').active;
+  box.style.display = on ? '' : 'none';
+  if(!on || state.tab!=='laden') return;
+  const g = state.gacha, offen = opt('pool');
+  $('#gachaText').textContent = 'Zähler '+g.pity+' von '+GACHA_HARD
+    + ' · Chance '+de((gachaChance(g.pity)*100).toFixed(1))+' %'
+    + (offen ? ' · nächster Zug: '+BADGES[gachaPreview().idx] : '');
+  $('#gachaResult').textContent = g.last || '';
+  $('#gachaOne').disabled = state.funken.val < GACHA_COST;
+  $('#gachaOne').textContent = 'Einmal ziehen · '+GACHA_COST+' Funken';
+  $('#gachaTen').disabled = state.funken.val < GACHA_TEN;
+  $('#gachaTen').textContent = 'Zehnmal ziehen · '+GACHA_TEN+' Funken';
+  const pool = $('#gachaPool');
+  pool.innerHTML = '';
+  if(!offen) return;
+  pool.appendChild(el('p','hint tight','Wunschabzeichen direkt nehmen, '+GACHA_DIRECT+' Funken:'));
+  BADGES.forEach((nm,i) => {
+    if(state.badges[i]) return;
+    const b = el('button','item'+(state.funken.val>=GACHA_DIRECT?'':' locked'));
+    const mid = el('div','mid');
+    mid.appendChild(el('div','nm', nm));
+    mid.appendChild(el('div','ds', BADGE_RARE.indexOf(i)>=0 ? 'selten · 1 % im Beutel' : 'häufig'));
+    b.appendChild(mid);
+    b.appendChild(el('div','pr', GACHA_DIRECT+' F'));
+    b.onclick = () => { gachaDirect(i); renderGacha(); renderKatalog(); };
+    pool.appendChild(b);
+  });
+}
+function renderKatalog(){
+  const card = $('#katalogCard'), on = mech('sammlung').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const versteckt = opt('nogaps');
+  $('#katalogText').textContent = versteckt
+    ? 'Deine Abzeichen. Jedes gibt +0,5 Prozent Produktion.'
+    : badgeCount()+' von '+state.slots+' Plätzen gefüllt · +'
+      + de(((badgeMult()-1)*100).toFixed(1))+' Prozent Produktion';
+  const g = $('#badgeGrid');
+  g.innerHTML = '';
+  const n = versteckt ? BADGES.length : state.slots;
+  for(let i=0;i<n;i++){
+    const hat = (state.badges[i]||0) > 0;
+    if(versteckt && !hat) continue;
+    const d = el('div','bg'+(hat?' has':' empty')+(BADGE_RARE.indexOf(i)>=0?' rare':''));
+    if(i >= BADGES.length){ d.textContent = '—'; g.appendChild(d); continue; }
+    if(hat){
+      d.appendChild(el('span','', BADGES[i]));
+      if(state.badges[i]>1) d.appendChild(el('span','n','×'+state.badges[i]));
+    } else d.textContent = '—';
+    g.appendChild(d);
+  }
+}
+function renderAch(){
+  const card = $('#achCard');
+  if(opt('noach')){ card.style.display = 'none'; return; }
+  card.style.display = '';
+  const h = card.querySelector('h2');
+  if(h) h.textContent = 'Momente · '+achCount()+' von '+ACHIEVEMENTS.length+' ('+achPct()+' %)'
+    + (achCount()===ACHIEVEMENTS.length-1 ? ' — nur noch einer' : '');
+  const al = $('#achList');
+  al.innerHTML = '';
+  ACHIEVEMENTS.forEach(a => {
+    const kv = el('div','kv');
+    const got = state.ach[a.id];
+    kv.appendChild(el('span','', got ? a.label : '— noch offen —'));
+    kv.appendChild(el('span','', got ? dateShort(new Date(got.at)) : ''));
+    if(!got) kv.style.opacity = '.45';
+    al.appendChild(kv);
   });
 }
 
@@ -2354,6 +3042,7 @@ function tick(){
   state.tele.playSeconds += dt;
 
   updateStreak();
+  achTick();                      // unabhängig von der Mechanik, die sie nur anzeigt
   mechTick(dt);
   checkGlaskasten(0);
 
@@ -2364,12 +3053,15 @@ function tick(){
   renderEnergie();
   renderKalender();
   renderKlara();
+  renderSaison();
+  renderStamp();
 
   slowAcc += real;
   if(slowAcc >= 1){                      // langsamer Takt für Listen, die selten wechseln
     slowAcc = 0;
     renderCrowd();
     renderLaden();
+    renderGacha();
     if(state.tab==='klarheit') renderShop();
     if(state.tab==='archiv')   renderArchiv();
   }
@@ -2380,6 +3072,7 @@ function renderAll(){
   renderHUD(); renderGens(); renderBanners();
   renderShop(); renderArchiv(); renderGlashaus();
   renderCrowd(); renderKlara(); renderEnergie(); renderKalender(); renderLaden();
+  renderSaison(); renderStamp(); renderGacha(); renderKatalog(); renderAch();
   applyOptions();
   $('#dotK').style.display = state.klarheit>0 ? 'inline-block':'none';
   $('#dotA').style.display = MECHANICS.some(m=>mech(m.id).read) ? 'inline-block':'none';
@@ -2393,7 +3086,7 @@ function setTab(name){
   $$('section.tab').forEach(s => s.classList.toggle('on', s.id==='tab-'+name));
   if(name==='klarheit') renderShop();
   if(name==='archiv') renderArchiv();
-  if(name==='laden') renderLaden();
+  if(name==='laden'){ renderLaden(); renderGacha(); }
   window.scrollTo(0,0);
 }
 $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -2419,6 +3112,10 @@ $('#reportBtn').addEventListener('click', renderReport);
 $('#verdBtn').addEventListener('click', runVerdichter);
 $('#enRefill').addEventListener('click', energieRefill);
 $('#calBtn').addEventListener('click', () => { calClaim(); renderKalender(); });
+$('#saisonBtn').addEventListener('click', () => { saisonClaim(); renderSaison(); });
+$('#saisonPrem').addEventListener('click', () => { saisonBuyPremium(); renderSaison(); });
+$('#gachaOne').addEventListener('click', () => { gachaDraw(1); renderGacha(); renderKatalog(); });
+$('#gachaTen').addEventListener('click', () => { gachaDraw(10); renderGacha(); renderKatalog(); });
 $('#klaraSave').addEventListener('click', () => {
   const v = $('#klaraName').value.trim().slice(0,18);
   state.klara.name = v;
@@ -2459,8 +3156,8 @@ function wipe(){
   location.reload();
 }
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState==='hidden') save();
-  else lastPerf = performance.now();
+  if(document.visibilityState==='hidden'){ save(); titleStart(); }
+  else { lastPerf = performance.now(); titleStop(); }
 });
 window.addEventListener('beforeunload', save);
 window.addEventListener('pagehide', save);
@@ -2502,6 +3199,9 @@ function boot(){
   // Energie regeneriert auch offline, der Kalender prüft den Kalendertag.
   if(mech('energie').active) energieTick(0);
   if(mech('kalender').active) calCheck();
+  if(mech('saison').active)  saisonCheck();
+  titleOrig = document.title || 'Skinner';
+  achTick();
 
   applyOptions();
   setTab(state.tab||'fabrik');

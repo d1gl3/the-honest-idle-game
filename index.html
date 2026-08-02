@@ -52,6 +52,8 @@ header#hud{
 .counter .big{font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .counter .unit{font-size:13px;color:var(--muted);margin-left:6px;font-weight:400}
 .counter .rate{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums}
+.counter .ratesub{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:1px}
+.counter .ratesub:empty{display:none}
 .metaline{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding-bottom:10px}
 .metaline b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
 .pulse-num{animation:numpop .25s ease-out}
@@ -269,6 +271,7 @@ body.glas #topbar{top:20px}
     <div class="counter">
       <div><span class="big" id="impulses">0</span><span class="unit">Impulse</span></div>
       <div class="rate" id="rate">0,00 pro Sekunde</div>
+      <div class="ratesub" id="rateSub"></div>
     </div>
     <div class="metaline">
       <div>Synapsen <b id="synapsen">0</b></div>
@@ -420,6 +423,7 @@ const CLICK_SHARE   = 1.0;       // Balance-Entscheidung: ein Klick ist eine Sek
                                  // vorgegebenen Kosten in den ersten zehn Minuten nicht
                                  // einholbar; mit dieser Kurve erreicht ein normal aktiver
                                  // Spieler die dritte Stufe nach etwa neun Minuten.
+const AUTO_CPS      = 5;         // Klicks pro Sekunde durch den Autoclicker
 const MILESTONE     = 10;        // Balance-Entscheidung: je 10 Exemplare eines Generators
                                  // verdoppelt sich dessen Produktion. Die Basisproduktion aus
                                  // der Vorgabe bleibt unangetastet, der Multiplikator liegt
@@ -626,6 +630,12 @@ function globalMult(){
 }
 function prodPerSec(){ return baseProd()*globalMult(); }
 function clickValue(){ return 1 + CLICK_SHARE*prodPerSec(); }
+/* Der Autoclicker ist echtes, laufendes Einkommen und gehört deshalb in die
+   angezeigte Rate. Stünde er nur im Zähler, würde das Spiel ausgerechnet bei
+   der eigenen Kennzahl schwindeln. Offline zählt er nicht mit - das steht so
+   im Glashaus. */
+function autoPerSec(){ return opt('auto') ? AUTO_CPS*clickValue() : 0; }
+function totalPerSec(){ return prodPerSec() + autoPerSec(); }
 
 function costOf(i, count){
   const base = GENS[i].cost * Math.pow(GROWTH, state.gens[i]);
@@ -1215,7 +1225,10 @@ function onBuy(i){
 let lastImp = 0;
 function renderHUD(){
   $('#impulses').textContent = fmt(state.impulses);
-  $('#rate').textContent = fmtRate(prodPerSec())+' pro Sekunde';
+  $('#rate').textContent = fmtRate(totalPerSec())+' pro Sekunde';
+  $('#rateSub').textContent = opt('auto')
+    ? 'davon '+fmtRate(autoPerSec())+' durch den Autoclicker'
+    : '';
   $('#synapsen').textContent = state.synapsen;
   $('#klarheit').textContent = state.klarheit;
   $('#mult').textContent = '×'+de(globalMult().toFixed(2));
@@ -1513,14 +1526,17 @@ function renderGlashaus(){
   const body = $('#ghBody');
   const rows = [];
   rows.push(['grp','Grundwerte']);
+  rows.push(['r','Einkommen gesamt','Produktion + Autoclicker', fmtRate(totalPerSec())]);
   rows.push(['r','Produktion/Sek.','Summe(Anzahl × Basis) × Multiplikator', fmtRate(prodPerSec())]);
   rows.push(['r','Basisproduktion','ohne Multiplikatoren', fmtRate(baseProd())]);
   rows.push(['r','Klickwert','1 + 1,00 × Produktion/Sek.', fmt(clickValue())]);
+  rows.push(['r','Autoclicker','5 Klicks/Sek. × Klickwert',
+    opt('auto') ? fmtRate(autoPerSec()) : 'nicht gekauft']);
   rows.push(['r','Kostenformel','Basis × 1,15^Anzahl','×1,15']);
   rows.push(['r','Stufenbonus','2^floor(Anzahl / 10) je Generator',
     state.gens.map((n,i)=>'×'+genMult(i)).join(' ')]);
   rows.push(['r','Prestige','floor(sqrt(Impulse / 1e9))', String(prestigeGain())]);
-  rows.push(['r','Offline-Gutschrift','Produktion × Zeit, gedeckelt', '8 h']);
+  rows.push(['r','Offline-Gutschrift','Produktion × Zeit, ohne Autoclicker', 'max. 8 h']);
   rows.push(['grp','Multiplikator '+de(globalMult().toFixed(4))]);
   rows.push(['r','Synapsen','1 + 0,05 × '+state.synapsen, '×'+de((1+SYN_BONUS*state.synapsen).toFixed(2))]);
   rows.push(['r','Serie','1 + min(Tage,14)/100', '×'+de(streakMult().toFixed(2))]);
@@ -1611,7 +1627,7 @@ function tick(){
   earn(prodPerSec()*dt);
 
   if(opt('auto')){
-    autoAcc += dt*5;
+    autoAcc += dt*AUTO_CPS;
     while(autoAcc>=1){ doClick(true); autoAcc--; }
   }
 

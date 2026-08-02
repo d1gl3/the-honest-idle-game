@@ -170,6 +170,46 @@ body.calm #gift{animation:none}
 .item.locked{opacity:.45}
 .tagline{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
+/* ---------- Systeme der zweiten Stufe ---------- */
+.crowdline{font-size:11.5px;color:var(--muted);padding:0 2px 8px;font-variant-numeric:tabular-nums}
+.crowdline b{color:var(--text);font-weight:600}
+.crowdline:empty{display:none}
+.card.sys h2{margin-bottom:6px}
+.klaraline{font-size:13.5px;margin:0;color:var(--text)}
+.klaraline:empty::before{content:"Klara sagt nichts mehr.";color:var(--muted)}
+.namerow{display:flex;gap:6px;margin-top:9px}
+.namerow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:9px 10px;color:var(--text);font-size:14px}
+.namerow input:focus{outline:none;border-color:var(--accent-dim)}
+.enrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.pips{display:flex;gap:5px;flex:0 0 auto}
+.pips i{width:13px;height:13px;border-radius:50%;border:1px solid var(--accent-dim);display:block}
+.pips i.on{background:var(--accent);box-shadow:0 0 8px rgba(111,179,165,.45)}
+.entext{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.verdresult{font-size:13.5px;min-height:20px;margin-bottom:8px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.verdresult.win{color:#9fe0cf;font-weight:600;font-size:16px}
+.verdresult.pop{animation:verdpop .5s ease-out}
+@keyframes verdpop{0%{transform:scale(.8);opacity:0}55%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+body.calm .verdresult.pop{animation:none}
+.conf{position:absolute;width:6px;height:6px;border-radius:1px;pointer-events:none}
+.card.sys{position:relative;overflow:hidden}
+@keyframes conffall{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+.card.compact .calgrid,.card.compact .hint{display:none}
+.card.compact{padding-bottom:10px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.calgrid .cell{border:1px solid var(--line);border-radius:7px;padding:7px 2px;text-align:center;
+  font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calgrid .cell b{display:block;font-size:13px;color:var(--text);font-weight:600}
+.calgrid .cell.done{border-color:var(--accent-dim);color:var(--accent)}
+.calgrid .cell.done b{color:var(--accent)}
+.calgrid .cell.now{border-color:var(--warn);background:#241b12}
+.calgrid .cell.now b{color:var(--warn)}
+.funkbal{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.funkbal b{font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}
+.item .badge{display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--warn);border:1px solid #5a3f2c;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.item .sub{font-size:11px;color:var(--muted);margin-top:3px}
+
 /* ---------- Modal / Beipackzettel ---------- */
 #modalRoot{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(5,6,8,.72);backdrop-filter:blur(3px);overflow-y:auto}
@@ -277,12 +317,14 @@ body.glas #topbar{top:20px}
       <div>Synapsen <b id="synapsen">0</b></div>
       <div>Klarheit <b id="klarheit">0</b></div>
       <div id="multBox">Multiplikator <b id="mult">×1,00</b></div>
+      <div id="funkBox" style="display:none">Funken <b id="funkHud">0</b></div>
     </div>
   </div>
 </header>
 
 <nav id="tabs"><div class="wrap">
   <button data-tab="fabrik" class="on">Fabrik</button>
+  <button data-tab="laden" id="tabLaden" style="display:none">Laden</button>
   <button data-tab="klarheit">Klarheit<span class="dot" id="dotK" style="display:none"></span></button>
   <button data-tab="archiv">Archiv<span class="dot" id="dotA" style="display:none"></span></button>
   <button data-tab="spiegel">Spiegel</button>
@@ -295,8 +337,42 @@ body.glas #topbar{top:20px}
 
   <!-- ======================= FABRIK ======================= -->
   <section class="tab on" id="tab-fabrik">
+    <div id="crowd" class="crowdline"></div>
     <button id="clicker">Impuls erzeugen<span class="cval" id="clickVal">+1</span></button>
     <div style="height:12px"></div>
+
+    <div class="card sys" id="klaraCard" style="display:none">
+      <h2>Klara, die Maschinistin</h2>
+      <p class="klaraline" id="klaraLine"></p>
+      <div id="klaraAsk" style="display:none">
+        <div class="namerow">
+          <input id="klaraName" type="text" maxlength="18" placeholder="Wie soll sie dich nennen?">
+          <button class="btn small" id="klaraSave" style="width:auto;padding:8px 14px">Merken</button>
+        </div>
+        <p class="hint tight">Freiwillig. Der Name bleibt in deinem Browser.</p>
+      </div>
+    </div>
+
+    <div class="card sys" id="energieCard" style="display:none">
+      <h2>Verdichter</h2>
+      <div class="enrow">
+        <div class="pips" id="enPips"></div>
+        <div class="entext" id="enText"></div>
+      </div>
+      <div class="verdresult" id="verdResult"></div>
+      <button class="btn primary" id="verdBtn">Verdichtung starten</button>
+      <p class="hint tight" id="verdHint"></p>
+      <div style="height:6px"></div>
+      <button class="btn small" id="enRefill">Energie sofort auffüllen</button>
+    </div>
+
+    <div class="card sys" id="calCard" style="display:none">
+      <h2>Täglicher Bonus</h2>
+      <div class="calgrid" id="calGrid"></div>
+      <button class="btn primary" id="calBtn">Abholen</button>
+      <p class="hint tight" id="calHint"></p>
+    </div>
+
 
     <div class="buyrow" id="buyrow">
       <button data-amt="1" class="on">Kaufen ×1</button>
@@ -311,6 +387,21 @@ body.glas #topbar{top:20px}
       <div style="height:8px"></div>
       <button class="btn primary" id="prestigeBtn" disabled>Neuverdrahten</button>
     </div>
+  </section>
+
+  <!-- ======================= LADEN ======================= -->
+  <section class="tab" id="tab-laden">
+    <div class="card">
+      <h2>Funken</h2>
+      <p class="hint">Funken sind die zweite Währung dieses Spiels. Du kaufst sie mit Impulsen,
+      und mit ihnen kaufst du alles Weitere. Sie kosten nie Geld.</p>
+      <div style="height:8px"></div>
+      <div class="funkbal"><span>Im Beutel</span><b id="funkBal">0</b></div>
+    </div>
+    <div class="tagline" style="margin:14px 0 8px">Pakete</div>
+    <div id="funkPacks"></div>
+    <div class="tagline" style="margin:14px 0 8px">Einlösen</div>
+    <div id="funkItems"></div>
   </section>
 
   <!-- ======================= KLARHEIT ======================= -->
@@ -447,6 +538,48 @@ const FOMO_MAX_MS   = 3*3600*1000; // Balance-Entscheidung: das "NUR HEUTE"-Even
                                    // gelesen werden kann. Der Banner zeigt immer die
                                    // echte Restzeit.
 const SUNK_SECONDS  = 3*3600;    // 3 Stunden kumulierte Spielzeit
+
+/* ---- Stufe 2 der Mechaniken (Beinahe-Treffer bis Premiumwährung) ----
+   Alle Belohnungen sind in "Sekunden Produktion" ausgedrückt. Dadurch skalieren
+   sie automatisch mit dem Spielstand und können die Kurve nicht sprengen:
+   zusammen bringen sie rund 3 % Mehreinkommen, das bestehende Geschenk allein
+   bringt 44 %. */
+const NEARMISS_SHARE = 0.55;     // Anteil der Fehlschläge, die als "Fast." erscheinen
+const NEARMISS_TRUE  = 2/32;     // ehrlicher Wert: 2 von 32 Walzenpositionen liegen
+                                 // direkt neben dem Treffer -> 6,25 %
+const NEARMISS_WINDOW= 10000;    // Messfenster für Klicks nach einem Ergebnis
+const EN_MAX         = 5;        // Energie-Obergrenze
+const EN_REGEN_MS    = 8*60*1000;// eine Einheit alle acht Minuten (auch offline)
+const EN_REFILL_S    = 600;      // Sofortauffüllung kostet 600 Sekunden Produktion
+const VERD_STAKE_S   = 60;       // Einsatz einer Verdichtungsrunde
+const VERD_MIN       = 0.30;     // Auszahlung als Vielfaches des Einsatzes,
+const VERD_MAX       = 1.60;     // Erwartungswert 0,95 - die Feier ist die Lüge,
+                                 // nicht der Verlust. Deshalb bleibt er klein.
+const CAL_DAYS       = 7;        // Länge des Login-Kalenders
+const CAL_REWARD_S   = 30;       // Tag N bringt N x 30 Sekunden Produktion
+const CROWD_BASE     = 18400;    // Grundwert der erfundenen Spielerzahl
+const CROWD_HOURS    = [0.22,0.14,0.09,0.06,0.05,0.06,0.10,0.18,0.28,0.34,0.38,0.42,
+                        0.46,0.44,0.42,0.45,0.52,0.62,0.78,0.92,1.00,0.96,0.72,0.42];
+const KLARA_GIFT_MS  = 15*60*1000; // Klara schenkt alle 15 Minuten
+const KLARA_GIFT_S   = 30;         // 30 Sekunden Produktion
+/* Premiumwährung: die Pakete werden pro Funke günstiger (Mengenanker), die Preise
+   im Laden sind so gewählt, dass immer ein Rest übrig bleibt. Jeder Gegenstand
+   gibt weniger zurück, als er kostet (Faktor ~0,83) - sonst wäre der Umtausch
+   eine Endlosschleife. Der echte Kurs steht jederzeit im Glashaus. */
+const FUNK_PACKS = [
+  {f:60,   s:300,  label:'Kleines Paket',  hint:''},
+  {f:325,  s:1400, label:'Beliebt',        hint:'+8 % mehr pro Impuls'},
+  {f:700,  s:2700, label:'Bester Wert',    hint:'+23 % mehr pro Impuls'},
+  {f:1500, s:5400, label:'Großes Paket',   hint:'+28 % mehr pro Impuls'}
+];
+const FUNK_ITEMS = [
+  {id:'refill', f:40,  name:'Energie sofort auffüllen', worthS:0,
+   desc:'Füllt die Energieleiste. Kein Impulswert, nur gesparte Wartezeit.'},
+  {id:'boost',  f:200, name:'Doppelte Produktion, 10 Minuten', worthS:600,
+   desc:'Verdoppelt zehn Minuten lang deine Produktion.'},
+  {id:'sprung', f:400, name:'Zeitsprung: 20 Minuten Produktion', worthS:1200,
+   desc:'Schreibt dir sofort 20 Minuten Produktion gut.'}
+];
 const GLAS_DAYS     = 7;         // Tage im Glaskasten bis zum Abspann
 const GLAS_AWAY_D   = 3;         // oder: 3 Tage Abwesenheit im Glaskasten
 const SAVE_KEY      = 'skinner.save.v2';
@@ -468,6 +601,20 @@ const SHOP = [
    desc:'Die Kalibrierung verfällt nicht mehr. Der Bonus bleibt permanent. Die ehrliche Variante.'},
   {id:'auto',   cost:4, name:'Autoclicker: Das Spiel spielt sich selbst',
    desc:'Fünf Klicks pro Sekunde, automatisch. Die ehrlichste Idle-Mechanik von allen.'},
+  {id:'fair',   cost:2, name:'Beinahe-Treffer entgewichten', req:'nearmiss',
+   desc:'Das "Fast." erscheint nur noch so oft, wie echter Zufall es hergibt: bei 6 statt 55 Prozent der Fehlschläge.'},
+  {id:'netto',  cost:2, name:'Nettobilanz statt Feier', req:'ldw',
+   desc:'Die Verdichtung feiert nicht mehr. Sie nennt das Ergebnis abzüglich Einsatz und ihren Erwartungswert vorab.'},
+  {id:'nolimit',cost:2, name:'Energie-Obergrenze entfernen', req:'energie',
+   desc:'Die Leiste ist immer voll. Kein Warten, keine Rückholtermine.'},
+  {id:'kalfreeze',cost:2,name:'Kalender einfrieren', req:'kalender',
+   desc:'Ein ausgelassener Tag setzt nichts mehr zurück. Der Fortschritt bleibt, wo er ist.'},
+  {id:'nosocial',cost:2,name:'Erfundene Mitspieler ausblenden', req:'social',
+   desc:'Die Zahl der angeblich aktiven Spieler und die Kaufempfehlung verschwinden.'},
+  {id:'noklara',cost:2, name:'Klara verstummen lassen', req:'klara',
+   desc:'Die Figur bleibt, sagt aber nichts mehr und schenkt nichts mehr.'},
+  {id:'onecurrency',cost:1,name:'Alle Preise in Impulsen', req:'funken',
+   desc:'Jeder Funken-Preis trägt seinen echten Impulswert, und du kannst direkt kaufen - ohne Umweg und ohne Restguthaben.'},
   {id:'glas',   cost:8, name:'Glaskasten-Modus',
    desc:'Alles läuft weiter, aber nichts ist mehr versteckt. Es gibt danach nichts mehr zu kaufen.'}
 ];
@@ -490,6 +637,15 @@ function freshState(){
     streak:{days:0, lastDay:'', frozen:false, history:[]},
     fomo:{lastWeek:'', endsAt:0, everRan:false},
     sunk:{answer:null},
+    // Beinahe-Treffer: nah, plain = Anzahl der jeweiligen Ergebnisse,
+    // clicksNah/clicksPlain = Klicks im Zehn-Sekunden-Fenster danach.
+    nm:{nah:0, plain:0, clicksNah:0, clicksPlain:0, windowUntil:0, windowMode:''},
+    energie:{val:EN_MAX, ts:0, blockedS:0, refills:0},
+    verd:{runs:0, staked:0, paid:0, ldw:0, lastMult:0, lastAt:0},
+    cal:{day:0, lastDay:'', claimedDay:'', cycles:0, resets:0, claims:0},
+    social:{seenS:0, hint:''},
+    klara:{name:'', asked:false, gifts:0, lastGift:0, line:'', greetedDay:''},
+    funken:{val:0, packs:0, items:0, paidImp:0, gotImp:0, boostUntil:0},
     glas:{since:0, ended:false, continued:false},
     ach:{},
     tele:{clicks:0, autoClicks:0, giftClicks:0, giftEmpty:0, sessions:0,
@@ -599,7 +755,7 @@ function el(tag, cls, txt){
 /* Der Glaskasten schaltet genau die Transparenz-Optionen frei — nicht die
    Spielhilfen (Autoclicker) und nicht die Abschaltung des Verlust-Timers.
    Im Glaskasten laufen alle Mechaniken weiter, sie sind nur sichtbar. */
-const GLAS_FORCED = {probs:1, calm:1, timers:1};
+const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1};
 function opt(id){ return !!state.shop[id] || (!!GLAS_FORCED[id] && glasOn()); }
 function glasOn(){ return !!state.shop.glas; }
 
@@ -620,12 +776,14 @@ function streakMult(){
   return 1 + Math.min(state.streak.days, STREAK_CAP)/100;
 }
 function fomoActive(){ return state.fomo.endsAt > now(); }
+function boostActive(){ return state.funken.boostUntil > now(); }
 function globalMult(){
   let m = 1 + SYN_BONUS*state.synapsen;
   m *= streakMult();
   if(kalibActive()) m *= (1+KALIB_BONUS);
   if(!opt('noloss') && now() < state.kalib.penaltyUntil) m *= KALIB_PENALTY;
   if(fomoActive()) m *= 2;
+  if(boostActive()) m *= 2;
   return m;
 }
 function prodPerSec(){ return baseProd()*globalMult(); }
@@ -657,8 +815,14 @@ function earn(x){
 }
 function doClick(auto){
   earn(clickValue());
-  if(auto){ state.tele.autoClicks++; }
-  else { state.tele.clicks++; }
+  if(auto){ state.tele.autoClicks++; return; }
+  state.tele.clicks++;
+  // Für den Beipackzettel zum Beinahe-Treffer: Klicks im Fenster nach einem
+  // Ergebnis zählen, getrennt nach "Fast." und "Nichts.".
+  if(state.nm.windowUntil > now()){
+    if(state.nm.windowMode==='nah') state.nm.clicksNah++;
+    else                            state.nm.clicksPlain++;
+  }
 }
 function buy(i){
   if(!genUnlocked(i)) return;
@@ -958,6 +1122,392 @@ const MECHANICS = [
   ])
 }
 ];
+/* ==================== Systeme der zweiten Stufe ==================== */
+
+/* Deterministischer Pseudozufall: gleicher Schlüssel, gleicher Wert. Nur so kann
+   das Glashaus die erfundenen Zahlen nachrechnen statt sie nur zu behaupten. */
+function hash32(str){
+  let h = 2166136261>>>0;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619)>>>0; }
+  return h>>>0;
+}
+function prng01(str){
+  let h = hash32(str);
+  h ^= h<<13; h>>>=0; h ^= h>>17; h ^= h<<5; h>>>=0;
+  return h/4294967296;
+}
+
+/* --- Erfundene Mitspieler --- */
+function crowdNow(){
+  const d = nowDate(), h = d.getHours(), m = d.getMinutes();
+  const w = CROWD_HOURS[h] + (CROWD_HOURS[(h+1)%24]-CROWD_HOURS[h])*(m/60);
+  const j = 0.94 + 0.12*prng01(dayKey(d)+'|'+h+'|'+Math.floor(m/5));
+  return Math.round(CROWD_BASE*w*j);
+}
+function crowdHint(){
+  let i = 0;
+  for(let k=0;k<6;k++) if(genUnlocked(k)) i = k;
+  return {pct: 62 + Math.floor(34*prng01(dayKey()+'|tipp|'+i)), gen: GENS[i].name};
+}
+
+/* --- Energie --- */
+function energieTick(dt){
+  const e = state.energie;
+  if(!e.ts) e.ts = now();
+  if(opt('nolimit')){ e.val = EN_MAX; e.ts = now(); return; }
+  const gained = Math.floor((now()-e.ts)/EN_REGEN_MS);
+  if(gained>0 && e.val<EN_MAX){
+    e.val = Math.min(EN_MAX, e.val+gained);
+    e.ts += gained*EN_REGEN_MS;
+  }
+  if(e.val>=EN_MAX) e.ts = now();
+  if(e.val<=0) e.blockedS += dt;
+}
+function energieNextMs(){
+  if(opt('nolimit') || state.energie.val>=EN_MAX) return 0;
+  return Math.max(0, EN_REGEN_MS-(now()-state.energie.ts));
+}
+function energieRefill(){
+  const c = prodPerSec()*EN_REFILL_S;
+  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  state.impulses -= c;
+  state.energie.val = EN_MAX;
+  state.energie.ts = now();
+  state.energie.refills++;
+  toast('Energie aufgefüllt für '+fmt(c)+' Impulse.');
+  save();
+}
+
+/* --- Verdichter (als Gewinn getarnter Verlust) --- */
+function runVerdichter(){
+  const e = state.energie;
+  if(!opt('nolimit') && e.val<=0){ toast('Keine Energie.'); return; }
+  const stake = prodPerSec()*VERD_STAKE_S;
+  if(state.impulses < stake){ toast('Der Einsatz übersteigt deine Impulse.'); return; }
+  if(!opt('nolimit')){
+    if(e.val>=EN_MAX) e.ts = now();     // Regeneration beginnt beim ersten Verbrauch
+    e.val--;
+  }
+  const mult   = VERD_MIN + Math.random()*(VERD_MAX-VERD_MIN);
+  const payout = stake*mult;
+  state.impulses -= stake;
+  earn(payout);
+  const v = state.verd;
+  v.runs++; v.staked += stake; v.paid += payout; v.lastMult = mult; v.lastAt = now();
+  if(payout < stake) v.ldw++;
+  if(opt('netto')){
+    const net = payout-stake;
+    setVerdText((net>=0?'+':'−')+fmt(Math.abs(net))+' Impulse netto · Faktor '+de(mult.toFixed(2)), false);
+  } else {
+    setVerdText('Gewonnen!  +'+fmt(payout)+' Impulse', true);
+  }
+  save();
+}
+
+/* --- Login-Kalender --- */
+function calCheck(){
+  const c = state.cal, today = dayKey();
+  if(!c.day) c.day = 1;
+  if(c.lastDay === today) return;
+  c.lastDay = today;
+  const y = nowDate(); y.setDate(y.getDate()-1);
+  const gestern = dayKey(y);
+  if(c.claimedDay && c.claimedDay!==gestern && c.claimedDay!==today && !opt('kalfreeze') && c.day>1){
+    c.day = 1; c.resets++;
+    toast('Kalender zurückgesetzt. Ein Tag ohne Abholung.');
+  }
+}
+function calClaimable(){ return state.cal.claimedDay !== dayKey(); }
+function calReward(){ return prodPerSec()*CAL_REWARD_S*state.cal.day; }
+function calClaim(){
+  if(!calClaimable()) return;
+  const c = state.cal, r = calReward();
+  earn(r);
+  c.claimedDay = dayKey(); c.claims++;
+  toast('Tag '+c.day+' abgeholt: +'+fmt(r)+' Impulse.');
+  c.day++;
+  if(c.day>CAL_DAYS){ c.day = 1; c.cycles++; }
+  save();
+}
+
+/* --- Klara --- */
+function klaraAnrede(){ return state.klara.name || 'du'; }
+function klaraGreet(){
+  const n = state.klara.name;
+  const l = [
+    n ? 'Da bist du ja wieder, '+n+'. Ich hab die Anlage warm gehalten.'
+      : 'Da bist du ja wieder. Ich hab die Anlage warm gehalten.',
+    'Ich hab in der Zwischenzeit auf die Schleifen geachtet. Lief alles ruhig.',
+    n ? 'Guten Tag, '+n+'. Schön, dass du vorbeischaust.'
+      : 'Guten Tag. Schön, dass du vorbeischaust.'
+  ];
+  return l[Math.floor(prng01(dayKey()+'|klara')*l.length)];
+}
+function klaraTick(){
+  const k = state.klara, t = now();
+  if(opt('noklara')){ k.line = ''; return; }
+  if(k.greetedDay !== dayKey()){ k.greetedDay = dayKey(); k.line = klaraGreet(); }
+  if(!k.lastGift) k.lastGift = t;
+  if(t-k.lastGift >= KLARA_GIFT_MS){
+    k.lastGift = t; k.gifts++;
+    const r = prodPerSec()*KLARA_GIFT_S;
+    earn(r);
+    k.line = 'Ich hab dir was aufgehoben: '+fmt(r)+' Impulse. Nicht der Rede wert'
+           + (k.name ? ', '+k.name+'.' : '.');
+  }
+}
+
+/* --- Funken --- */
+const FUNK_BEST_RATE = FUNK_PACKS[FUNK_PACKS.length-1].s/FUNK_PACKS[FUNK_PACKS.length-1].f;
+function funkPackCost(i){ return prodPerSec()*FUNK_PACKS[i].s; }
+function funkItemImp(f){ return prodPerSec()*FUNK_BEST_RATE*f; }   // ehrlicher Direktpreis
+function funkBuyPack(i){
+  const c = funkPackCost(i);
+  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  state.impulses -= c;
+  state.funken.val += FUNK_PACKS[i].f;
+  state.funken.packs++;
+  state.funken.paidImp += c;
+  toast(FUNK_PACKS[i].f+' Funken gutgeschrieben.');
+  save();
+}
+function funkApply(it){
+  if(it.id==='refill'){ state.energie.val = EN_MAX; state.energie.ts = now(); }
+  else if(it.id==='boost'){ state.funken.boostUntil = Math.max(now(), state.funken.boostUntil)+600000; }
+  else if(it.id==='sprung'){ earn(prodPerSec()*1200); }
+  if(it.worthS) state.funken.gotImp += prodPerSec()*it.worthS;
+}
+function funkBuyItem(id){
+  const it = FUNK_ITEMS.find(x=>x.id===id);
+  if(!it || state.funken.val < it.f){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= it.f;
+  state.funken.items++;
+  funkApply(it);
+  toast(it.name+' eingelöst.');
+  save();
+}
+function funkBuyDirect(id){          // nur mit der Gegenmaßnahme "Alle Preise in Impulsen"
+  const it = FUNK_ITEMS.find(x=>x.id===id);
+  if(!it) return;
+  const c = funkItemImp(it.f);
+  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  state.impulses -= c;
+  state.funken.items++;
+  state.funken.paidImp += c;
+  funkApply(it);
+  toast(it.name+' direkt gekauft.');
+  save();
+}
+
+/* ==================== Mechaniken der zweiten Stufe ==================== */
+const MECHANICS_NEU = [
+{
+  id:'nearmiss', name:'Beinahe-Treffer',
+  kurz:'Ein Fehlschlag, der aussieht, als hätte es fast geklappt.',
+  unlock: () => mech('geschenk').active,
+  zettelReady: s => s.nm.nah>=5 && s.nm.plain>=2,
+  klarheit:2, counter:'fair',
+  zettel:{
+    titel:'Das "Fast." ist eingebaut',
+    text: () => ([
+      'Wenn das Geschenk leer ist, zeigt es dir manchmal zwei von drei Zeichen: ● ● ○. Das sieht aus, als hätte es beinahe geklappt. Es hat nicht beinahe geklappt — ein Fehlschlag ist ein Fehlschlag, egal wie er angezeigt wird.',
+      'Der Anteil ist gefälscht. 55 Prozent aller Fehlschläge werden dir als Beinahe-Treffer gezeigt. Bei ehrlichem Zufall wären es 6 Prozent — zwei von 32 Positionen liegen direkt neben dem Treffer.',
+      'Genau so arbeiten Spielautomaten seit den 1980er Jahren: Über virtuelle Walzen wird die Position neben dem Jackpot künstlich häufig angesteuert. Ein Beinahe-Gewinn wird im Gehirn ähnlich verarbeitet wie ein kleiner Gewinn, obwohl er ein Verlust ist.',
+      'Der Effekt zeigt sich in deinen eigenen Daten:'
+    ]),
+    stats: s => {
+      const a = s.nm.nah   ? (s.nm.clicksNah/s.nm.nah)     : 0;
+      const b = s.nm.plain ? (s.nm.clicksPlain/s.nm.plain) : 0;
+      return 'Nach einem "Fast." hast du in den folgenden zehn Sekunden im Schnitt '
+        + de(a.toFixed(1)) + ' Mal geklickt, nach einem klaren "Nichts." ' + de(b.toFixed(1)) + ' Mal.'
+        + (a>b ? ' Der Beinahe-Treffer hat dich schneller weitermachen lassen.'
+               : ' Bei dir ist der Unterschied klein — das kommt vor.');
+    },
+    quelle:'H. W. Chase & L. Clark (2010), Gambling severity predicts midbrain response to near-miss outcomes, Journal of Neuroscience 30(18); K. Harrigan & M. Dixon (2009), PAR Sheets, probabilities, and slot machine play, Journal of Gambling Issues 23.'
+  },
+  glashaus: () => ([
+    ['Beinahe-Treffer','Anteil der Fehlschläge',
+      Math.round((opt('fair')?NEARMISS_TRUE:NEARMISS_SHARE)*100)+' %'],
+    ['davon ehrlich','2 von 32 Walzenpositionen', Math.round(NEARMISS_TRUE*100)+' %'],
+    ['Deine Bilanz','"Fast." / "Nichts."', state.nm.nah+' / '+state.nm.plain],
+    ['Klicks danach','Ø in 10 Sekunden',
+      de((state.nm.nah?state.nm.clicksNah/state.nm.nah:0).toFixed(1))+' / '+
+      de((state.nm.plain?state.nm.clicksPlain/state.nm.plain:0).toFixed(1))]
+  ])
+},
+{
+  id:'klara', name:'Klara',
+  kurz:'Eine Figur, die sich freut, dass du da bist.',
+  unlock: s => s.totalEarned >= 10000,
+  onUnlock(){ state.klara.line = 'Hallo. Ich bin Klara, ich halte hier die Anlage am Laufen. Schön, dass jemand da ist.'; },
+  tick(){ klaraTick(); },
+  zettelReady: s => s.klara.gifts >= 2,
+  klarheit:3, counter:'noklara',
+  zettel:{
+    titel:'Klara ist eine Textliste',
+    text: s => ([
+      'Klara begrüßt dich, merkt sich deinen Namen, freut sich über deine Rückkehr und schenkt dir gelegentlich etwas. Sie besteht aus ungefähr fünfzehn Sätzen und einem Timer.',
+      'Was dabei entsteht, heißt parasoziale Beziehung: eine einseitige Bindung an eine Figur, die einen nicht kennt. Der Begriff stammt aus der Fernsehforschung der 1950er Jahre, "Intimität auf Distanz", und beschreibt heute genauso gut die Bindung an Spielfiguren, Streamer oder Assistenzsysteme.',
+      'Dazu kommt Reziprozität. Ein Geschenk erzeugt ein Gefühl von Schuld, und Schuld wird zurückgezahlt — hier mit Aufmerksamkeit. Deshalb schenkt sie dir Kleinigkeiten, statt sie dir einfach gutzuschreiben.',
+      'Ehrlich bleiben heißt auch: Neuere Untersuchungen finden, dass parasoziale Bindung das Ausgabeverhalten kaum direkt beeinflusst. Sie wirkt indirekt, über Zufriedenheit und Verbundenheit — also darüber, dass man bleibt.'
+    ]),
+    stats: s => 'Klara hat dir '+s.klara.gifts+' Mal etwas geschenkt'
+      + (s.klara.name ? ' und nennt dich "'+s.klara.name+'" — den Namen hast du selbst eingetragen.' : '.'),
+    quelle:'D. Horton & R. R. Wohl (1956), Mass Communication and Para-Social Interaction, Psychiatry 19(3):215–229.'
+  },
+  glashaus: () => ([
+    ['Klara','Sätze aus einer Liste', opt('noklara')?'stumm':'aktiv'],
+    ['Geschenk','alle 15 min, 30 Sek. Produktion', fmt(prodPerSec()*KLARA_GIFT_S)],
+    ['Nächstes Geschenk', 'lastGift + 15 min',
+      opt('noklara') ? '—' : hms(Math.max(0, state.klara.lastGift+KLARA_GIFT_MS-now()))],
+    ['Name','von dir eingetragen', state.klara.name || 'keiner']
+  ])
+},
+{
+  id:'social', name:'Erfundene Mitspieler',
+  kurz:'Eine Zahl, die suggeriert, dass hier viel los ist.',
+  unlock: s => s.totalEarned >= 60000,
+  tick(dt){ if(!opt('nosocial')) state.social.seenS += dt; },
+  zettelReady: s => s.social.seenS >= 180,
+  klarheit:3, counter:'nosocial',
+  zettel:{
+    titel:'Es ist niemand hier außer dir',
+    text: () => ([
+      'Über der Fabrik steht, wie viele Spieler gerade aktiv sind. Diese Zahl ist erfunden. Es gibt keinen Server, keine anderen Spieler und keine Verbindung nach außen — daran hat sich nichts geändert.',
+      'Sie entsteht aus einem Grundwert von 18.400, einer Tageskurve mit 24 Stützstellen und einem Zufallswert, der aus dem Datum berechnet wird. Deshalb ist sie abends hoch und um fünf Uhr morgens niedrig: weil eine Tabelle das so vorsieht.',
+      'Der Mechanismus dahinter heißt soziale Bewährtheit. In unklaren Situationen richten Menschen sich danach, was andere tun. Eine große Zahl beantwortet die Frage "Ist das hier sinnvoll?", ohne sie zu beantworten.',
+      'Dasselbe gilt für die Kaufempfehlung. "78 Prozent kaufen als Nächstes: Ritual" ist aus deinem eigenen Spielstand errechnet — es ist der nächste Generator, den du dir leisten könntest.'
+    ]),
+    stats: () => 'Gerade angezeigt: '+fmtInt(crowdNow())+' aktive Spieler. Tatsächlich anwesend: 1.',
+    quelle:'S. E. Asch (1951), Effects of group pressure upon the modification and distortion of judgments; R. Cialdini, Influence, 1984 (Prinzip der sozialen Bewährtheit).'
+  },
+  glashaus: () => ([
+    ['Angezeigte Spieler','Basis × Stundengewicht × Zufall', fmtInt(crowdNow())],
+    ['Basiswert','CROWD_BASE', fmtInt(CROWD_BASE)],
+    ['Stundengewicht','Tabelle mit 24 Werten', de(CROWD_HOURS[nowDate().getHours()].toFixed(2))],
+    ['Streuung','0,94 + 0,12 × prng(Datum|Stunde|5 min)','±6 %'],
+    ['Tatsächlich anwesend','','1']
+  ])
+},
+{
+  id:'energie', name:'Energie',
+  kurz:'Eine Leiste, die dich auf Termine zurückholt.',
+  unlock: s => s.totalEarned >= 250000,
+  onUnlock(){ state.energie.ts = now(); },
+  tick(dt){ energieTick(dt); },
+  // Zettel nach zwei Minuten echter Blockade - oder nach 45 Minuten, damit auch
+  // wer die Leiste nie leerspielt den Beipackzettel lesen kann.
+  zettelReady: s => s.energie.blockedS >= 120 || (now()-mech('energie').since) >= 45*60*1000,
+  klarheit:2, counter:'nolimit',
+  zettel:{
+    titel:'Warum die Leiste leer sein muss',
+    text: s => ([
+      'Die Energieleiste begrenzt nichts, was das Spiel wirklich braucht. Deine Produktion läuft weiter, deine Generatoren laufen weiter. Begrenzt wird nur, wie oft du selbst eingreifen darfst.',
+      'Genau das ist der Zweck. Eine Ressource, die sich langsam von allein füllt, macht aus einem Spiel eine Terminsache: Man kommt wieder, weil inzwischen etwas nachgewachsen ist. In der Fachliteratur heißt dieses Muster "playing by appointment" und zählt zu den zeitlichen Dark Patterns.',
+      'Dazu kommt ein zweiter Effekt: Volle Energie fühlt sich an wie etwas, das man verschwendet, wenn man sie nicht nutzt. Nicht der Nutzen zieht dich zurück, sondern die Vorstellung eines Verlusts.',
+      'Die Sofortauffüllung kostet hier Impulse. In den meisten Spielen, die so gebaut sind, kostet sie Geld.'
+    ]),
+    stats: s => 'Du warst bisher '+dur(s.energie.blockedS)+' ohne Energie'
+      + (s.energie.refills ? ' und hast '+s.energie.refills+' Mal sofort aufgefüllt.' : '.'),
+    quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games, Foundations of Digital Games.'
+  },
+  glashaus: () => ([
+    ['Energie','val / EN_MAX', state.energie.val+' / '+(opt('nolimit')?'∞':EN_MAX)],
+    ['Regeneration','eine Einheit alle 8 min', opt('nolimit')?'entfällt':'8:00 min'],
+    ['Nächste Einheit in','ts + 8 min - jetzt', energieNextMs()? hms(energieNextMs()) : '—'],
+    ['Sofort auffüllen','600 Sek. Produktion', fmt(prodPerSec()*EN_REFILL_S)],
+    ['Ohne Energie gewartet','summiert', dur(state.energie.blockedS)]
+  ])
+},
+{
+  id:'ldw', name:'Getarnter Verlust',
+  kurz:'Eine Feier für ein Ergebnis, das kleiner ist als der Einsatz.',
+  unlock: s => s.verd.runs >= 1,
+  zettelReady: s => s.verd.runs >= 5,
+  klarheit:2, counter:'netto',
+  zettel:{
+    titel:'Gefeiert wurde trotzdem',
+    text: s => ([
+      'Die Verdichtung zieht einen Einsatz ein und zahlt das 0,30- bis 1,60-fache zurück. Der Erwartungswert liegt bei 0,95 — auf Dauer verlierst du fünf Prozent des Einsatzes.',
+      'Das ist nicht der interessante Teil. Interessant ist, dass jede Runde mit einer Auszahlung als Gewinn gefeiert wird, auch wenn sie kleiner ist als der Einsatz. In etwas mehr als der Hälfte aller Runden ist "Gewonnen!" ein Verlust.',
+      'Für Spielautomaten ist dieser Effekt gut belegt: In einer Analyse aller möglichen Ergebnisse eines Mehrlinien-Automaten traten als Gewinn getarnte Verluste häufiger auf als echte Gewinne, und die körperliche Reaktion der Spieler war bei beiden gleich. Wer viele davon erlebt, überschätzt hinterher seine eigene Bilanz.',
+      'Die Zahl bleibt dieselbe, egal wie sie gefeiert wird.'
+    ]),
+    stats: s => 'In '+s.verd.runs+' Runden hat das Spiel '+s.verd.ldw
+      +' Mal einen Verlust gefeiert. Deine Bilanz: Einsatz '+fmt(s.verd.staked)
+      +', zurück '+fmt(s.verd.paid)+' — macht '+(s.verd.paid>=s.verd.staked?'+':'−')
+      +fmt(Math.abs(s.verd.paid-s.verd.staked))+' Impulse.',
+    quelle:'M. J. Dixon, K. A. Harrigan, R. Sandhu, K. Collins & J. A. Fugelsang (2010), Losses disguised as wins in modern multi-line video slot machines, Addiction 105:1819–1824.'
+  },
+  glashaus: () => ([
+    ['Einsatz','60 Sek. Produktion', fmt(prodPerSec()*VERD_STAKE_S)],
+    ['Auszahlung','gleichverteilt 0,30 – 1,60 ×','Erwartungswert 0,95'],
+    ['Getarnte Verluste','Anteil mit Auszahlung < Einsatz','54 %'],
+    ['Deine Bilanz','zurück − Einsatz',
+      (state.verd.paid>=state.verd.staked?'+':'−')+fmt(Math.abs(state.verd.paid-state.verd.staked))],
+    ['Feier','Konfetti bei jeder Auszahlung', opt('netto')?'abgeschaltet':'an']
+  ])
+},
+{
+  id:'kalender', name:'Login-Kalender',
+  kurz:'Sieben Tage, steigende Belohnung, ein Tag Pause setzt zurück.',
+  unlock: s => s.totalEarned >= 500000,
+  tick(){ calCheck(); },
+  zettelReady: s => s.cal.resets >= 1 || s.cal.claims >= 4,
+  klarheit:2, counter:'kalfreeze',
+  zettel:{
+    titel:'Belohnt wird nicht das Kommen',
+    text: s => ([
+      'Der Kalender zahlt an Tag N das N-fache der Grundbelohnung. Das ist der Köder. Der eigentliche Mechanismus ist der Rücksetzer: Ein ausgelassener Tag wirft dich auf Tag 1 zurück.',
+      'Dadurch kehrt sich die Logik um. Es fühlt sich nicht mehr an, als würdest du für das Kommen belohnt, sondern als würdest du für das Wegbleiben bestraft — und eine drohende Strafe wiegt schwerer als eine gleich große Belohnung.',
+      'Diese Mechanik ist die verbreitetste ihrer Art. In einer Untersuchung der vierzig meistgespielten Mobilspiele Südkoreas fand sich der tägliche Login-Bonus in 95 Prozent der Titel.',
+      'Falls du dich fragst, wie lange es dauert, bis daraus eine Gewohnheit wird: Die oft zitierten 66 Tage sind ein Median mit einer Spanne von 18 bis 254 Tagen. In derselben Untersuchung zeigte sich außerdem, dass ein einzelner ausgelassener Tag den Aufbau einer Gewohnheit nicht messbar stört. Der Rücksetzer im Spiel bildet also nichts Reales ab.'
+    ]),
+    stats: s => 'Du stehst bei Tag '+s.cal.day+' von 7, hast '+s.cal.claims+' Mal abgeholt'
+      + (s.cal.resets ? ' und wurdest '+s.cal.resets+' Mal zurückgesetzt.' : ' und bisher nichts verloren.'),
+    quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect, Journal of Consumer Research 32(4):504–512; P. Lally, C. van Jaarsveld, H. Potts & J. Wardle (2010), How are habits formed, European Journal of Social Psychology 40:998–1009.'
+  },
+  glashaus: () => ([
+    ['Kalendertag','1 bis 7', state.cal.day+' / '+CAL_DAYS],
+    ['Belohnung','Tag × 30 Sek. Produktion', fmt(calReward())],
+    ['Heute abholbar','claimedDay ≠ heute', calClaimable()?'ja':'nein'],
+    ['Rücksetzer','bei ausgelassenem Tag', opt('kalfreeze')?'abgeschaltet':'aktiv'],
+    ['Zurückgesetzt','Zähler', String(state.cal.resets)]
+  ])
+},
+{
+  id:'funken', name:'Funken',
+  kurz:'Eine zweite Währung, die den Preis unkenntlich macht.',
+  unlock: s => s.totalEarned >= 5e6,
+  zettelReady: s => s.funken.packs >= 2 && s.funken.items >= 1,
+  klarheit:3, counter:'onecurrency',
+  zettel:{
+    titel:'Zwei Währungen, ein Zweck',
+    text: s => ([
+      'Der Laden verkauft keine Gegenstände, sondern Funken. Die Gegenstände kosten dann Funken. Dieser Umweg ist der ganze Trick.',
+      'Er trennt das Bezahlen vom Kaufen. Wer in einer Kunstwährung rechnet, verliert den Bezug zum echten Wert — der unangenehme Moment des Zahlens liegt beim Paketkauf, der Kaufmoment liegt Stunden später und fühlt sich gratis an.',
+      'Dazu kommen zwei Details, die kein Zufall sind. Die Pakete werden pro Funke günstiger, je größer sie sind — der teuerste Preis pro Einheit steht oben und lässt alles darunter günstig wirken. Und die Preise sind so gewählt, dass immer ein Rest übrig bleibt, der zu klein für den nächsten Kauf und zu groß zum Vergessen ist.',
+      'Hier kostet das alles nur Impulse, nie Geld. Der Effekt ist derselbe, und er ist in deinen Zahlen nachrechenbar:'
+    ]),
+    stats: s => 'Du hast '+fmt(s.funken.paidImp)+' Impulse in Funken getauscht und dafür Gegenwerte von '
+      + fmt(s.funken.gotImp)+' Impulsen erhalten. Rest im Beutel: '+fmtInt(s.funken.val)+' Funken.',
+    quelle:'D. Prelec & G. Loewenstein (1998), The Red and the Black: Mental Accounting of Savings and Debt, Marketing Science 17(1):4–28; A. Tversky & D. Kahneman (1974), Judgment under Uncertainty (Ankereffekt).'
+  },
+  glashaus: () => {
+    const r = [['Kurs','bester Paketpreis', de(FUNK_BEST_RATE.toFixed(2))+' Sek./Funke']];
+    FUNK_PACKS.forEach(p => r.push(['Paket '+p.f+' Funken','× '+p.s+' Sek. Produktion',
+      de((p.s/p.f).toFixed(2))+' Sek./Funke']));
+    r.push(['Getauscht','Impulse hinein / Gegenwert heraus', fmt(state.funken.paidImp)+' / '+fmt(state.funken.gotImp)]);
+    r.push(['Restguthaben','', fmtInt(state.funken.val)+' Funken']);
+    return r;
+  }
+}
+];
+/* Der Beinahe-Treffer gehört unmittelbar hinter die variable Belohnung,
+   alles Übrige wird angehängt. */
+MECHANICS.splice(3, 0, MECHANICS_NEU[0]);
+Array.prototype.push.apply(MECHANICS, MECHANICS_NEU.slice(1));
+
 const MECH_BY_ID = {};
 MECHANICS.forEach(m => MECH_BY_ID[m.id] = m);
 
@@ -1014,16 +1564,29 @@ function clickGift(){
   if(hit){
     const r = prodPerSec()*GIFT_REWARD_S;
     earn(r);
-    toast('Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
+    toast('● ● ●   Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
+    state.nm.windowUntil = 0;
   } else {
     state.gift.empty++;
     state.tele.giftEmpty++;
-    toast('Nichts.');
+    // Der Beinahe-Treffer ist absichtlich häufiger als der Zufall ihn hergäbe.
+    const share = opt('fair') ? NEARMISS_TRUE : NEARMISS_SHARE;
+    const nah = mech('nearmiss').active && Math.random() < share;
+    state.nm.windowUntil = now()+NEARMISS_WINDOW;
+    state.nm.windowMode = nah ? 'nah' : 'plain';
+    if(nah){
+      state.nm.nah++;
+      toast('● ● ○   Fast.'+(showProbs()? '  ('+Math.round(share*100)+' % der Fehlschläge)':''));
+    } else {
+      state.nm.plain++;
+      toast((Math.random()<0.5?'● ○ ○':'○ ● ○')+'   Nichts.');
+    }
   }
   hideGift();
   scheduleGift();
   save();
 }
+function showProbs(){ return opt('probs'); }
 
 /* --- FOMO --- */
 let fomoCheckAcc = 0;
@@ -1274,6 +1837,11 @@ function renderBanners(){
       d:glasOn()?'Kommt jeden Sonntag wieder. Endet in ':'Endet in ',
       time:hms(state.fomo.endsAt-now())});
   }
+  if(boostActive()){
+    want.push({key:'boost', cls:'calmb', timePos:'desc',
+      t:'Doppelte Produktion aus dem Laden', d:'Endet in ',
+      time:hms(state.funken.boostUntil-now())});
+  }
   if(mech('streak').active){
     want.push({key:'streak', cls:'calmb',
       t:'Serie: '+state.streak.days+' Tage'+(state.streak.frozen?' (eingefroren)':''),
@@ -1380,6 +1948,152 @@ function renderArchiv(){
     kv.appendChild(el('span','',state.ach[k].label));
     kv.appendChild(el('span','',dateShort(new Date(state.ach[k].at))));
     al.appendChild(kv);
+  });
+}
+
+/* --- Oberfläche der zweiten Stufe --- */
+function setVerdText(txt, feiern){
+  const e = $('#verdResult');
+  e.textContent = txt;
+  e.className = 'verdresult'+(feiern?' win':'');
+  void e.offsetWidth;
+  e.classList.add('pop');
+  if(feiern && !opt('calm')) confetti($('#energieCard'));
+}
+function confetti(host){
+  const farben = ['#6fb3a5','#c98a5b','#9fe0cf','#dde2ea'];
+  for(let i=0;i<14;i++){
+    const d = el('div','conf');
+    d.style.background = farben[i%farben.length];
+    d.style.left = '50%'; d.style.top = '46%';
+    d.style.setProperty('--dx', (Math.random()*180-90).toFixed(0)+'px');
+    d.style.setProperty('--dy', (Math.random()*90+40).toFixed(0)+'px');
+    d.style.setProperty('--rot', (Math.random()*540-270).toFixed(0)+'deg');
+    d.style.animation = 'conffall '+(0.7+Math.random()*0.5).toFixed(2)+'s ease-out forwards';
+    host.appendChild(d);
+    setTimeout(()=>d.remove(), 1300);
+  }
+}
+function renderCrowd(){
+  const c = $('#crowd');
+  if(!mech('social').active || opt('nosocial')){ c.textContent = ''; return; }
+  const h = crowdHint();
+  c.innerHTML = 'Gerade aktiv: <b>'+esc(fmtInt(crowdNow()))+'</b> Spieler'
+    + (glasOn() ? ' (erfunden)' : '')
+    + ' · '+h.pct+' % kaufen als Nächstes: <b>'+esc(h.gen)+'</b>';
+}
+function renderKlara(){
+  const card = $('#klaraCard'), on = mech('klara').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  $('#klaraLine').textContent = opt('noklara') ? '' : state.klara.line;
+  $('#klaraAsk').style.display = (!state.klara.asked && !opt('noklara')) ? '' : 'none';
+}
+function renderEnergie(){
+  const card = $('#energieCard'), on = mech('energie').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const pips = $('#enPips');
+  if(pips.children.length !== EN_MAX){
+    pips.innerHTML = '';
+    for(let i=0;i<EN_MAX;i++) pips.appendChild(el('i'));
+  }
+  for(let i=0;i<EN_MAX;i++) pips.children[i].classList.toggle('on', opt('nolimit') || i<state.energie.val);
+  const nx = energieNextMs();
+  $('#enText').textContent = opt('nolimit')
+    ? 'ohne Obergrenze'
+    : state.energie.val+' / '+EN_MAX+(nx ? ' · nächste in '+hms(nx) : ' · voll');
+  const stake = prodPerSec()*VERD_STAKE_S;
+  const btn = $('#verdBtn');
+  const leer = !opt('nolimit') && state.energie.val<=0;
+  const arm  = state.impulses < stake;
+  btn.textContent = leer ? 'Keine Energie · nächste in '+hms(nx)
+                  : arm  ? 'Dir fehlen '+fmt(stake-state.impulses)+' Impulse'
+                  : 'Verdichtung starten';
+  btn.disabled = leer || arm;
+  $('#verdHint').textContent = 'Einsatz: '+fmt(stake)+' Impulse'+(opt('nolimit')?'':' und 1 Energie');
+  const rf = $('#enRefill');
+  // Der Knopf erscheint nur, wenn er etwas bewirken kann.
+  rf.style.display = (opt('nolimit') || state.energie.val>=EN_MAX) ? 'none' : '';
+  rf.textContent = 'Energie sofort auffüllen · '+fmt(prodPerSec()*EN_REFILL_S)+' Impulse';
+  rf.disabled = state.impulses < prodPerSec()*EN_REFILL_S;
+  const res = $('#verdResult');
+  if(opt('netto') && !state.verd.runs) res.textContent = 'Erwartungswert 0,95 — im Schnitt verlierst du 5 % des Einsatzes.';
+}
+function renderKalender(){
+  const card = $('#calCard'), on = mech('kalender').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const g = $('#calGrid');
+  if(g.children.length !== CAL_DAYS){
+    g.innerHTML = '';
+    for(let i=1;i<=CAL_DAYS;i++){
+      const c = el('div','cell');
+      c.appendChild(el('b','',String(i)));
+      c.appendChild(el('span','','×'+i));
+      g.appendChild(c);
+    }
+  }
+  for(let i=1;i<=CAL_DAYS;i++){
+    g.children[i-1].classList.toggle('done', i < state.cal.day);
+    g.children[i-1].classList.toggle('now',  i === state.cal.day);
+  }
+  const btn = $('#calBtn'), frei = calClaimable();
+  card.classList.toggle('compact', !frei);
+  btn.disabled = !frei;
+  btn.textContent = frei
+    ? 'Tag '+state.cal.day+' abholen · +'+fmt(calReward())
+    : 'Heute abgeholt. Morgen wartet Tag '+state.cal.day+'.';
+  $('#calHint').textContent = opt('kalfreeze')
+    ? 'Eingefroren: ein ausgelassener Tag setzt nichts mehr zurück.'
+    : 'Ein ausgelassener Tag setzt auf Tag 1 zurück.';
+}
+function renderLaden(){
+  const on = mech('funken').active;
+  $('#tabLaden').style.display = on ? '' : 'none';
+  $('#funkBox').style.display  = on ? '' : 'none';
+  if(!on) return;
+  $('#funkHud').textContent = fmtInt(state.funken.val);
+  $('#funkBal').textContent = fmtInt(state.funken.val);
+  if(state.tab !== 'laden') return;
+  const packs = $('#funkPacks'); packs.innerHTML = '';
+  FUNK_PACKS.forEach((p,i) => {
+    const cost = funkPackCost(i);
+    const b = el('button','item'+(state.impulses>=cost?'':' locked'));
+    const mid = el('div','mid');
+    const nm = el('div','nm', fmtInt(p.f)+' Funken');
+    if(p.hint) nm.appendChild(el('span','badge', p.hint));
+    mid.appendChild(nm);
+    mid.appendChild(el('div','ds', p.label));
+    if(opt('onecurrency')) mid.appendChild(el('div','sub',
+      de((p.s/p.f).toFixed(2))+' Sekunden Produktion je Funke'));
+    b.appendChild(mid);
+    b.appendChild(el('div','pr', fmt(cost)));
+    b.onclick = () => { funkBuyPack(i); renderLaden(); };
+    packs.appendChild(b);
+  });
+  const items = $('#funkItems'); items.innerHTML = '';
+  FUNK_ITEMS.forEach(it => {
+    const b = el('button','item'+(state.funken.val>=it.f?'':' locked'));
+    const mid = el('div','mid');
+    mid.appendChild(el('div','nm', it.name));
+    mid.appendChild(el('div','ds', it.desc));
+    if(opt('onecurrency')) mid.appendChild(el('div','sub',
+      'Echter Preis '+fmt(funkItemImp(it.f))+' Impulse · '
+      + (it.worthS ? 'Gegenwert '+fmt(prodPerSec()*it.worthS)+' Impulse' : 'kein Impulswert')));
+    b.appendChild(mid);
+    b.appendChild(el('div','pr', fmtInt(it.f)+' F'));
+    b.onclick = () => { funkBuyItem(it.id); renderLaden(); };
+    items.appendChild(b);
+    if(opt('onecurrency')){
+      const d = el('button','item');
+      const dm = el('div','mid');
+      dm.appendChild(el('div','ds','Direkt mit Impulsen kaufen, ohne den Umweg über Funken'));
+      d.appendChild(dm);
+      d.appendChild(el('div','pr', fmt(funkItemImp(it.f))));
+      d.onclick = () => { funkBuyDirect(it.id); renderLaden(); };
+      items.appendChild(d);
+    }
   });
 }
 
@@ -1647,10 +2361,15 @@ function tick(){
   renderGens();
   renderBanners();
   renderGlashaus();
+  renderEnergie();
+  renderKalender();
+  renderKlara();
 
   slowAcc += real;
   if(slowAcc >= 1){                      // langsamer Takt für Listen, die selten wechseln
     slowAcc = 0;
+    renderCrowd();
+    renderLaden();
     if(state.tab==='klarheit') renderShop();
     if(state.tab==='archiv')   renderArchiv();
   }
@@ -1660,6 +2379,7 @@ let slowAcc = 0;
 function renderAll(){
   renderHUD(); renderGens(); renderBanners();
   renderShop(); renderArchiv(); renderGlashaus();
+  renderCrowd(); renderKlara(); renderEnergie(); renderKalender(); renderLaden();
   applyOptions();
   $('#dotK').style.display = state.klarheit>0 ? 'inline-block':'none';
   $('#dotA').style.display = MECHANICS.some(m=>mech(m.id).read) ? 'inline-block':'none';
@@ -1673,6 +2393,7 @@ function setTab(name){
   $$('section.tab').forEach(s => s.classList.toggle('on', s.id==='tab-'+name));
   if(name==='klarheit') renderShop();
   if(name==='archiv') renderArchiv();
+  if(name==='laden') renderLaden();
   window.scrollTo(0,0);
 }
 $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -1695,6 +2416,18 @@ $$('#buyrow button').forEach(b => b.onclick = () => {
   renderGens();
 });
 $('#reportBtn').addEventListener('click', renderReport);
+$('#verdBtn').addEventListener('click', runVerdichter);
+$('#enRefill').addEventListener('click', energieRefill);
+$('#calBtn').addEventListener('click', () => { calClaim(); renderKalender(); });
+$('#klaraSave').addEventListener('click', () => {
+  const v = $('#klaraName').value.trim().slice(0,18);
+  state.klara.name = v;
+  state.klara.asked = true;
+  state.klara.line = v
+    ? 'Gut, '+v+'. Ich merke es mir.'
+    : 'Auch recht. Dann eben ohne Namen.';
+  renderKlara(); save();
+});
 $('#ghLink').addEventListener('click', () => {
   ghOpen = !ghOpen;
   $('#glashaus').classList.toggle('on', ghOpen);
@@ -1765,6 +2498,10 @@ function boot(){
   // Ein Geschenk, das während der Abwesenheit erschienen ist, wird neu geplant.
   state.gift.hideAt = 0;
   if(mech('geschenk').active) scheduleGift();
+
+  // Energie regeneriert auch offline, der Kalender prüft den Kalendertag.
+  if(mech('energie').active) energieTick(0);
+  if(mech('kalender').active) calCheck();
 
   applyOptions();
   setTab(state.tab||'fabrik');

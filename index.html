@@ -739,7 +739,12 @@ const SAISON_PREM  = 500;        // Funken für die zweite Spur
 const SAISON_REW_S = 20;         // Stufe n gibt n × 20 Sekunden Produktion
 const STAMP_SLOTS  = 10;
 const STAMP_FREE   = 2;          // zwei Stempel geschenkt, acht echte Schritte
-const STAMP_REW_S  = 180;
+/* Balance-Entscheidung: Die volle Karte gibt einen Anteil dessen zurück, was du
+   beim Füllen ausgegeben hast - keinen an der Produktion bemessenen Festbetrag.
+   Vorher hing die Belohnung an der Gesamtproduktion, das Nachfüllen aber nur am
+   billigsten Generator; damit finanzierte die Karte ihr eigenes Nachfüllen um bis
+   zum 74-fachen. Als Rückvergütung ist der Faktor bauartbedingt kleiner als eins. */
+const STAMP_BACK   = 0.20;
 const GOAL_EXP     = 1.35;       // Balken hinken zurück und holen zum Schluss auf
 
 /* ---- Stufe 4 der Mechaniken (Variable Ratio bis Need-Frustration) ---- */
@@ -866,7 +871,7 @@ function freshState(){
     slots:BADGE_START,                         // wächst, sobald der Katalog voll ist
     badges:{},                                 // Index -> Anzahl
     saison:{nr:1, start:0, points:0, claimed:0, premium:false, expired:0, lostTiers:0},
-    stamp:{cards:0, filled:STAMP_FREE, rewards:0},
+    stamp:{cards:0, filled:STAMP_FREE, rewards:0, spent:0, lastReward:0},
     goal:{clicksNah:0, secNah:0, clicksFern:0, secFern:0},
     juice:{winUntil:0, clicksIn:0, secIn:0, clicksOut:0, secOut:0},
     titel:{armed:0, returns:0, blinks:0},
@@ -1104,7 +1109,7 @@ function buy(i){
   if(c > state.impulses) return;
   state.impulses -= c;
   state.gens[i] += n;
-  for(let k=0;k<n;k++) stampAdd();
+  for(let k=0;k<n;k++) stampAdd(c/n);   // Ausgaben gleichmäßig auf die Stempel verteilen
   logEvent(n+' × '+genName(i)+T(' gekauft',' bought'));
   saisonPunkte(3*n);
   juiceEvent();
@@ -1885,17 +1890,22 @@ function saisonBuyPremium(){
 }
 
 /* --- Stempelkarte --- */
-function stampAdd(){
+function stampAdd(kosten){
   if(!mech('endowed').active) return;
   const st = state.stamp;
+  st.spent += (kosten||0);
   st.filled++;
   if(st.filled >= STAMP_SLOTS){
-    const r = prodPerSec()*STAMP_REW_S;
-    earn(r);
+    const r = st.spent*STAMP_BACK;
+    st.spent = 0; st.lastReward = r;
+    if(r>0) earn(r);
     st.cards++; st.rewards++;
     st.filled = opt('nostamp') ? 0 : STAMP_FREE;   // ehrlich: leere Karte
-    toast('Karte voll: +'+fmt(r)+' Impulse. Neue Karte'
-      + (opt('nostamp') ? ' beginnt bei null.' : ' beginnt bei '+STAMP_FREE+' von '+STAMP_SLOTS+'.'));
+    toast(T('Karte voll: +'+fmt(r)+' Impulse zurück. Neue Karte',
+            'Card full: +'+fmt(r)+' impulses back. New card')
+      + (opt('nostamp') ? T(' beginnt bei null.',' starts at zero.')
+                        : T(' beginnt bei '+STAMP_FREE+' von '+STAMP_SLOTS+'.',
+                            ' starts at '+STAMP_FREE+' of '+STAMP_SLOTS+'.')));
   }
 }
 function stampNeeded(){ return opt('nostamp') ? STAMP_SLOTS-STAMP_FREE : STAMP_SLOTS; }
@@ -2245,14 +2255,15 @@ const MECHANICS_3 = [
       'Der Grund: Wer bei null steht, hat nichts begonnen. Wer bei zwei von zehn steht, ist schon dabei — und was man begonnen hat, bringt man eher zu Ende.',
       'Dieselbe Mechanik steckt in jedem Profil, das zu 20 Prozent ausgefüllt startet, und in jedem Treueprogramm, das dich mit Bonuspunkten begrüßt.'
     ]),
-    stats: s => 'Du hast '+s.stamp.rewards+' Karte(n) vollgemacht — mit je acht echten Schritten und zwei geschenkten.',
+    stats: s => 'Du hast '+s.stamp.rewards+' Karte(n) vollgemacht — mit je acht echten Schritten und zwei geschenkten. '
+    +'Zurück gibt die Karte 20 Prozent dessen, was du beim Füllen ausgegeben hast.',
     quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512 (Feldversuch mit 300 Kunden).'
   },
   glashaus: () => ([
     ['Stempelkarte','gefüllt / Felder', state.stamp.filled+' / '+STAMP_SLOTS],
     ['Geschenkt','beim Kartenwechsel', opt('nostamp')?'0':String(STAMP_FREE)],
     ['Echte Schritte','immer gleich', String(STAMP_SLOTS-STAMP_FREE)],
-    ['Belohnung','180 Sek. Produktion', fmt(prodPerSec()*STAMP_REW_S)]
+    ['Belohnung','20 % der Ausgaben seit der letzten vollen Karte', fmt(state.stamp.spent*STAMP_BACK)]
   ])
 },
 {
@@ -3105,12 +3116,13 @@ EN.mech.endowed = {
     'The reason: whoever stands at zero has not begun. Whoever stands at two of ten is already under way — and what you have begun, you are more likely to finish.',
     'The same mechanic sits in every profile that starts 20 percent complete, and in every loyalty programme that greets you with bonus points.'
   ]),
-  stats:s=>'You have completed '+s.stamp.rewards+' card(s) — each with eight real steps and two gifted ones.',
+  stats:s=>'You have completed '+s.stamp.rewards+' card(s) — each with eight real steps and two gifted ones. '
+    +'The card pays back 20 percent of what you spent filling it.',
   quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512 (field experiment with 300 customers).',
   gh:[['Stempelkarte','Stamp card','filled / fields'],
       ['Geschenkt','Gifted','on card change'],
       ['Echte Schritte','Real steps','always the same'],
-      ['Belohnung','Reward','180 s of production']]
+      ['Belohnung','Reward','20 % of what you spent since the last full card']]
 };
 EN.mech.goal = {
   name:'Goal gradient', kurz:'Bars that seem to speed up just before the goal.',
@@ -4018,7 +4030,9 @@ function renderStamp(){
   }
   const rest = Math.max(0, (opt('nostamp')?stampNeeded():STAMP_SLOTS) - state.stamp.filled);
   $('#stampHint').textContent = T(rest+' Käufe bis zur vollen Karte', rest+' more purchases to fill the card')
-    + (opt('nostamp') ? '.' : T(' · zwei Felder waren geschenkt.',' · two fields were gifted.'));
+    + (opt('nostamp') ? '' : T(' · zwei Felder waren geschenkt',' · two fields were gifted'))
+    + T(' · bringt '+fmt(state.stamp.spent*STAMP_BACK)+' Impulse zurück',
+        ' · pays back '+fmt(state.stamp.spent*STAMP_BACK)+' impulses');
 }
 function renderSaison(){
   const card = $('#saisonCard'), on = mech('saison').active;

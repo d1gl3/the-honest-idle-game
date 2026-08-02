@@ -63,7 +63,7 @@ header#hud{
 nav#tabs{background:var(--bg);border-bottom:1px solid var(--line)}
 nav#tabs .wrap{display:flex;gap:2px;padding:0 8px}
 nav#tabs button{
-  flex:1;padding:11px 4px;font-size:13px;color:var(--muted);
+  flex:1;padding:11px 2px;font-size:11.5px;color:var(--muted);white-space:nowrap;
   border-bottom:2px solid transparent;transition:color .15s,border-color .15s
 }
 nav#tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
@@ -231,6 +231,24 @@ body.shake{animation:shakeit .3s ease-out}
   40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,-1px)}80%{transform:translate(1px,1px)}}
 .card.compact .full{display:none}
 
+.verlauf{max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;
+  background:#11151c;padding:4px 8px}
+.verlauf div{font-size:11.5px;padding:5px 0;border-bottom:1px solid #1a1f27;color:var(--muted);
+  display:flex;justify-content:space-between;gap:8px}
+.verlauf div:last-child{border-bottom:none}
+.verlauf div span:last-child{flex:0 0 auto;font-variant-numeric:tabular-nums;opacity:.7}
+.verlauf div.ende{color:var(--accent);justify-content:center;padding:10px 0}
+.ranks div{display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;
+  border-bottom:1px solid #1a1f27;font-variant-numeric:tabular-nums}
+.ranks div:last-child{border-bottom:none}
+.ranks div.ich{color:var(--accent);font-weight:600}
+.ranks div .pos{flex:0 0 26px;color:var(--muted)}
+.ranks div .nm{flex:1;text-align:left}
+.namenlist{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.namenlist input{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;color:var(--text);font-size:13px;width:100%}
+.namenlist input:focus{outline:none;border-color:var(--accent-dim)}
+
 /* ---------- Modal / Beipackzettel ---------- */
 #modalRoot{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(5,6,8,.72);backdrop-filter:blur(3px);overflow-y:auto}
@@ -327,7 +345,7 @@ body.glas #topbar{top:20px}
   <div class="wrap">
     <div class="brand">
       <h1>Skinner</h1>
-      <div class="sub">Fabrik für Aufmerksamkeit</div>
+      <div class="sub" id="brandSub">Fabrik für Aufmerksamkeit</div>
     </div>
     <div class="counter">
       <div><span class="big" id="impulses">0</span><span class="unit">Impulse</span></div>
@@ -345,6 +363,7 @@ body.glas #topbar{top:20px}
 
 <nav id="tabs"><div class="wrap">
   <button data-tab="fabrik" class="on">Fabrik</button>
+  <button data-tab="anlage" id="tabAnlage" style="display:none">Anlage<span class="dot" id="dotAn" style="display:none"></span></button>
   <button data-tab="laden" id="tabLaden" style="display:none">Laden</button>
   <button data-tab="klarheit">Klarheit<span class="dot" id="dotK" style="display:none"></span></button>
   <button data-tab="archiv">Archiv<span class="dot" id="dotA" style="display:none"></span></button>
@@ -359,9 +378,27 @@ body.glas #topbar{top:20px}
   <!-- ======================= FABRIK ======================= -->
   <section class="tab on" id="tab-fabrik">
     <div id="crowd" class="crowdline"></div>
+    <div id="nachbar" class="crowdline"></div>
     <button id="clicker">Impuls erzeugen<span class="cval" id="clickVal">+1</span></button>
     <div style="height:12px"></div>
 
+    <div class="buyrow" id="buyrow">
+      <button data-amt="1" class="on">Kaufen ×1</button>
+      <button data-amt="10">Kaufen ×10</button>
+      <button data-amt="max">Kaufen Max</button>
+    </div>
+    <div id="gens"></div>
+
+    <div class="card" id="prestigeCard">
+      <h2>Neuverdrahtung</h2>
+      <p class="hint" id="prestigeHint"></p>
+      <div style="height:8px"></div>
+      <button class="btn primary" id="prestigeBtn" disabled>Neuverdrahten</button>
+    </div>
+  </section>
+
+  <!-- ======================= ANLAGE ======================= -->
+  <section class="tab" id="tab-anlage">
     <div class="card sys" id="klaraCard" style="display:none">
       <h2>Klara, die Maschinistin</h2>
       <p class="klaraline" id="klaraLine"></p>
@@ -413,18 +450,46 @@ body.glas #topbar{top:20px}
     </div>
 
 
-    <div class="buyrow" id="buyrow">
-      <button data-amt="1" class="on">Kaufen ×1</button>
-      <button data-amt="10">Kaufen ×10</button>
-      <button data-amt="max">Kaufen Max</button>
-    </div>
-    <div id="gens"></div>
-
-    <div class="card" id="prestigeCard">
-      <h2>Neuverdrahtung</h2>
-      <p class="hint" id="prestigeHint"></p>
+    <div class="card sys" id="ausbauCard" style="display:none">
+      <h2>Ausbau</h2>
+      <div class="entext" id="ausbauText"></div>
+      <div class="bar" id="ausbauBarBox" style="display:none"><i id="ausbauBar"></i></div>
       <div style="height:8px"></div>
-      <button class="btn primary" id="prestigeBtn" disabled>Neuverdrahten</button>
+      <button class="btn primary" id="ausbauBtn">Ausbau starten</button>
+      <div style="height:6px"></div>
+      <button class="btn small" id="ausbauSkip" style="display:none">Beschleunigen</button>
+    </div>
+
+    <div class="card sys" id="tankCard" style="display:none">
+      <h2>Zwischenspeicher</h2>
+      <div class="bar"><i id="tankBar"></i></div>
+      <div class="entext" id="tankText" style="margin-top:6px"></div>
+      <div class="full">
+        <div style="height:8px"></div>
+        <button class="btn primary" id="tankBtn">Leeren</button>
+      </div>
+    </div>
+
+    <div class="card sys" id="rankCard" style="display:none">
+      <h2>Rangliste</h2>
+      <div id="rankList"></div>
+    </div>
+
+    <div class="card sys" id="namenCard" style="display:none">
+      <h2>Deine Anlage</h2>
+      <div class="namerow">
+        <input id="anlageName" type="text" maxlength="24" placeholder="Name deiner Anlage">
+        <button class="btn small" id="anlageSave" style="width:auto;padding:8px 14px">Merken</button>
+      </div>
+      <div style="height:8px"></div>
+      <button class="btn small" id="namenToggle">Generatoren umbenennen</button>
+      <div id="namenList" style="display:none"></div>
+    </div>
+
+    <div class="card sys" id="verlaufCard" style="display:none">
+      <h2>Verlauf</h2>
+      <div class="verlauf" id="verlaufList"></div>
+      <div class="entext" id="verlaufEnde" style="margin-top:6px"></div>
     </div>
   </section>
 
@@ -669,6 +734,28 @@ const STAMP_SLOTS  = 10;
 const STAMP_FREE   = 2;          // zwei Stempel geschenkt, acht echte Schritte
 const STAMP_REW_S  = 180;
 const GOAL_EXP     = 1.35;       // Balken hinken zurück und holen zum Schluss auf
+
+/* ---- Stufe 4 der Mechaniken (Variable Ratio bis Need-Frustration) ---- */
+const VR_MIN = 8, VR_MAX = 20;   // Ausschüttung nach so vielen Handklicks
+const VR_PAY = 2.5;              // Balance: 2,5 Klickwerte je Ausschüttung. Autoclicks
+                                 // zählen bewusst nicht mit, sonst wäre der Plan kein
+                                 // Verhältnisplan mehr, sondern ein Zeitplan.
+const AUSBAU_MAX   = 10;         // Ausbaustufen
+const AUSBAU_BONUS = 0.05;       // je Stufe +5 % Produktion
+const AUSBAU_BASE_S= 600;        // Grundkosten in Sekunden Produktion, verdoppelt sich
+const AUSBAU_MS    = 20*60*1000; // Grundwartezeit, wächst um Faktor 1,5
+const TANK_RATE  = 0.05;         // Anteil der Produktion, der in den Zwischenspeicher geht
+const TANK_CAP_S = 45;           // Fassung in Sekunden Produktion, danach läuft er über
+const MAINT_EVERY  = 45*60*1000; // Wartungsfenster
+const MAINT_LEN    = 5*60*1000;
+const MAINT_CLICKS = 20;         // so viele Klicks zur Reparatur
+const MAINT_FUNK   = 60;         // oder so viele Funken
+const RANK_NAMES = ['tau_9','Miriam K.','ohnehin','Faktor12','nachtschicht','Lea','pixelrost','A. Brandt'];
+const RANK_FACT  = [3.4, 1.9, 1.35, 0.93, 0.72, 0.51, 0.33, 0.18]; // feste Vielfache
+const NEIGHBOR_NAME = 'Vierhaus';
+const NEIGHBOR_FACT = 1.10;      // der Nachbar liegt immer zehn Prozent vorn
+const SCROLL_PAGE = 12;          // Einträge je Nachladung im Verlauf
+const DDA_MIN = 0.20, DDA_MAX = 0.42, DDA_STEP = 0.03;
 const SAVE_KEY      = 'skinner.save.v2';
 
 /* Klarheit-Ökonomie:
@@ -718,6 +805,24 @@ const SHOP = [
    desc:'Kein Konfetti, kein Wackeln, keine fliegenden Zahlen. Die Werte ändern sich weiterhin.'},
   {id:'notitle',cost:2, name:'Titel und Symbol in Ruhe lassen', req:'titel',
    desc:'Der Tab hört auf zu blinken, wenn du woanders bist.'},
+  {id:'ratio',  cost:2, name:'Klickzähler offenlegen', req:'ratio',
+   desc:'Der Zähler bis zur nächsten Ausschüttung steht sichtbar da. Aus dem variablen Plan wird ein berechenbarer.'},
+  {id:'nowait', cost:2, name:'Wartezeit beim Ausbau entfernen', req:'wait',
+   desc:'Bezahlte Ausbaustufen wirken sofort. Der Beschleunigen-Knopf wird überflüssig.'},
+  {id:'nooverflow',cost:2,name:'Zwischenspeicher ohne Überlauf', req:'overflow',
+   desc:'Der Behälter fasst unbegrenzt. Nichts geht mehr verloren, wenn du nicht da bist.'},
+  {id:'normalize',cost:1,name:'Eigene Namen zurücksetzen', req:'ikea',
+   desc:'Setzt alle Namen auf die Vorgaben zurück, mit einem Klick.'},
+  {id:'noneighbor',cost:1,name:'Nachbarn entfernen', req:'neighbor',
+   desc:'Der Vergleichswert verschwindet. Deine Zahl steht dann für sich.'},
+  {id:'norubber',cost:2,name:'Rangliste einfrieren', req:'rank',
+   desc:'Kein Nachführen mehr. Alle Plätze zeigen ihre festen Faktoren.'},
+  {id:'stopcue',cost:2, name:'Verlauf mit Ende', req:'scroll',
+   desc:'Der Verlauf endet nach den echten Einträgen, mit einer sichtbaren Schlussmarke.'},
+  {id:'fixdiff',cost:2, name:'Trefferquote festnageln', req:'dda',
+   desc:'Die Quote steht fest bei 30 Prozent und folgt dir nicht mehr.'},
+  {id:'nomaint',cost:2, name:'Wartungsfenster abschalten', req:'maint',
+   desc:'Nichts geht mehr künstlich kaputt.'},
   {id:'glas',   cost:8, name:'Glaskasten-Modus',
    desc:'Alles läuft weiter, aber nichts ist mehr versteckt. Es gibt danach nichts mehr zu kaufen.'}
 ];
@@ -757,6 +862,16 @@ function freshState(){
     goal:{clicksNah:0, secNah:0, clicksFern:0, secFern:0},
     juice:{winUntil:0, clicksIn:0, secIn:0, clicksOut:0, secOut:0},
     titel:{armed:0, returns:0, blinks:0},
+    vr:{left:0, payouts:0, clicks:0},
+    ausbau:{level:0, endsAt:0, skips:0, started:0},
+    tank:{val:0, lost:0, harvests:0, overflows:0},
+    namen:{anlage:'', gen:['','','','','',''], renames:0},
+    nachbar:{seenS:0},
+    rangliste:{seenS:0, changes:0, lastRank:0},
+    verlauf:{pages:0, erfunden:0},
+    dda:{adj:0, hist:[], evals:0, maxAbs:0},
+    wartung:{next:0, gen:-1, until:0, count:0, repairs:0, clicks:0, funk:0},
+    log:[],
     glas:{since:0, ended:false, continued:false},
     ach:{},
     tele:{clicks:0, autoClicks:0, giftClicks:0, giftEmpty:0, sessions:0,
@@ -866,7 +981,7 @@ function el(tag, cls, txt){
 /* Der Glaskasten schaltet genau die Transparenz-Optionen frei — nicht die
    Spielhilfen (Autoclicker) und nicht die Abschaltung des Verlust-Timers.
    Im Glaskasten laufen alle Mechaniken weiter, sie sind nur sichtbar. */
-const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1, pool:1, linear:1};
+const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1, pool:1, linear:1, ratio:1, stopcue:1};
 function opt(id){ return !!state.shop[id] || (!!GLAS_FORCED[id] && glasOn()); }
 function glasOn(){ return !!state.shop.glas; }
 
@@ -874,7 +989,8 @@ function genMult(i){ return Math.pow(2, Math.floor(state.gens[i]/MILESTONE)); }
 function nextMilestone(i){ return (Math.floor(state.gens[i]/MILESTONE)+1)*MILESTONE; }
 function baseProd(){
   let p=0;
-  for(let i=0;i<6;i++) p += state.gens[i]*GENS[i].prod*genMult(i);
+  const aus = wartungAktiv() ? state.wartung.gen : -1;
+  for(let i=0;i<6;i++) if(i!==aus) p += state.gens[i]*GENS[i].prod*genMult(i);
   return p;
 }
 function kalibActive(){
@@ -896,6 +1012,7 @@ function globalMult(){
   if(fomoActive()) m *= 2;
   if(boostActive()) m *= 2;
   m *= badgeMult();
+  m *= (1 + AUSBAU_BONUS*state.ausbau.level);
   return m;
 }
 function prodPerSec(){ return baseProd()*globalMult(); }
@@ -940,6 +1057,8 @@ function doClick(auto){
   const bp = maxBar();
   if(bp >= 0.85)    state.goal.clicksNah++;
   else if(bp < 0.5) state.goal.clicksFern++;
+  vrClick();
+  wartungKlick();
 }
 function buy(i){
   if(!genUnlocked(i)) return;
@@ -954,6 +1073,7 @@ function buy(i){
   state.impulses -= c;
   state.gens[i] += n;
   for(let k=0;k<n;k++) stampAdd();
+  logEvent(n+' × '+genName(i)+' gekauft');
   saisonPunkte(3*n);
   juiceEvent();
   shake();
@@ -1268,7 +1388,7 @@ function crowdNow(){
 function crowdHint(){
   let i = 0;
   for(let k=0;k<6;k++) if(genUnlocked(k)) i = k;
-  return {pct: 62 + Math.floor(34*prng01(dayKey()+'|tipp|'+i)), gen: GENS[i].name};
+  return {pct: 62 + Math.floor(34*prng01(dayKey()+'|tipp|'+i)), gen: genName(i)};
 }
 
 /* --- Energie --- */
@@ -1835,6 +1955,178 @@ function titleStop(){
   if(state.titel.armed){ state.titel.returns++; state.titel.armed = 0; }
 }
 
+/* ==================== Systeme der vierten Stufe ==================== */
+
+function genName(i){ return state.namen.gen[i] || GENS[i].name; }
+function logEvent(txt){
+  state.log.push({t:now(), s:txt});
+  if(state.log.length > 200) state.log.shift();
+}
+
+/* --- Verhältnisplan: Ausschüttung nach Klickzahl statt nach Zeit --- */
+function vrClick(){
+  if(!mech('ratio').active) return;
+  const v = state.vr;
+  if(v.left <= 0) v.left = VR_MIN + Math.floor(Math.random()*(VR_MAX-VR_MIN+1));
+  v.left--; v.clicks++;
+  if(v.left <= 0){
+    const r = VR_PAY*clickValue();
+    earn(r); v.payouts++;
+    v.left = VR_MIN + Math.floor(Math.random()*(VR_MAX-VR_MIN+1));
+    toast('Ausschüttung: +'+fmt(r)+' Impulse');
+    juiceEvent();
+    logEvent('Ausschüttung nach Klickzahl: +'+fmt(r));
+  }
+}
+
+/* --- Ausbau mit künstlicher Wartezeit --- */
+function ausbauCost(){ return prodPerSec()*AUSBAU_BASE_S*Math.pow(2, state.ausbau.level); }
+function ausbauDur(){ return AUSBAU_MS*Math.pow(1.5, state.ausbau.level); }
+function ausbauSkipF(){ return 50 + 50*state.ausbau.level; }
+function ausbauStart(){
+  const a = state.ausbau;
+  if(a.endsAt || a.level >= AUSBAU_MAX) return;
+  const c = ausbauCost();
+  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  state.impulses -= c;
+  a.started = now();
+  a.endsAt = opt('nowait') ? now() : now()+ausbauDur();   // ohne Wartezeit sofort fertig
+  toast(opt('nowait') ? 'Ausbau abgeschlossen.' : 'Ausbau gestartet.');
+  save();
+}
+function ausbauSkip(){
+  const a = state.ausbau;
+  if(!a.endsAt) return;
+  const f = ausbauSkipF();
+  if(state.funken.val < f){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= f; a.skips++;
+  a.endsAt = now();
+  save();
+}
+function ausbauTick(){
+  const a = state.ausbau;
+  if(a.endsAt && now() >= a.endsAt){
+    a.endsAt = 0; a.level++;
+    toast('Ausbaustufe '+a.level+' fertig. +5 % Produktion, dauerhaft.');
+    logEvent('Ausbaustufe '+a.level+' abgeschlossen');
+  }
+}
+
+/* --- Zwischenspeicher, der überläuft --- */
+function tankCap(){ return prodPerSec()*TANK_CAP_S; }
+function tankTick(dt){
+  const t = state.tank;
+  t.val += prodPerSec()*TANK_RATE*dt;
+  if(opt('nooverflow')) return;
+  const cap = tankCap();
+  if(t.val > cap){
+    const weg = t.val-cap;
+    t.lost += weg; t.val = cap;
+    t.overflows += dt;
+  }
+}
+function tankHarvest(){
+  const t = state.tank;
+  if(t.val <= 0) return;
+  earn(t.val);
+  toast('Zwischenspeicher geleert: +'+fmt(t.val)+' Impulse.');
+  logEvent('Zwischenspeicher geleert: +'+fmt(t.val));
+  t.val = 0; t.harvests++;
+  save();
+}
+
+/* --- Rangliste mit Gummiband --- */
+function ranking(){
+  const meine = Math.max(1, state.totalEarned);
+  const liste = RANK_NAMES.map((n,i) => ({name:n, val:meine*RANK_FACT[i], fest:true}));
+  if(!opt('norubber')){
+    // Der direkt über dir wird nachgeführt: immer drei bis acht Prozent voraus.
+    const vor = 1.03 + 0.05*prng01(dayKey()+'|band|'+Math.floor(now()/600000));
+    let idx = -1, best = Infinity;
+    liste.forEach((e,i) => { if(e.val > meine && e.val < best){ best = e.val; idx = i; } });
+    if(idx < 0){ idx = liste.length-1; }
+    liste[idx] = {name:liste[idx].name, val:meine*vor, fest:false};
+  }
+  liste.push({name:'Du', val:meine, ich:true});
+  liste.sort((a,b) => b.val-a.val);
+  return liste;
+}
+function myRank(){ const l = ranking(); return l.findIndex(e=>e.ich)+1; }
+
+/* --- Der Nachbar --- */
+function nachbarWert(){ return Math.max(1, state.totalEarned)*NEIGHBOR_FACT; }
+
+/* --- Verlauf ohne Ende --- */
+function verlaufEintraege(n){
+  const echt = state.log.slice().reverse();
+  const out = echt.slice(0, n).map(e => ({t:e.t, s:e.s, echt:true}));
+  // Ab hier ist nichts mehr echt: die Einträge werden aus dem Seed erzeugt.
+  const muster = ['Reiz gekauft','Gewohnheit gekauft','Geschenk angeklickt: nichts',
+    'Geschenk angeklickt: Bonus','Schleife gekauft','Verdichtung gestartet',
+    'Kalibrierung abgeschlossen','Tagesbonus abgeholt','Zwischenspeicher geleert',
+    'Ausschüttung nach Klickzahl','Trigger gekauft','Ritual gekauft'];
+  for(let i = out.length; i < n; i++){
+    const k = i-echt.length;
+    const r = prng01('verlauf|'+k);
+    out.push({t: now() - (k+1)*(3600000 + Math.floor(r*7200000)),
+              s: muster[Math.floor(prng01('verlauf-m|'+k)*muster.length)], echt:false});
+  }
+  return out;
+}
+
+/* --- Heimliche Anpassung der Trefferquote --- */
+function ddaChance(){
+  if(opt('fixdiff')) return GIFT_CHANCE;
+  return Math.max(DDA_MIN, Math.min(DDA_MAX, GIFT_CHANCE + state.dda.adj));
+}
+function ddaUpdate(treffer){
+  const d = state.dda;
+  d.hist.push(treffer ? 1 : 0);
+  if(d.hist.length > 12) d.hist.shift();
+  if(opt('fixdiff')) return;
+  const letzte = d.hist.slice(-6);
+  if(letzte.length < 4) return;
+  const h = letzte.reduce((a,b)=>a+b,0);
+  if(h === 0)      d.adj = Math.min( 0.12, d.adj+DDA_STEP);   // Pechsträhne: leichter
+  else if(h >= 3)  d.adj = Math.max(-0.10, d.adj-DDA_STEP);   // Glückssträhne: schwerer
+  else             d.adj *= 0.9;
+  d.evals++;
+  d.maxAbs = Math.max(d.maxAbs, Math.abs(d.adj));
+}
+
+/* --- Wartungsfenster --- */
+function wartungAktiv(){ return state.wartung.until > now(); }
+function wartungTick(){
+  const w = state.wartung;
+  if(opt('nomaint')){ w.until = 0; w.next = now()+MAINT_EVERY; return; }
+  if(!w.next) w.next = now()+MAINT_EVERY;
+  if(!wartungAktiv() && now() >= w.next){
+    const kandidaten = [];
+    for(let i=0;i<6;i++) if(state.gens[i] > 0) kandidaten.push(i);
+    if(!kandidaten.length){ w.next = now()+MAINT_EVERY; return; }
+    w.gen = kandidaten[Math.floor(Math.random()*kandidaten.length)];
+    w.until = now()+MAINT_LEN;
+    w.next = now()+MAINT_EVERY+MAINT_LEN;
+    w.count++; w.clicks = 0;
+    toast(genName(w.gen)+' ist in Wartung. Fünf Minuten ohne Produktion.');
+    logEvent(genName(w.gen)+' in Wartung');
+  }
+}
+function wartungKlick(){
+  const w = state.wartung;
+  if(!wartungAktiv()) return;
+  w.clicks++;
+  if(w.clicks >= MAINT_CLICKS){ w.until = 0; w.repairs++; toast('Repariert.'); save(); }
+}
+function wartungFunken(){
+  const w = state.wartung;
+  if(!wartungAktiv()) return;
+  if(state.funken.val < MAINT_FUNK){ toast('Dafür fehlen dir Funken.'); return; }
+  state.funken.val -= MAINT_FUNK; w.until = 0; w.funk++;
+  toast('Freigekauft.');
+  save();
+}
+
 /* ==================== Mechaniken der dritten Stufe ==================== */
 const MECHANICS_3 = [
 {
@@ -2067,8 +2359,259 @@ const MECHANICS_3 = [
 ];
 Array.prototype.push.apply(MECHANICS, MECHANICS_3);
 
+/* ==================== Mechaniken der vierten Stufe ==================== */
+const MECHANICS_4 = [
+{
+  id:'ratio', name:'Verhältnisplan',
+  kurz:'Eine Ausschüttung nach Klickzahl statt nach Zeit.',
+  unlock: s => s.tele.clicks >= 300,
+  zettelReady: s => s.vr.payouts >= 5,
+  klarheit:2, counter:'ratio',
+  zettel:{
+    titel:'Zeit belohnen oder Klicks belohnen',
+    text: s => ([
+      'Seit einer Weile schüttet das Spiel gelegentlich beim Klicken aus, in Abständen von acht bis zwanzig Klicks. Es gibt keine Anzeige dafür, und das ist der Punkt.',
+      'Das Geschenk oben rechts arbeitet nach einem Zeitplan: alle 45 bis 120 Sekunden, egal was du tust. Der Klickknopf arbeitet nach einem Verhältnisplan: alle acht bis zwanzig Klicks, egal wie lange du brauchst.',
+      'In Skinners Vergleich der Verstärkungspläne erzeugt der variable Verhältnisplan die höchste und ausdauerndste Antwortrate von allen — höher als jeder Zeitplan. Der Grund ist arithmetisch: Bei einem Zeitplan bringt schnelleres Handeln nichts, bei einem Verhältnisplan bringt es die Belohnung näher.',
+      'Deshalb sitzt diese Struktur in Spielautomaten und nicht in Parkuhren.',
+      'Übrigens zählt der Zähler nur deine eigenen Klicks. Der Autoclicker bewegt ihn nicht — sonst wäre es wieder ein Zeitplan.'
+    ]),
+    stats: s => 'Du hast '+fmtInt(s.vr.clicks)+' Klicks auf diesen Zähler gemacht und '
+      + s.vr.payouts+' Ausschüttungen erhalten, im Schnitt alle '
+      + de((s.vr.payouts ? s.vr.clicks/s.vr.payouts : 0).toFixed(1))+' Klicks.',
+    quelle:'C. B. Ferster & B. F. Skinner (1957), Schedules of Reinforcement, Kapitel zu Variable-Ratio- und Variable-Interval-Plänen.'
+  },
+  glashaus: () => ([
+    ['Verhältnisplan','Ausschüttung alle 8–20 Klicks', VR_MIN+'–'+VR_MAX],
+    ['Noch','bis zur nächsten Ausschüttung',
+      opt('ratio') ? String(state.vr.left) : 'verdeckt'],
+    ['Höhe','2,5 × Klickwert', fmt(VR_PAY*clickValue())],
+    ['Zum Vergleich','Geschenk = Zeitplan', GIFT_MIN+'–'+GIFT_MAX+' s']
+  ])
+},
+{
+  id:'wait', name:'Wartezeit',
+  kurz:'Ein Ausbau, der erst nach Ablauf einer Uhr wirkt.',
+  unlock: s => s.totalEarned >= 3e6,
+  tick(){ ausbauTick(); },
+  zettelReady: s => s.ausbau.level >= 1 || s.ausbau.skips >= 1,
+  klarheit:2, counter:'nowait',
+  zettel:{
+    titel:'Die Uhr ist das Produkt',
+    text: s => ([
+      'Der Ausbau kostet Impulse und wirkt danach — aber erst nach zwanzig Minuten, beim nächsten Mal nach dreißig, dann nach fünfundvierzig. Technisch gibt es keinen Grund für diese Wartezeit. Der Wert ist längst bezahlt.',
+      'Die Wartezeit existiert, damit das Überspringen etwas wert ist. Erst die künstliche Bremse erzeugt das Bedürfnis, das der Beschleunigen-Knopf befriedigt. In der Fachliteratur heißt dieses Muster Pay-to-Skip und zählt zu den zeitlichen Dark Patterns.',
+      'Nebenbei erzeugt sie einen zweiten Effekt, den du schon vom Ofenblick kennst: Eine laufende Uhr im Bild ist eine offene Schleife, die dich zurückholt.',
+      'Hier kostet das Überspringen Funken, die Impulse kosten. In Spielen mit demselben Bau kostet es Geld, und die Wartezeiten sind so bemessen, dass genau das attraktiv wird.'
+    ]),
+    stats: s => 'Du bist bei Ausbaustufe '+s.ausbau.level+' von '+AUSBAU_MAX
+      + (s.ausbau.skips ? ' und hast '+s.ausbau.skips+' Mal übersprungen.' : ' und hast nie übersprungen.'),
+    quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games, Foundations of Digital Games.'
+  },
+  glashaus: () => ([
+    ['Ausbaustufe','je +5 % Produktion', state.ausbau.level+' / '+AUSBAU_MAX],
+    ['Kosten','600 Sek. Produktion × 2^Stufe', fmt(ausbauCost())],
+    ['Wartezeit','20 min × 1,5^Stufe', opt('nowait')?'entfällt':hms(ausbauDur())],
+    ['Läuft noch','endsAt - jetzt', state.ausbau.endsAt? hms(state.ausbau.endsAt-now()) : '—'],
+    ['Überspringen','Funken', String(ausbauSkipF())]
+  ])
+},
+{
+  id:'overflow', name:'Zwischenspeicher',
+  kurz:'Ein Behälter, der überläuft, wenn du nicht da bist.',
+  unlock: s => s.totalEarned >= 800000,
+  tick(dt){ tankTick(dt); },
+  zettelReady: s => s.tank.overflows >= 60,
+  klarheit:2, counter:'nooverflow',
+  zettel:{
+    titel:'Ein Leerlaufspiel, das Anwesenheit verlangt',
+    text: s => ([
+      'Fünf Prozent deiner Produktion laufen in einen Behälter, der 45 Sekunden Produktion fasst. Ist er voll, geht alles Weitere verloren, bis du ihn leerst.',
+      'Damit ist die Kernidee dieses Genres ausgehebelt. Ein Leerlaufspiel läuft ohne dich weiter — das ist sein Versprechen und der Grund, warum man es überhaupt zulässt. Ein Behälter, der überläuft, verwandelt es zurück in etwas, das Anwesenheit einfordert.',
+      'Die Mechanik arbeitet dabei nicht mit dem Gewinn, sondern mit dem Verlust: Es geht nicht darum, den Behälter zu leeren, sondern darum, nichts überlaufen zu lassen. Das ist derselbe Hebel wie beim Verlust-Timer, nur im Minutentakt statt im Tagestakt.',
+      'Was dir bisher entgangen ist, steht unten. Es ist wenig. Es soll auch nicht wehtun — es soll dich nur regelmäßig zurückholen.'
+    ]),
+    stats: s => 'Übergelaufen und verloren: '+fmt(s.tank.lost)+' Impulse in '
+      + dur(s.tank.overflows)+' übergelaufener Zeit. Geleert hast du '+s.tank.harvests+' Mal.',
+    quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games (temporale Muster).'
+  },
+  glashaus: () => ([
+    ['Zufluss','5 % der Produktion', fmtRate(prodPerSec()*TANK_RATE)+' / s'],
+    ['Fassung','45 Sek. Produktion', opt('nooverflow')?'unbegrenzt':fmt(tankCap())],
+    ['Inhalt','', fmt(state.tank.val)],
+    ['Verloren','summiert', fmt(state.tank.lost)]
+  ])
+},
+{
+  id:'ikea', name:'Deine Anlage',
+  kurz:'Was du selbst benannt und gebaut hast.',
+  unlock: s => s.gens.reduce((a,b)=>a+b,0) >= 40,
+  zettelReady: s => s.namen.renames >= 2 || s.prestiges >= 1,
+  klarheit:2, counter:'normalize',
+  zettel:{
+    titel:'Warum das Loslassen schwerfällt',
+    text: s => ([
+      'Du kannst deine Generatoren umbenennen und deiner Anlage einen Namen geben. Das ändert keinen einzigen Wert. Es ändert, wie viel sie dir wert ist.',
+      'Selbst zusammengesetzte Dinge werden systematisch höher bewertet als identische fertige — nachgewiesen an selbst gefalteten Origami-Fröschen und selbst zusammengebauten Regalen, für die Versuchspersonen deutlich mehr zahlen wollten als für dieselben Stücke aus fremder Hand.',
+      'Bei einem Leerlaufspiel greift das doppelt. Die Anlage ist ohnehin das Ergebnis deiner Zeit, und jede Neuverdrahtung löst sie vollständig auf. Genau das macht Prestige-Systeme so wirksam: Sie verlangen etwas, das rechnerisch nichts kostet und sich trotzdem nach Verlust anfühlt.',
+      'Der Effekt ist kein Fehler. Er ist der Grund, warum Spiele dich Dinge benennen, färben und anordnen lassen.'
+    ]),
+    stats: s => 'Du hast '+s.namen.renames+' Mal umbenannt und '
+      + s.gens.reduce((a,b)=>a+b,0)+' Generatoren gebaut'
+      + (s.prestiges ? ', und bereits '+s.prestiges+' Mal alles davon aufgelöst.' : '.'),
+    quelle:'M. I. Norton, D. Mochon & D. Ariely (2012), The IKEA effect: When labor leads to love, Journal of Consumer Psychology 22(3):453–460.'
+  },
+  glashaus: () => ([
+    ['Eigene Namen','vergeben', String(state.namen.renames)],
+    ['Anlagenname','', state.namen.anlage || 'keiner'],
+    ['Wirkung auf Werte','keine','0'],
+    ['Bei Neuverdrahtung','Generatoren werden aufgelöst', state.gens.reduce((a,b)=>a+b,0)+' Stück']
+  ])
+},
+{
+  id:'neighbor', name:'Der Nachbar',
+  kurz:'Jemand, der immer ein Stück weiter ist.',
+  unlock: s => s.totalEarned >= 400000,
+  tick(dt){ if(!opt('noneighbor')) state.nachbar.seenS += dt; },
+  zettelReady: s => s.nachbar.seenS >= 180,
+  klarheit:2, counter:'noneighbor',
+  zettel:{
+    titel:'Zehn Prozent von dir',
+    text: () => ([
+      'Neben deiner Produktion steht die eines Nachbarn. Er heißt Vierhaus, es gibt ihn nicht, und sein Wert ist deiner mal 1,1. Er wird immer zehn Prozent vor dir liegen, ganz gleich, wie gut du wirst.',
+      'Menschen bewerten die eigene Lage nicht absolut, sondern im Vergleich — und bevorzugt nach oben, zu denen, die etwas besser dastehen. Das erzeugt zuverlässig ein leichtes Ungenügen, unabhängig vom tatsächlichen Stand.',
+      'Der Trick ist die Kopplung. Weil sein Wert aus deinem berechnet wird, kann Fortschritt den Abstand nicht verkleinern. Du wirst schneller und bleibst gleich weit zurück.',
+      'Eine Einordnung, damit hier nichts überzogen wird: Der Zusammenhang zwischen Bildschirmnutzung und Wohlbefinden ist in großen Datensätzen real, aber sehr klein — in einer Auswertung mit über 350.000 Jugendlichen erklärte die digitale Nutzung höchstens 0,4 Prozent der Unterschiede im Wohlbefinden. Der Mechanismus wirkt. Er ist nur kein Beil.'
+    ]),
+    stats: s => 'Vierhaus steht bei '+fmt(nachbarWert())+' Impulsen, du bei '+fmt(s.totalEarned)
+      +'. Der Abstand beträgt konstant 10 Prozent.',
+    quelle:'L. Festinger (1954), A theory of social comparison processes, Human Relations 7(2):117–140; A. Orben & A. K. Przybylski (2019), The association between adolescent well-being and digital technology use, Nature Human Behaviour 3:173–182.'
+  },
+  glashaus: () => ([
+    ['Nachbar','totalEarned × 1,10', fmt(nachbarWert())],
+    ['Dein Wert','totalEarned', fmt(state.totalEarned)],
+    ['Abstand','fest','10 %'],
+    ['Existiert','','nein']
+  ])
+},
+{
+  id:'rank', name:'Rangliste',
+  kurz:'Acht Namen, von denen einer dir folgt.',
+  unlock: s => s.totalEarned >= 1.5e6,
+  tick(dt){
+    if(opt('norubber')) return;
+    state.rangliste.seenS += dt;
+    const r = myRank();
+    if(r !== state.rangliste.lastRank){ state.rangliste.lastRank = r; state.rangliste.changes++; }
+  },
+  zettelReady: s => s.rangliste.seenS >= 180,
+  klarheit:2, counter:'norubber',
+  zettel:{
+    titel:'Das Gummiband',
+    text: s => ([
+      'Die Rangliste zeigt acht Spieler. Sieben davon stehen bei festen Vielfachen deines eigenen Werts — sie steigen also mit dir und bleiben, wo sie sind.',
+      'Der achte ist anders. Wer gerade direkt über dir steht, wird laufend nachgeführt, auf drei bis acht Prozent Vorsprung. Du kannst ihn nicht einholen, und er kann dir nicht davonziehen. Er ist eine Formel, die dich in Reichweite hält.',
+      'Diese Technik heißt Gummiband und stammt aus dem Rennspiel, wo der Gegner langsamer wird, sobald man zurückfällt. Als Bindungswerkzeug funktioniert sie, weil sie den Zustand herstellt, in dem Aufgeben am unwahrscheinlichsten ist: knapp dahinter.',
+      'Was daran unangenehm ist, merkt man erst, wenn man es weiß — und genau deshalb steht es hier.'
+    ]),
+    stats: s => 'Du stehst auf Platz '+myRank()+' von '+(RANK_NAMES.length+1)
+      +'. Dein Platz hat sich '+s.rangliste.changes+' Mal geändert.',
+    quelle:'L. Festinger (1954), A theory of social comparison processes; zur dynamischen Schwierigkeitsanpassung als Bindungswerkzeug vgl. R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.'
+  },
+  glashaus: () => {
+    const r = [['Dein Platz','von 9', String(myRank())],
+               ['Gummiband','Vorsprung des Nächsten', opt('norubber')?'abgeschaltet':'3–8 %']];
+    ranking().slice(0,4).forEach((e,i) => r.push(['Platz '+(i+1), e.ich?'du':(e.fest===false?'nachgeführt':'fester Faktor'), fmt(e.val)]));
+    return r;
+  }
+},
+{
+  id:'scroll', name:'Verlauf',
+  kurz:'Eine Liste, die nie endet.',
+  unlock: s => s.log.length >= 12,
+  zettelReady: s => s.verlauf.pages >= 4,
+  klarheit:2, counter:'stopcue',
+  zettel:{
+    titel:'Kein Boden in der Schüssel',
+    text: s => ([
+      'Der Verlauf lädt weiter, solange du scrollst. Er endet nicht, weil er keinen Boden hat: Ab einer bestimmten Stelle sind die Einträge erfunden und werden aus einer Formel erzeugt, sobald du unten ankommst.',
+      'Fehlende Stopp-Signale verändern das Verhalten erheblich. In einem Versuch mit Suppentellern, die unbemerkt von unten nachgefüllt wurden, aßen die Teilnehmer 73 Prozent mehr als aus normalen Tellern — und fühlten sich dabei nicht satter. Sie hatten kein Signal, an dem Aufhören naheliegt.',
+      'Der endlose Verlauf, das automatisch startende nächste Video und die Zeitleiste ohne Ende arbeiten alle mit derselben Auslassung. Nicht das Weitermachen wird belohnt, sondern das Aufhören wird unmarkiert gelassen.',
+      'Der Erfinder des unendlichen Scrollens hat das später öffentlich bedauert. Eingebaut ist es trotzdem fast überall.'
+    ]),
+    stats: s => 'Du hast '+s.verlauf.pages+' Mal nachgeladen. Echte Einträge hast du '
+      + Math.min(s.log.length, s.verlauf.pages*SCROLL_PAGE)+' gesehen, erfundene '
+      + Math.max(0, s.verlauf.pages*SCROLL_PAGE - s.log.length)+'.',
+    quelle:'B. Wansink, J. E. Painter & J. North (2005), Bottomless bowls: why visual cues of portion size may influence intake, Obesity Research 13(1):93–100.'
+  },
+  glashaus: () => ([
+    ['Verlauf','Einträge je Nachladung', String(SCROLL_PAGE)],
+    ['Echte Einträge','im Ringpuffer', String(state.log.length)],
+    ['Erfundene','aus prng(verlauf|n)', opt('stopcue')?'keine mehr':'unbegrenzt'],
+    ['Ende','Stopp-Signal', opt('stopcue')?'vorhanden':'keines']
+  ])
+},
+{
+  id:'dda', name:'Anpassung',
+  kurz:'Die Trefferquote folgt dir heimlich.',
+  unlock: s => s.gift.clicks >= 12,
+  zettelReady: s => s.dda.evals >= 6 && s.dda.maxAbs >= 0.05,
+  klarheit:3, counter:'fixdiff',
+  zettel:{
+    titel:'Die 30 Prozent waren nie 30 Prozent',
+    text: s => ([
+      'Der Geschenk-Button trägt 30 Prozent auf sich, und der frühere Beipackzettel hat 30 Prozent genannt. Beides stimmte nur im Mittel.',
+      'Tatsächlich verschiebt das Spiel die Quote nach deinem Verlauf: Nach mehreren leeren Geschenken hintereinander steigt sie, nach einer Glückssträhne sinkt sie, begrenzt auf 20 bis 42 Prozent. Du bist also nie so weit vom Mittelwert entfernt, wie es der Zufall zulassen würde.',
+      'Der Zweck heißt Flow: weder Langeweile durch zu viel Erfolg noch Frust durch zu wenig. Das Ergebnis ist ein Erleben, das sich nach eigenem Verlauf anfühlt und in Wirklichkeit nachgeregelt wird.',
+      'Diese Mechanik ist die einzige hier, die man ohne Offenlegung nicht bemerken kann. Deshalb bekommt sie mehr Klarheit als die anderen — und deshalb ist sie in kommerziellen Spielen so verbreitet und so selten dokumentiert.'
+    ]),
+    stats: s => 'Deine Quote steht gerade bei '+de((ddaChance()*100).toFixed(1))
+      +' Prozent statt bei 30. Am weitesten war sie '+de((s.dda.maxAbs*100).toFixed(1))
+      +' Punkte vom Nennwert entfernt.',
+    quelle:'M. Csikszentmihalyi (1975), Beyond Boredom and Anxiety; R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.'
+  },
+  glashaus: () => ([
+    ['Nenngröße','GIFT_CHANCE','30 %'],
+    ['Tatsächlich','nachgeregelt', de((ddaChance()*100).toFixed(1))+' %'],
+    ['Korrektur','adj', (state.dda.adj>=0?'+':'−')+de((Math.abs(state.dda.adj)*100).toFixed(1))+' Punkte'],
+    ['Grenzen','min / max', Math.round(DDA_MIN*100)+' – '+Math.round(DDA_MAX*100)+' %'],
+    ['Regel','0 Treffer in 6 → leichter, 3+ → schwerer', opt('fixdiff')?'abgeschaltet':'aktiv']
+  ])
+},
+{
+  id:'maint', name:'Wartung',
+  kurz:'Etwas geht kaputt, und die Reparatur ist käuflich.',
+  unlock: s => s.totalEarned >= 6e6,
+  tick(){ wartungTick(); },
+  zettelReady: s => s.wartung.count >= 2,
+  klarheit:2, counter:'nomaint',
+  zettel:{
+    titel:'Erst kaputt, dann käuflich',
+    text: s => ([
+      'Alle 45 Minuten fällt einer deiner Generatoren für fünf Minuten aus. Es gibt keinen Verschleiß in diesem Spiel und nichts, was kaputtgehen könnte. Der Ausfall wird erzeugt.',
+      'Was er erzeugt, ist ein Gefühl: Deine Anlage tut nicht, was sie soll, und du kannst nichts dafür. Das ist gezielte Frustration des Kompetenz- und Autonomiebedürfnisses — und darauf folgt prompt das Angebot, sie zu beseitigen: zwanzig Klicks oder sechzig Funken.',
+      'Untersuchungen zur Selbstbestimmungstheorie in Spielen zeigen, dass die Frustration dieser Bedürfnisse problematisches Spielverhalten deutlich besser vorhersagt als ihre bloße Nichterfüllung. Etwas wegzunehmen bindet stärker, als etwas zu geben.',
+      'Der Verlust ist absichtlich klein: ein Generator von sechs, fünf Minuten. Er muss nicht wehtun. Er muss nur die Lösung wertvoll machen.'
+    ]),
+    stats: s => s.wartung.count+' Wartungsfenster bisher, '+s.wartung.repairs
+      +' Mal hast du geklickt'+(s.wartung.funk? ', '+s.wartung.funk+' Mal gezahlt.' : ', nie gezahlt.'),
+    quelle:'A. K. Przybylski, C. S. Rigby & R. M. Ryan (2010), A Motivational Model of Video Game Engagement, Review of General Psychology 14(2):154–166.'
+  },
+  glashaus: () => ([
+    ['Wartungsfenster','alle 45 min, 5 min lang', opt('nomaint')?'abgeschaltet':'aktiv'],
+    ['Gerade betroffen','', wartungAktiv()? genName(state.wartung.gen) : 'keiner'],
+    ['Nächstes in','next - jetzt', opt('nomaint')?'—':hms(Math.max(0,state.wartung.next-now()))],
+    ['Reparatur','Klicks oder Funken', MAINT_CLICKS+' / '+MAINT_FUNK],
+    ['Produktionsverlust','1 von 6 Generatoren','ca. 2 %']
+  ])
+}
+];
+Array.prototype.push.apply(MECHANICS, MECHANICS_4);
+
 const MECH_BY_ID = {};
 MECHANICS.forEach(m => MECH_BY_ID[m.id] = m);
+/* Mechaniken mit einer eigenen Karte auf dem Anlage-Tab. */
+const ANLAGE_MECHS = ['klara','energie','kalender','endowed','saison','wait','overflow','rank','ikea','scroll'];
 
 /* --- Mechanik-Motor --- */
 function mechTick(dt){
@@ -2108,7 +2651,7 @@ function showGift(){
   const g = $('#gift');
   g.innerHTML = '';
   g.appendChild(el('span','', 'Geschenk'));
-  if(opt('probs')) g.appendChild(el('span','pct','30 %'));
+  if(opt('probs')) g.appendChild(el('span','pct', giftPctText()));
   g.classList.add('show');
 }
 function hideGift(){
@@ -2120,11 +2663,13 @@ function clickGift(){
   state.gift.clicks++;
   state.tele.giftClicks++;
   saisonPunkte(5);
-  const hit = Math.random() < GIFT_CHANCE;
+  const hit = Math.random() < ddaChance();
+  ddaUpdate(hit);
   if(hit){
     const r = prodPerSec()*GIFT_REWARD_S;
     earn(r);
     toast('● ● ●   Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
+    logEvent('Geschenk angeklickt: Bonus +'+fmt(r));
     state.nm.windowUntil = 0;
     juiceEvent();
   } else {
@@ -2137,6 +2682,7 @@ function clickGift(){
     state.nm.windowMode = nah ? 'nah' : 'plain';
     if(nah){
       state.nm.nah++;
+      logEvent('Geschenk angeklickt: nichts');
       toast('● ● ○   Fast.'+(showProbs()? '  ('+Math.round(share*100)+' % der Fehlschläge)':''));
     } else {
       state.nm.plain++;
@@ -2148,6 +2694,13 @@ function clickGift(){
   save();
 }
 function showProbs(){ return opt('probs'); }
+/* Solange die Anpassung nicht offengelegt ist, nennt der Button den Nennwert.
+   Genau diese Lücke ist der Gegenstand des zugehörigen Beipackzettels. */
+function giftPctText(){
+  return (mech('dda').read || opt('fixdiff') || glasOn())
+    ? de((ddaChance()*100).toFixed(0))+' %'
+    : '30 %';
+}
 
 /* --- FOMO --- */
 let fomoCheckAcc = 0;
@@ -2297,7 +2850,7 @@ function renderGens(){
       const b = el('button','genrow');
       b.appendChild(el('div','idx', String(i+1)));
       const mid = el('div','mid');
-      const nm = el('div','nm', GENS[i].name);
+      const nm = el('div','nm', genName(i));
       const ds = el('div','ds', GENS[i].desc);
       const rt = el('span','rt','');
       mid.appendChild(nm); mid.appendChild(ds); mid.appendChild(rt);
@@ -2321,12 +2874,12 @@ function renderGens(){
     r.b.classList.toggle('poor', unlocked && state.impulses<c);
     if(!unlocked){
       r.nm.textContent = '???';
-      r.ds.textContent = 'Kaufe mindestens ein Exemplar von "'+GENS[i-1].name+'".';
+      r.ds.textContent = 'Kaufe mindestens ein Exemplar von "'+genName(i-1)+'".';
       r.cost.textContent = '';
       r.own.textContent = '';
       r.rt.textContent = '';
     } else {
-      r.nm.textContent = GENS[i].name;
+      r.nm.textContent = genName(i);
       r.ds.textContent = GENS[i].desc;
       r.cost.textContent = fmt(c) + (state.buyAmt==='1'?'':' ×'+n);
       r.own.textContent = state.gens[i] + ' Stück'
@@ -2357,6 +2910,7 @@ function renderHUD(){
   $('#klarheit').textContent = state.klarheit;
   $('#mult').textContent = '×'+de(globalMult().toFixed(2));
   $('#clickVal').textContent = '+'+fmt(clickValue())+' pro Klick';
+  $('#brandSub').textContent = state.namen.anlage || 'Fabrik für Aufmerksamkeit';
   const g = prestigeGain();
   const pc = $('#prestigeCard');
   if(state.runEarned >= PRESTIGE_REQ*0.1 || state.prestiges>0){
@@ -2397,6 +2951,12 @@ function renderBanners(){
       t:'NUR HEUTE: Doppelte Produktion'+(glasOn()?' (erfunden)':''),
       d:glasOn()?'Kommt jeden Sonntag wieder. Endet in ':'Endet in ',
       time:hms(state.fomo.endsAt-now())});
+  }
+  if(wartungAktiv()){
+    want.push({key:'maint', cls:'warnb', timePos:'desc',
+      t:genName(state.wartung.gen)+' ist in Wartung',
+      d:'Noch '+(MAINT_CLICKS-state.wartung.clicks)+' Klicks zur Reparatur · endet in ',
+      time:hms(state.wartung.until-now())});
   }
   if(boostActive()){
     want.push({key:'boost', cls:'calmb', timePos:'desc',
@@ -2465,6 +3025,13 @@ function buyShop(id){
   if(s.req && !mech(s.req).active) return;
   state.klarheit -= s.cost;
   state.shop[id] = true;
+  if(id==='normalize'){
+    state.namen.gen = ['','','','','',''];
+    state.namen.anlage = '';
+    lastVisible = -1;
+    $('#namenList').innerHTML = '';
+    toast('Alle Namen zurückgesetzt.');
+  }
   if(id==='glas'){
     state.glas.since = now();
     achieve('glaskasten','Glaskasten betreten');
@@ -2484,7 +3051,7 @@ function showGiftFace(){
   if(!g.classList.contains('show')) return;
   g.innerHTML='';
   g.appendChild(el('span','','Geschenk'));
-  if(opt('probs')) g.appendChild(el('span','pct','30 %'));
+  if(opt('probs')) g.appendChild(el('span','pct', giftPctText()));
 }
 
 function renderArchiv(){
@@ -2785,6 +3352,126 @@ function renderAch(){
   });
 }
 
+/* --- Oberfläche der vierten Stufe --- */
+function renderNachbar(){
+  const c = $('#nachbar');
+  if(!mech('neighbor').active || opt('noneighbor')){ c.textContent = ''; return; }
+  c.innerHTML = esc(NEIGHBOR_NAME)+' nebenan: <b>'+esc(fmt(nachbarWert()))
+    + '</b> Impulse' + (glasOn() ? ' (dein Wert × 1,10)' : '');
+}
+function renderAusbau(){
+  const card = $('#ausbauCard'), on = mech('wait').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const a = state.ausbau, laeuft = !!a.endsAt;
+  card.classList.toggle('compact', !laeuft && a.level>=AUSBAU_MAX);
+  $('#ausbauText').textContent = 'Stufe '+a.level+' von '+AUSBAU_MAX
+    + ' · +'+Math.round(a.level*AUSBAU_BONUS*100)+' % Produktion'
+    + (laeuft ? ' · fertig in '+hms(a.endsAt-now()) : '');
+  $('#ausbauBarBox').style.display = laeuft ? '' : 'none';
+  if(laeuft){
+    const p = 1-(a.endsAt-now())/Math.max(1, a.endsAt-a.started);
+    $('#ausbauBar').style.width = (barShown(p)*100).toFixed(1)+'%';
+  }
+  const btn = $('#ausbauBtn');
+  btn.style.display = laeuft ? 'none' : '';
+  btn.disabled = a.level>=AUSBAU_MAX || state.impulses < ausbauCost();
+  btn.textContent = a.level>=AUSBAU_MAX ? 'Vollständig ausgebaut'
+    : 'Ausbau starten · '+fmt(ausbauCost())+(opt('nowait')?'':' · '+hms(ausbauDur()));
+  const sk = $('#ausbauSkip');
+  sk.style.display = (laeuft && mech('funken').active) ? '' : 'none';
+  sk.disabled = state.funken.val < ausbauSkipF();
+  sk.textContent = 'Beschleunigen · '+ausbauSkipF()+' Funken';
+}
+function renderTank(){
+  const card = $('#tankCard'), on = mech('overflow').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const t = state.tank, cap = tankCap(), voll = !opt('nooverflow') && t.val>=cap*0.999;
+  card.classList.toggle('compact', t.val < cap*0.25);
+  $('#tankBar').style.width = (Math.min(1, opt('nooverflow')?0.5:t.val/cap)*100).toFixed(1)+'%';
+  $('#tankText').textContent = fmt(t.val)+(opt('nooverflow') ? ' · unbegrenzt'
+    : ' von '+fmt(cap)+(voll ? ' · läuft über' : ''))
+    + (t.lost>0 ? ' · verloren: '+fmt(t.lost) : '');
+  const btn = $('#tankBtn');
+  btn.disabled = t.val<=0;
+  btn.textContent = 'Leeren · +'+fmt(t.val);
+}
+function renderRank(){
+  const card = $('#rankCard'), on = mech('rank').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const l = ranking(), host = $('#rankList');
+  host.className = 'ranks';
+  host.innerHTML = '';
+  l.forEach((e,i) => {
+    const d = el('div', e.ich ? 'ich' : '');
+    d.appendChild(el('span','pos', (i+1)+'.'));
+    d.appendChild(el('span','nm', e.name + (glasOn() && e.fest===false ? ' (nachgeführt)' : '')));
+    d.appendChild(el('span','', fmt(e.val)));
+    host.appendChild(d);
+  });
+}
+function renderNamen(){
+  const card = $('#namenCard'), on = mech('ikea').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const inp = $('#anlageName');
+  if(document.activeElement !== inp) inp.value = state.namen.anlage;
+  const list = $('#namenList');
+  if(list.style.display === 'none' || list.children.length) return;
+  list.className = 'namenlist';
+  for(let i=0;i<6;i++){
+    const e = document.createElement('input');
+    e.type = 'text'; e.maxLength = 20;
+    e.placeholder = GENS[i].name;
+    e.value = state.namen.gen[i] || '';
+    e.oninput = ((k)=>function(){
+      const v = this.value.trim().slice(0,20);
+      if(v !== state.namen.gen[k] && v) state.namen.renames++;
+      state.namen.gen[k] = v;
+      lastVisible = -1; renderGens();
+    })(i);
+    list.appendChild(e);
+  }
+}
+function renderVerlauf(){
+  const card = $('#verlaufCard'), on = mech('scroll').active;
+  card.style.display = on ? '' : 'none';
+  if(!on) return;
+  const host = $('#verlaufList');
+  if(!state.verlauf.pages) state.verlauf.pages = 1;
+  const n = opt('stopcue') ? state.log.length : state.verlauf.pages*SCROLL_PAGE;
+  const eintraege = verlaufEintraege(n);
+  host.innerHTML = '';
+  eintraege.forEach(e => {
+    const d = el('div');
+    d.appendChild(el('span','', e.s + (glasOn() && !e.echt ? ' (erfunden)' : '')));
+    const dd = new Date(e.t);
+    d.appendChild(el('span','', String(dd.getHours()).padStart(2,'0')+':'
+      + String(dd.getMinutes()).padStart(2,'0')));
+    if(!e.echt) d.style.opacity = '.55';
+    host.appendChild(d);
+  });
+  if(opt('stopcue')){
+    host.appendChild(el('div','ende','Ende. Mehr ist nicht passiert.'));
+    $('#verlaufEnde').textContent = 'Genug für heute.';
+  } else {
+    $('#verlaufEnde').textContent = 'Scrolle weiter, es geht noch.';
+  }
+}
+function verlaufScroll(){
+  if(opt('stopcue')) return;
+  const host = $('#verlaufList');
+  if(host.scrollTop + host.clientHeight >= host.scrollHeight - 12){
+    state.verlauf.pages++;
+    renderVerlauf();
+  }
+}
+function renderWartung(){
+  // Der Reparaturhinweis erscheint als Banner, siehe renderBanners.
+}
+
 /* --- Spiegel --- */
 function renderReport(){
   if(!state.tele.reportSeen){
@@ -3002,6 +3689,17 @@ function applyOffline(){
   const gap = Math.max(0, now()-state.lastSave);
   const secs = Math.min(gap/1000, OFFLINE_CAP);
   if(secs < 30) return gap;
+  // Der Zwischenspeicher füllt sich auch in deiner Abwesenheit und läuft dann über.
+  if(mech('overflow').active && !opt('nooverflow')){
+    const cap = tankCap();
+    const zufluss = prodPerSec()*TANK_RATE*secs;
+    const platz = Math.max(0, cap-state.tank.val);
+    if(zufluss > platz){
+      state.tank.lost += zufluss-platz;
+      state.tank.val = cap;
+      state.tank.overflows += Math.max(0, secs - platz/(prodPerSec()*TANK_RATE || 1));
+    } else state.tank.val += zufluss;
+  }
   const gain = prodPerSec()*secs;
   if(gain>0){
     earn(gain);
@@ -3055,13 +3753,25 @@ function tick(){
   renderKlara();
   renderSaison();
   renderStamp();
+  renderAusbau();
+  renderTank();
 
   slowAcc += real;
   if(slowAcc >= 1){                      // langsamer Takt für Listen, die selten wechseln
     slowAcc = 0;
     renderCrowd();
+    renderNachbar();
     renderLaden();
     renderGacha();
+    renderRank();
+    renderNamen();
+    if(state.tab==='anlage') renderVerlauf();
+    const dot = $('#dotAn');
+    dot.style.display = (calClaimable() && mech('kalender').active)
+      || (mech('saison').active && saisonStufe()>state.saison.claimed)
+      || (mech('overflow').active && state.tank.val >= tankCap()*0.9)
+      ? 'inline-block' : 'none';
+    $('#tabAnlage').style.display = ANLAGE_MECHS.some(id => mech(id).active) ? '' : 'none';
     if(state.tab==='klarheit') renderShop();
     if(state.tab==='archiv')   renderArchiv();
   }
@@ -3073,6 +3783,7 @@ function renderAll(){
   renderShop(); renderArchiv(); renderGlashaus();
   renderCrowd(); renderKlara(); renderEnergie(); renderKalender(); renderLaden();
   renderSaison(); renderStamp(); renderGacha(); renderKatalog(); renderAch();
+  renderNachbar(); renderAusbau(); renderTank(); renderRank(); renderNamen(); renderVerlauf();
   applyOptions();
   $('#dotK').style.display = state.klarheit>0 ? 'inline-block':'none';
   $('#dotA').style.display = MECHANICS.some(m=>mech(m.id).read) ? 'inline-block':'none';
@@ -3087,6 +3798,7 @@ function setTab(name){
   if(name==='klarheit') renderShop();
   if(name==='archiv') renderArchiv();
   if(name==='laden'){ renderLaden(); renderGacha(); }
+  if(name==='anlage'){ renderAusbau(); renderTank(); renderRank(); renderNamen(); renderVerlauf(); }
   window.scrollTo(0,0);
 }
 $$('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -3114,6 +3826,23 @@ $('#enRefill').addEventListener('click', energieRefill);
 $('#calBtn').addEventListener('click', () => { calClaim(); renderKalender(); });
 $('#saisonBtn').addEventListener('click', () => { saisonClaim(); renderSaison(); });
 $('#saisonPrem').addEventListener('click', () => { saisonBuyPremium(); renderSaison(); });
+$('#ausbauBtn').addEventListener('click', () => { ausbauStart(); renderAusbau(); });
+$('#ausbauSkip').addEventListener('click', () => { ausbauSkip(); renderAusbau(); });
+$('#tankBtn').addEventListener('click', () => { tankHarvest(); renderTank(); });
+$('#anlageSave').addEventListener('click', () => {
+  const v = $('#anlageName').value.trim().slice(0,24);
+  if(v && v!==state.namen.anlage) state.namen.renames++;
+  state.namen.anlage = v;
+  toast(v ? 'Anlage heißt jetzt "'+v+'".' : 'Name entfernt.');
+  save();
+});
+$('#namenToggle').addEventListener('click', () => {
+  const l = $('#namenList');
+  const auf = l.style.display === 'none';
+  l.style.display = auf ? '' : 'none';
+  if(auf){ l.innerHTML=''; renderNamen(); }
+});
+$('#verlaufList').addEventListener('scroll', verlaufScroll);
 $('#gachaOne').addEventListener('click', () => { gachaDraw(1); renderGacha(); renderKatalog(); });
 $('#gachaTen').addEventListener('click', () => { gachaDraw(10); renderGacha(); renderKatalog(); });
 $('#klaraSave').addEventListener('click', () => {
@@ -3200,6 +3929,8 @@ function boot(){
   if(mech('energie').active) energieTick(0);
   if(mech('kalender').active) calCheck();
   if(mech('saison').active)  saisonCheck();
+  if(mech('wait').active)    ausbauTick();
+  if(!state.wartung.next) state.wartung.next = now()+MAINT_EVERY;
   titleOrig = document.title || 'Skinner';
   achTick();
 

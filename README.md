@@ -12,33 +12,39 @@ Doppelklick auf die Datei genügt, ein Server ist nicht nötig.
 Klick-Button, sechs Generatoren (Reiz, Gewohnheit, Schleife, Trigger, Ritual, System),
 Prestige über Synapsen, Offline-Progression bis acht Stunden.
 
-**Schicht 2 — der Beipackzettel.** Zweiundzwanzig Mechaniken wirken zuerst und werden
+**Schicht 2 — der Beipackzettel.** Einunddreißig Mechaniken wirken zuerst und werden
 danach seziert.
 
 *Grundlagen:* Zahlenrausch, Ofenblick (Zeigarnik), variable Belohnung (Skinner),
 Verlust-Timer (Kahneman/Tversky), Streak (Commitment), FOMO-Event (Knappheit), Sunk Cost.
 
 *Belohnung und Zufall:* Beinahe-Treffer mit gefälschter Quote, als Gewinn getarnter
-Verlust, Automat mit Mitleidszähler.
+Verlust, Automat mit Mitleidszähler, Verhältnisplan statt Zeitplan, heimlich
+nachgeregelte Trefferquote.
 
 *Zeit und Rhythmus:* Energie mit Rückkehrterminen, Login-Kalender mit Rücksetzer,
-Saison mit Ablaufdatum.
+Saison mit Ablaufdatum, künstliche Wartezeit mit Beschleunigen-Knopf, überlaufender
+Zwischenspeicher.
 
-*Fortschritt:* vorgefüllte Stempelkarte (Endowed Progress), Zielgradient in den Balken,
-Katalog mit Lücken, Erfolgsliste.
+*Fortschritt und Besitz:* vorgefüllte Stempelkarte, Zielgradient in den Balken, Katalog
+mit Lücken, Erfolgsliste, selbst benannte Anlage (IKEA-Effekt).
 
-*Sozial und Aufmerksamkeit:* erfundene Mitspieler, eine parasoziale Figur,
-Premiumwährung, übertriebene Rückmeldung, blinkender Fenstertitel.
+*Sozial:* erfundene Mitspieler, parasoziale Figur, ein Nachbar mit konstantem Vorsprung,
+Rangliste mit Gummiband.
+
+*Aufmerksamkeit und Geld:* Premiumwährung, übertriebene Rückmeldung, blinkender
+Fenstertitel, endloser Verlauf ohne Stopp-Signal, künstliche Wartungsausfälle
+(Need-Frustration).
 
 Jeder Zettel nennt seine Quelle, zeigt die echte Statistik des Spielers und bleibt im
 Archiv nachlesbar. Wo die Forschungslage schwach ist — Zeigarnik-Gedächtnisvorteil,
-66-Tage-Regel, Phantomvibrieren, parasozialer Kaufeffekt — sagt der Zettel das
-ausdrücklich dazu.
+66-Tage-Regel, Phantomvibrieren, parasozialer Kaufeffekt, Bildschirmzeit und
+Wohlbefinden — sagt der Zettel das ausdrücklich dazu.
 
-Alle Erweiterungen zusammen bringen rund fünf Prozent Mehreinkommen; sie verändern das
-Spielgefühl, nicht die Kurve. Erfundene Zahlen entstehen aus einem deterministischen
-Pseudozufall, damit das Glashaus-Panel sie nachrechnen statt nur behaupten kann — es
-sagt sogar vorher, was der nächste Zug am Automaten bringt.
+Erfundene Zahlen entstehen aus einem deterministischen Pseudozufall, damit das
+Glashaus-Panel sie nachrechnen statt nur behaupten kann — es sagt sogar vorher, was der
+nächste Zug am Automaten bringt, und nennt die tatsächliche Trefferquote, während der
+Geschenk-Button noch den Nennwert zeigt.
 
 **Klarheit** ist die Meta-Währung fürs Verstehen. Man kauft damit keine Produktion,
 sondern schaltet Teile des Spiels ab — bis hin zum Glaskasten-Modus und zum Abspann.

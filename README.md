@@ -49,6 +49,18 @@ Geschenk-Button noch den Nennwert zeigt.
 **Klarheit** ist die Meta-Währung fürs Verstehen. Man kauft damit keine Produktion,
 sondern schaltet Teile des Spiels ab — bis hin zum Glaskasten-Modus und zum Abspann.
 
+## Sprache
+
+Das Spiel liegt vollständig auf Deutsch und Englisch vor — Oberfläche, alle 31
+Beipackzettel samt Quellen, Shop, Spiegel-Bericht, Meldungen und Fenstertitel.
+Die Startsprache richtet sich nach der Browsersprache, der Umschalter sitzt oben
+rechts, und die Wahl wird im Spielstand gespeichert. Zahlen- und Datumsformate
+wechseln mit (Dezimalkomma gegen Dezimalpunkt).
+
+Technisch bleibt das deutsche Original die Vorlage: Das Objekt `EN` legt sich als
+Auflage darüber. Fehlt dort ein Eintrag, erscheint weiterhin der deutsche Text,
+statt dass eine Lücke entsteht.
+
 ## Daten
 
 Alles liegt ausschließlich im `localStorage` des Browsers. Es gibt keinen Server und

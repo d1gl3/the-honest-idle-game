@@ -45,7 +45,11 @@ header#hud{
   background:linear-gradient(180deg,rgba(13,15,19,.98),rgba(13,15,19,.92));
   border-bottom:1px solid var(--line);
 }
-.brand{padding-top:10px}
+.brand{padding-top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.brandtext{min-width:0}
+.lang{flex:0 0 auto;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:11px;
+  letter-spacing:.1em;color:var(--muted);background:var(--panel);font-weight:600}
+.lang:hover{color:var(--text);border-color:var(--accent-dim)}
 .brand h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .brand .sub{font-size:11px;color:#5d6577;letter-spacing:.04em;margin-top:2px}
 .counter{padding:6px 0 10px}
@@ -176,7 +180,7 @@ body.calm #gift{animation:none}
 .crowdline:empty{display:none}
 .card.sys h2{margin-bottom:6px}
 .klaraline{font-size:13.5px;margin:0;color:var(--text)}
-.klaraline:empty::before{content:"Klara sagt nichts mehr.";color:var(--muted)}
+.klaraline:empty::before{content:attr(data-empty);color:var(--muted)}
 .namerow{display:flex;gap:6px;margin-top:9px}
 .namerow input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
   padding:9px 10px;color:var(--text);font-size:14px}
@@ -338,36 +342,39 @@ body.glas #topbar{top:20px}
 </head>
 <body>
 
-<div id="ribbon">Glaskasten</div>
+<div id="ribbon" data-i18n="ribbon">Glaskasten</div>
 
 <div id="topbar">
 <header id="hud">
   <div class="wrap">
     <div class="brand">
-      <h1>The Honest Idle Game</h1>
-      <div class="sub" id="brandSub">Fabrik für Aufmerksamkeit</div>
+      <div class="brandtext">
+        <h1>The Honest Idle Game</h1>
+        <div class="sub" id="brandSub" data-i18n="sub">Fabrik für Aufmerksamkeit</div>
+      </div>
+      <button id="langBtn" class="lang" title="Sprache wechseln / Switch language">EN</button>
     </div>
     <div class="counter">
-      <div><span class="big" id="impulses">0</span><span class="unit">Impulse</span></div>
+      <div><span class="big" id="impulses">0</span><span class="unit" data-i18n="unit">Impulse</span></div>
       <div class="rate" id="rate">0,00 pro Sekunde</div>
       <div class="ratesub" id="rateSub"></div>
     </div>
     <div class="metaline">
-      <div>Synapsen <b id="synapsen">0</b></div>
-      <div>Klarheit <b id="klarheit">0</b></div>
-      <div id="multBox">Multiplikator <b id="mult">×1,00</b></div>
-      <div id="funkBox" style="display:none">Funken <b id="funkHud">0</b></div>
+      <div><span data-i18n="hud.syn">Synapsen</span> <b id="synapsen">0</b></div>
+      <div><span data-i18n="hud.kl">Klarheit</span> <b id="klarheit">0</b></div>
+      <div id="multBox"><span data-i18n="hud.mult">Multiplikator</span> <b id="mult">×1,00</b></div>
+      <div id="funkBox" style="display:none"><span data-i18n="hud.funk">Funken</span> <b id="funkHud">0</b></div>
     </div>
   </div>
 </header>
 
 <nav id="tabs"><div class="wrap">
-  <button data-tab="fabrik" class="on">Fabrik</button>
-  <button data-tab="anlage" id="tabAnlage" style="display:none">Anlage<span class="dot" id="dotAn" style="display:none"></span></button>
-  <button data-tab="laden" id="tabLaden" style="display:none">Laden</button>
-  <button data-tab="klarheit">Klarheit<span class="dot" id="dotK" style="display:none"></span></button>
-  <button data-tab="archiv">Archiv<span class="dot" id="dotA" style="display:none"></span></button>
-  <button data-tab="spiegel">Spiegel</button>
+  <button data-tab="fabrik" class="on"><span data-i18n="tab.fabrik">Fabrik</span></button>
+  <button data-tab="anlage" id="tabAnlage" style="display:none"><span data-i18n="tab.anlage">Anlage</span><span class="dot" id="dotAn" style="display:none"></span></button>
+  <button data-tab="laden" id="tabLaden" style="display:none"><span data-i18n="tab.laden">Laden</span></button>
+  <button data-tab="klarheit"><span data-i18n="tab.klarheit">Klarheit</span><span class="dot" id="dotK" style="display:none"></span></button>
+  <button data-tab="archiv"><span data-i18n="tab.archiv">Archiv</span><span class="dot" id="dotA" style="display:none"></span></button>
+  <button data-tab="spiegel"><span data-i18n="tab.spiegel">Spiegel</span></button>
 </div></nav>
 </div>
 
@@ -379,18 +386,18 @@ body.glas #topbar{top:20px}
   <section class="tab on" id="tab-fabrik">
     <div id="crowd" class="crowdline"></div>
     <div id="nachbar" class="crowdline"></div>
-    <button id="clicker">Impuls erzeugen<span class="cval" id="clickVal">+1</span></button>
+    <button id="clicker"><span data-i18n="click">Impuls erzeugen</span><span class="cval" id="clickVal">+1</span></button>
     <div style="height:12px"></div>
 
     <div class="buyrow" id="buyrow">
-      <button data-amt="1" class="on">Kaufen ×1</button>
-      <button data-amt="10">Kaufen ×10</button>
-      <button data-amt="max">Kaufen Max</button>
+      <button data-amt="1" class="on" data-i18n="buy1">Kaufen ×1</button>
+      <button data-amt="10" data-i18n="buy10">Kaufen ×10</button>
+      <button data-amt="max" data-i18n="buymax">Kaufen Max</button>
     </div>
     <div id="gens"></div>
 
     <div class="card" id="prestigeCard">
-      <h2>Neuverdrahtung</h2>
+      <h2 data-i18n="h.prestige">Neuverdrahtung</h2>
       <p class="hint" id="prestigeHint"></p>
       <div style="height:8px"></div>
       <button class="btn primary" id="prestigeBtn" disabled>Neuverdrahten</button>
@@ -400,19 +407,19 @@ body.glas #topbar{top:20px}
   <!-- ======================= ANLAGE ======================= -->
   <section class="tab" id="tab-anlage">
     <div class="card sys" id="klaraCard" style="display:none">
-      <h2>Klara, die Maschinistin</h2>
+      <h2 data-i18n="h.klara">Klara, die Maschinistin</h2>
       <p class="klaraline" id="klaraLine"></p>
       <div id="klaraAsk" style="display:none">
         <div class="namerow">
-          <input id="klaraName" type="text" maxlength="18" placeholder="Wie soll sie dich nennen?">
-          <button class="btn small" id="klaraSave" style="width:auto;padding:8px 14px">Merken</button>
+          <input id="klaraName" type="text" maxlength="18" placeholder="Wie soll sie dich nennen?" data-i18n-ph="ph.klara">
+          <button class="btn small" id="klaraSave" style="width:auto;padding:8px 14px" data-i18n="save">Merken</button>
         </div>
-        <p class="hint tight">Freiwillig. Der Name bleibt in deinem Browser.</p>
+        <p class="hint tight" data-i18n="klara.hint">Freiwillig. Der Name bleibt in deinem Browser.</p>
       </div>
     </div>
 
     <div class="card sys" id="energieCard" style="display:none">
-      <h2>Verdichter</h2>
+      <h2 data-i18n="h.verd">Verdichter</h2>
       <div class="enrow">
         <div class="pips" id="enPips"></div>
         <div class="entext" id="enText"></div>
@@ -425,13 +432,13 @@ body.glas #topbar{top:20px}
     </div>
 
     <div class="card sys" id="stampCard" style="display:none">
-      <h2>Stempelkarte</h2>
+      <h2 data-i18n="h.stamp">Stempelkarte</h2>
       <div class="stamps" id="stampRow"></div>
       <p class="hint tight" id="stampHint"></p>
     </div>
 
     <div class="card sys" id="saisonCard" style="display:none">
-      <h2>Saison</h2>
+      <h2 data-i18n="h.saison">Saison</h2>
       <div class="entext" id="saisonText"></div>
       <div class="bar"><i id="saisonBar"></i></div>
       <div class="full">
@@ -443,7 +450,7 @@ body.glas #topbar{top:20px}
     </div>
 
     <div class="card sys" id="calCard" style="display:none">
-      <h2>Täglicher Bonus</h2>
+      <h2 data-i18n="h.cal">Täglicher Bonus</h2>
       <div class="calgrid" id="calGrid"></div>
       <button class="btn primary" id="calBtn">Abholen</button>
       <p class="hint tight" id="calHint"></p>
@@ -451,7 +458,7 @@ body.glas #topbar{top:20px}
 
 
     <div class="card sys" id="ausbauCard" style="display:none">
-      <h2>Ausbau</h2>
+      <h2 data-i18n="h.ausbau">Ausbau</h2>
       <div class="entext" id="ausbauText"></div>
       <div class="bar" id="ausbauBarBox" style="display:none"><i id="ausbauBar"></i></div>
       <div style="height:8px"></div>
@@ -461,7 +468,7 @@ body.glas #topbar{top:20px}
     </div>
 
     <div class="card sys" id="tankCard" style="display:none">
-      <h2>Zwischenspeicher</h2>
+      <h2 data-i18n="h.tank">Zwischenspeicher</h2>
       <div class="bar"><i id="tankBar"></i></div>
       <div class="entext" id="tankText" style="margin-top:6px"></div>
       <div class="full">
@@ -471,23 +478,23 @@ body.glas #topbar{top:20px}
     </div>
 
     <div class="card sys" id="rankCard" style="display:none">
-      <h2>Rangliste</h2>
+      <h2 data-i18n="h.rank">Rangliste</h2>
       <div id="rankList"></div>
     </div>
 
     <div class="card sys" id="namenCard" style="display:none">
-      <h2>Deine Anlage</h2>
+      <h2 data-i18n="h.namen">Deine Anlage</h2>
       <div class="namerow">
-        <input id="anlageName" type="text" maxlength="24" placeholder="Name deiner Anlage">
-        <button class="btn small" id="anlageSave" style="width:auto;padding:8px 14px">Merken</button>
+        <input id="anlageName" type="text" maxlength="24" placeholder="Name deiner Anlage" data-i18n-ph="ph.anlage">
+        <button class="btn small" id="anlageSave" style="width:auto;padding:8px 14px" data-i18n="save2">Merken</button>
       </div>
       <div style="height:8px"></div>
-      <button class="btn small" id="namenToggle">Generatoren umbenennen</button>
+      <button class="btn small" id="namenToggle" data-i18n="rename">Generatoren umbenennen</button>
       <div id="namenList" style="display:none"></div>
     </div>
 
     <div class="card sys" id="verlaufCard" style="display:none">
-      <h2>Verlauf</h2>
+      <h2 data-i18n="h.verlauf">Verlauf</h2>
       <div class="verlauf" id="verlaufList"></div>
       <div class="entext" id="verlaufEnde" style="margin-top:6px"></div>
     </div>
@@ -496,18 +503,18 @@ body.glas #topbar{top:20px}
   <!-- ======================= LADEN ======================= -->
   <section class="tab" id="tab-laden">
     <div class="card">
-      <h2>Funken</h2>
-      <p class="hint">Funken sind die zweite Währung dieses Spiels. Du kaufst sie mit Impulsen,
+      <h2 data-i18n="h.funken">Funken</h2>
+      <p class="hint" data-i18n="funken.hint">Funken sind die zweite Währung dieses Spiels. Du kaufst sie mit Impulsen,
       und mit ihnen kaufst du alles Weitere. Sie kosten nie Geld.</p>
       <div style="height:8px"></div>
-      <div class="funkbal"><span>Im Beutel</span><b id="funkBal">0</b></div>
+      <div class="funkbal"><span data-i18n="funken.bag">Im Beutel</span><b id="funkBal">0</b></div>
     </div>
-    <div class="tagline" style="margin:14px 0 8px">Pakete</div>
+    <div class="tagline" style="margin:14px 0 8px" data-i18n="funken.packs">Pakete</div>
     <div id="funkPacks"></div>
-    <div class="tagline" style="margin:14px 0 8px">Einlösen</div>
+    <div class="tagline" style="margin:14px 0 8px" data-i18n="funken.items">Einlösen</div>
     <div id="funkItems"></div>
     <div id="gachaBox" style="display:none">
-      <div class="tagline" style="margin:14px 0 8px">Automat</div>
+      <div class="tagline" style="margin:14px 0 8px" data-i18n="funken.gacha">Automat</div>
       <div class="card">
         <div class="entext" id="gachaText"></div>
         <div class="verdresult" id="gachaResult"></div>
@@ -522,8 +529,8 @@ body.glas #topbar{top:20px}
   <!-- ======================= KLARHEIT ======================= -->
   <section class="tab" id="tab-klarheit">
     <div class="card">
-      <h2>Klarheit</h2>
-      <p class="hint">Klarheit bekommst du dafür, dass du verstehst, wie dieses Spiel mit dir umgeht.
+      <h2 data-i18n="h.klarheit">Klarheit</h2>
+      <p class="hint" data-i18n="klarheit.hint">Klarheit bekommst du dafür, dass du verstehst, wie dieses Spiel mit dir umgeht.
       Du kannst sie ausgeben, um Teile davon abzuschalten. Nichts hier macht dich stärker.
       Das Meiste macht das Spiel ruhiger.</p>
     </div>
@@ -533,17 +540,17 @@ body.glas #topbar{top:20px}
   <!-- ======================= ARCHIV ======================= -->
   <section class="tab" id="tab-archiv">
     <div class="card">
-      <h2>Archiv</h2>
-      <p class="hint">Alle Beipackzettel, die du gelesen hast. Jederzeit nachlesbar.</p>
+      <h2 data-i18n="h.archiv">Archiv</h2>
+      <p class="hint" data-i18n="archiv.hint">Alle Beipackzettel, die du gelesen hast. Jederzeit nachlesbar.</p>
     </div>
     <div id="archiv"></div>
     <div class="card" id="katalogCard" style="display:none">
-      <h2>Katalog</h2>
+      <h2 data-i18n="h.katalog">Katalog</h2>
       <p class="hint tight" id="katalogText"></p>
       <div class="badges" id="badgeGrid"></div>
     </div>
     <div class="card" id="achCard" style="display:none">
-      <h2>Momente</h2>
+      <h2 data-i18n="h.momente">Momente</h2>
       <div id="achList"></div>
     </div>
   </section>
@@ -551,24 +558,24 @@ body.glas #topbar{top:20px}
   <!-- ======================= SPIEGEL ======================= -->
   <section class="tab" id="tab-spiegel">
     <div class="card">
-      <h2>Spiegel</h2>
-      <p class="hint">Ein Bericht über dein Spielverhalten, erzeugt aus Daten, die ausschließlich in
+      <h2 data-i18n="h.spiegel">Spiegel</h2>
+      <p class="hint" data-i18n="spiegel.hint">Ein Bericht über dein Spielverhalten, erzeugt aus Daten, die ausschließlich in
       deinem Browser liegen. Du entscheidest, ob du ihn sehen willst.</p>
       <div style="height:10px"></div>
-      <button class="btn" id="reportBtn">Bericht erzeugen</button>
+      <button class="btn" id="reportBtn" data-i18n="report">Bericht erzeugen</button>
     </div>
     <div id="report"></div>
   </section>
 
   <footer>
-    <p><a id="ghLink">Quellcode der Wahrscheinlichkeiten</a></p>
+    <p><a id="ghLink" data-i18n="ghlink">Quellcode der Wahrscheinlichkeiten</a></p>
     <div id="glashaus" class="card">
-      <h2>Glashaus</h2>
-      <p class="hint" style="margin-bottom:8px">Alles, was gerade über dich entscheidet. Live aus dem Spielzustand.</p>
+      <h2 data-i18n="h.glashaus">Glashaus</h2>
+      <p class="hint" style="margin-bottom:8px" data-i18n="gh.hint">Alles, was gerade über dich entscheidet. Live aus dem Spielzustand.</p>
       <table class="gh"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><tbody id="ghBody"></tbody></table>
     </div>
-    <p>Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
-    <p><a id="wipeLink">Spielstand löschen</a></p>
+    <p data-i18n="nodata">Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
+    <p><a id="wipeLink" data-i18n="wipe">Spielstand löschen</a></p>
   </footer>
 
 </div></main>
@@ -578,21 +585,21 @@ body.glas #topbar{top:20px}
 <div id="modalRoot"></div>
 
 <div id="abspann"><div class="inner">
-  <h2>Du hast gewonnen, indem du gegangen bist.</h2>
+  <h2 data-i18n="ab.h">Du hast gewonnen, indem du gegangen bist.</h2>
   <div id="abspannStats"></div>
-  <div class="tagline" style="margin-top:22px">Gelesene Beipackzettel</div>
+  <div class="tagline" style="margin-top:22px" data-i18n="ab.list">Gelesene Beipackzettel</div>
   <div class="lst" id="abspannArchiv"></div>
   <div class="acts">
-    <button class="btn" id="abWipe">Spielstand löschen und gehen</button>
-    <button class="btn ghost" id="abStay">Trotzdem weiterspielen</button>
+    <button class="btn" id="abWipe" data-i18n="ab.wipe">Spielstand löschen und gehen</button>
+    <button class="btn ghost" id="abStay" data-i18n="ab.stay">Trotzdem weiterspielen</button>
   </div>
 </div></div>
 
 <button id="devToggle">dev</button>
 <div id="dev">
-  <div class="hd">Debug</div>
+  <div class="hd" data-i18n="dev.h">Debug</div>
   <div id="devBtns"></div>
-  <div class="hd" style="margin-top:6px">Mechanik auslösen</div>
+  <div class="hd" style="margin-top:6px" data-i18n="dev.trigger">Mechanik auslösen</div>
   <div id="devMech"></div>
 </div>
 
@@ -879,7 +886,8 @@ function freshState(){
           grid:new Array(7*24).fill(0), daily:{}, playSeconds:0, firstStart:0,
           reportSeen:false,
           log:[]},   // Sitzungen: {s:Start-Timestamp, e:Ende-Timestamp}
-    lastSave:0, clockOffset:0, tab:'fabrik'
+    lastSave:0, clockOffset:0, tab:'fabrik',
+    lang:(typeof navigator!=='undefined' && /^de/i.test(navigator.language||'')) ? 'de' : 'en'
   };
 }
 let state = freshState();
@@ -924,7 +932,10 @@ function mech(id){
 /* ------------------------------------------------------------------ 3. Zahlen & Zeit */
 
 const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd'];
-function de(s){ return String(s).replace('.', ','); }
+function de(s){ return state.lang==='en' ? String(s) : String(s).replace('.', ','); }
+function EN_(){ return state.lang==='en'; }
+/* T(deutsch, englisch) - kurze Zeichenketten direkt im Code. */
+function T(d,e){ return (EN_() && e!==undefined) ? e : d; }
 function fmt(n){
   if(!isFinite(n)) return '∞';
   if(n<0) return '-'+fmt(-n);
@@ -937,7 +948,7 @@ function fmtRate(n){
   if(n<1000) return de(n.toFixed(2));
   return fmt(n);
 }
-function fmtInt(n){ return Math.floor(n).toLocaleString('de-DE'); }
+function fmtInt(n){ return Math.floor(n).toLocaleString(EN_()?'en-US':'de-DE'); }
 
 /* Virtuelle Uhr: clockOffset erlaubt den Zeitraffer im Debug-Modus und
    überlebt einen Reload, damit Timer konsistent bleiben. */
@@ -968,8 +979,25 @@ function dur(sec){
   if(m>0) return m+' min '+(sec%60)+' s';
   return sec+' s';
 }
+/* Wertespalte im Glashaus: kurze Statuswörter übersetzen. */
+const WORDS = {'aktiv':'active','inaktiv':'inactive','ja':'yes','nein':'no','keiner':'none','keine':'none',
+  'abgeschaltet':'disabled','entfällt':'n/a','verdeckt':'hidden','sichtbar':'visible',
+  'ausgeblendet':'hidden','gekauft':'purchased','nicht gekauft':'not purchased','stumm':'silent',
+  'permanent':'permanent','unbegrenzt':'unlimited','abgeschlossen':'completed','nicht gestartet':'not started',
+  'nachgeführt':'rubber-banded','fester Faktor':'fixed factor','du':'you','linear':'linear',
+  'gestaucht':'compressed','voll':'full','reduziert':'reduced','an':'on','selten: ':'rare: ',
+  'nie':'never','eingefroren':'frozen','keines':'none','vorhanden':'present','keine mehr':'none left',
+  'Tage':'days','Stück':'units','Funken':'sparks','geschenkt':'gifted'};
+function W(v){
+  if(!EN_()) return v;
+  let t = String(v===undefined?'':v);
+  for(const k in WORDS) t = t.split(k).join(WORDS[k]);
+  return t;
+}
 function dateShort(d){
-  return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+  return EN_()
+    ? String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()
+    : String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
 }
 const $  = s => document.querySelector(s);
 const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
@@ -1077,7 +1105,7 @@ function buy(i){
   state.impulses -= c;
   state.gens[i] += n;
   for(let k=0;k<n;k++) stampAdd();
-  logEvent(n+' × '+genName(i)+' gekauft');
+  logEvent(n+' × '+genName(i)+T(' gekauft',' bought'));
   saisonPunkte(3*n);
   juiceEvent();
   shake();
@@ -1096,16 +1124,16 @@ function doPrestige(){
   state.gift.nextAt = 0;
   if(state.prestiges===1){
     state.kalib.armed = true;          // Verlust-Timer greift ab der nächsten Sitzung
-    grantKlarheit(1, 'Erste Neuverdrahtung');
+    grantKlarheit(1, T('Erste Neuverdrahtung','First rewiring'));
   }
-  toast('Neuverdrahtet. +'+g+' Synapsen.');
+  toast(T('Neuverdrahtet. +'+g+' Synapsen.','Rewired. +'+g+' synapses.'));
   save();
   renderGens();
 }
 function grantKlarheit(n, why){
   state.klarheit += n;
   state.klarheitTotal += n;
-  if(why) toast('+'+n+' Klarheit · '+why);
+  if(why) toast('+'+n+' '+T('Klarheit','Clarity')+' · '+why);
   $('#dotK').style.display = 'inline-block';
 }
 function achieve(id, label){
@@ -1165,7 +1193,7 @@ const MECHANICS = [
       state.ofen.done = true;
       const r = prodPerSec()*OFEN_REWARD_S;
       earn(r);
-      toast('Kalibrierung abgeschlossen. +'+fmt(r)+' Impulse.');
+      toast(T('Kalibrierung abgeschlossen. +'+fmt(r)+' Impulse.','Calibration complete. +'+fmt(r)+' impulses.'));
     }
   },
   zettelReady: () => state.ofen.done,
@@ -1240,7 +1268,7 @@ const MECHANICS = [
     if(state.kalib.active && now() >= state.kalib.expires){
       state.kalib.active = false;
       state.kalib.penaltyUntil = now()+KALIB_PEN_MS;
-      toast('Kalibrierung verfallen. −10 % Produktion für eine Stunde.');
+      toast(T('Kalibrierung verfallen. −10 % Produktion für eine Stunde.','Calibration expired. −10 % production for one hour.'));
     }
   },
   zettelReady: () => state.kalib.bannerSince>0 && now()-state.kalib.bannerSince >= 60000,
@@ -1292,9 +1320,9 @@ const MECHANICS = [
       cls:'sec',
       run(){
         state.streak.frozen = true;
-        achieve('kaefig','Hat den Käfig gesehen');
-        grantKlarheit(1,'Streak eingefroren');
-        toast('Serie eingefroren bei '+state.streak.days+' Tagen. Der Bonus bleibt.');
+        achieve('kaefig', T('Hat den Käfig gesehen','Has seen the cage'));
+        grantKlarheit(1, T('Streak eingefroren','Streak frozen'));
+        toast(T('Serie eingefroren bei '+state.streak.days+' Tagen. Der Bonus bleibt.','Streak frozen at '+state.streak.days+' days. The bonus stays.'));
       },
       hide: () => state.streak.frozen
     }])
@@ -1313,7 +1341,7 @@ const MECHANICS = [
   tick(dt){
     if(state.fomo.endsAt && now() >= state.fomo.endsAt){
       state.fomo.endsAt = 0;
-      toast('Das Event ist vorbei.');
+      toast(T('Das Event ist vorbei.','The event is over.'));
     } else if(!state.fomo.endsAt){
       fomoCheckAcc += dt;                 // nur alle 5 Sekunden prüfen
       if(fomoCheckAcc >= 5){ fomoCheckAcc = 0; tryStartFomo(false); }
@@ -1415,21 +1443,21 @@ function energieNextMs(){
 }
 function energieRefill(){
   const c = prodPerSec()*EN_REFILL_S;
-  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
   state.impulses -= c;
   state.energie.val = EN_MAX;
   state.energie.ts = now();
   state.energie.refills++;
-  toast('Energie aufgefüllt für '+fmt(c)+' Impulse.');
+  toast(T('Energie aufgefüllt für '+fmt(c)+' Impulse.','Energy refilled for '+fmt(c)+' impulses.'));
   save();
 }
 
 /* --- Verdichter (als Gewinn getarnter Verlust) --- */
 function runVerdichter(){
   const e = state.energie;
-  if(!opt('nolimit') && e.val<=0){ toast('Keine Energie.'); return; }
+  if(!opt('nolimit') && e.val<=0){ toast(T('Keine Energie.','No energy.')); return; }
   const stake = prodPerSec()*VERD_STAKE_S;
-  if(state.impulses < stake){ toast('Der Einsatz übersteigt deine Impulse.'); return; }
+  if(state.impulses < stake){ toast(T('Der Einsatz übersteigt deine Impulse.','The stake exceeds your impulses.')); return; }
   if(!opt('nolimit')){
     if(e.val>=EN_MAX) e.ts = now();     // Regeneration beginnt beim ersten Verbrauch
     e.val--;
@@ -1443,9 +1471,9 @@ function runVerdichter(){
   if(payout < stake) v.ldw++;
   if(opt('netto')){
     const net = payout-stake;
-    setVerdText((net>=0?'+':'−')+fmt(Math.abs(net))+' Impulse netto · Faktor '+de(mult.toFixed(2)), false);
+    setVerdText((net>=0?'+':'−')+fmt(Math.abs(net))+T(' Impulse netto · Faktor ',' impulses net · factor ')+de(mult.toFixed(2)), false);
   } else {
-    setVerdText('Gewonnen!  +'+fmt(payout)+' Impulse', true);
+    setVerdText(T('Gewonnen!  +'+fmt(payout)+' Impulse','You won!  +'+fmt(payout)+' impulses'), true);
     juiceEvent();
   }
   save();
@@ -1461,7 +1489,7 @@ function calCheck(){
   const gestern = dayKey(y);
   if(c.claimedDay && c.claimedDay!==gestern && c.claimedDay!==today && !opt('kalfreeze') && c.day>1){
     c.day = 1; c.resets++;
-    toast('Kalender zurückgesetzt. Ein Tag ohne Abholung.');
+    toast(T('Kalender zurückgesetzt. Ein Tag ohne Abholung.','Calendar reset. One day without claiming.'));
   }
 }
 function calClaimable(){ return state.cal.claimedDay !== dayKey(); }
@@ -1471,7 +1499,7 @@ function calClaim(){
   const c = state.cal, r = calReward();
   earn(r);
   c.claimedDay = dayKey(); c.claims++;
-  toast('Tag '+c.day+' abgeholt: +'+fmt(r)+' Impulse.');
+  toast(T('Tag '+c.day+' abgeholt: +'+fmt(r)+' Impulse.','Day '+c.day+' claimed: +'+fmt(r)+' impulses.'));
   c.day++;
   if(c.day>CAL_DAYS){ c.day = 1; c.cycles++; }
   save();
@@ -1481,7 +1509,13 @@ function calClaim(){
 function klaraAnrede(){ return state.klara.name || 'du'; }
 function klaraGreet(){
   const n = state.klara.name;
-  const l = [
+  const l = EN_() ? [
+    n ? 'There you are again, '+n+'. I kept the plant warm.'
+      : 'There you are again. I kept the plant warm.',
+    'I kept an eye on the loops in the meantime. All quiet.',
+    n ? 'Good day, '+n+'. Nice of you to drop by.'
+      : 'Good day. Nice of you to drop by.'
+  ] : [
     n ? 'Da bist du ja wieder, '+n+'. Ich hab die Anlage warm gehalten.'
       : 'Da bist du ja wieder. Ich hab die Anlage warm gehalten.',
     'Ich hab in der Zwischenzeit auf die Schleifen geachtet. Lief alles ruhig.',
@@ -1499,8 +1533,9 @@ function klaraTick(){
     k.lastGift = t; k.gifts++;
     const r = prodPerSec()*KLARA_GIFT_S;
     earn(r);
-    k.line = 'Ich hab dir was aufgehoben: '+fmt(r)+' Impulse. Nicht der Rede wert'
-           + (k.name ? ', '+k.name+'.' : '.');
+    k.line = EN_()
+      ? 'I saved something for you: '+fmt(r)+' impulses. Not worth mentioning'+(k.name?', '+k.name+'.':'.')
+      : 'Ich hab dir was aufgehoben: '+fmt(r)+' Impulse. Nicht der Rede wert'+(k.name?', '+k.name+'.':'.');
   }
 }
 
@@ -1510,12 +1545,12 @@ function funkPackCost(i){ return prodPerSec()*FUNK_PACKS[i].s; }
 function funkItemImp(f){ return prodPerSec()*FUNK_BEST_RATE*f; }   // ehrlicher Direktpreis
 function funkBuyPack(i){
   const c = funkPackCost(i);
-  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
   state.impulses -= c;
   state.funken.val += FUNK_PACKS[i].f;
   state.funken.packs++;
   state.funken.paidImp += c;
-  toast(FUNK_PACKS[i].f+' Funken gutgeschrieben.');
+  toast(T(FUNK_PACKS[i].f+' Funken gutgeschrieben.',FUNK_PACKS[i].f+' sparks credited.'));
   save();
 }
 function funkApply(it){
@@ -1524,25 +1559,27 @@ function funkApply(it){
   else if(it.id==='sprung'){ earn(prodPerSec()*1200); }
   if(it.worthS) state.funken.gotImp += prodPerSec()*it.worthS;
 }
+function funkItemName(it){ return (EN_() && EN.funkitems && EN.funkitems[it.id]) ? EN.funkitems[it.id].name : it.name; }
+function funkItemDesc(it){ return (EN_() && EN.funkitems && EN.funkitems[it.id]) ? EN.funkitems[it.id].desc : it.desc; }
 function funkBuyItem(id){
   const it = FUNK_ITEMS.find(x=>x.id===id);
-  if(!it || state.funken.val < it.f){ toast('Dafür fehlen dir Funken.'); return; }
+  if(!it || state.funken.val < it.f){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= it.f;
   state.funken.items++;
   funkApply(it);
-  toast(it.name+' eingelöst.');
+  toast(funkItemName(it)+T(' eingelöst.',' redeemed.'));
   save();
 }
 function funkBuyDirect(id){          // nur mit der Gegenmaßnahme "Alle Preise in Impulsen"
   const it = FUNK_ITEMS.find(x=>x.id===id);
   if(!it) return;
   const c = funkItemImp(it.f);
-  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
   state.impulses -= c;
   state.funken.items++;
   state.funken.paidImp += c;
   funkApply(it);
-  toast(it.name+' direkt gekauft.');
+  toast(funkItemName(it)+T(' direkt gekauft.',' bought directly.'));
   save();
 }
 
@@ -1586,7 +1623,7 @@ const MECHANICS_NEU = [
   id:'klara', name:'Klara',
   kurz:'Eine Figur, die sich freut, dass du da bist.',
   unlock: s => s.totalEarned >= 10000,
-  onUnlock(){ state.klara.line = 'Hallo. Ich bin Klara, ich halte hier die Anlage am Laufen. Schön, dass jemand da ist.'; },
+  onUnlock(){ state.klara.line = T('Hallo. Ich bin Klara, ich halte hier die Anlage am Laufen. Schön, dass jemand da ist.', 'Hello. I am Klara, I keep the plant running here. Good that someone is around.'); },
   tick(){ klaraTick(); },
   zettelReady: s => s.klara.gifts >= 2,
   klarheit:3, counter:'noklara',
@@ -1776,7 +1813,7 @@ function badgeMult(){ return 1 + BADGE_BONUS*badgeCount(); }
 function gachaDraw(n){
   const g = state.gacha;
   const preis = n===10 ? GACHA_TEN : GACHA_COST*n;
-  if(state.funken.val < preis){ toast('Dafür fehlen dir Funken.'); return; }
+  if(state.funken.val < preis){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= preis; g.spent += preis;
   let text = [];
   for(let k=0;k<n;k++){
@@ -1786,27 +1823,27 @@ function gachaDraw(n){
     const hatte = (state.badges[p.idx]||0) > 0;
     state.badges[p.idx] = (state.badges[p.idx]||0) + 1;
     if(hatte){ g.dups++; state.funken.val += GACHA_DUP; }
-    text.push(BADGES[p.idx] + (p.treffer?' (selten)':'') + (hatte?' — doppelt':''));
+    text.push(badgeName(p.idx) + (p.treffer?T(' (selten)',' (rare)'):'') + (hatte?T(' — doppelt',' — duplicate'):''));
   }
   g.last = text.join(', ');
   checkKatalogVoll();
-  toast(n===1 ? g.last : n+' Züge: '+g.rares+' selten insgesamt');
+  toast(n===1 ? g.last : T(n+' Züge: '+g.rares+' selten insgesamt', n+' draws: '+g.rares+' rare in total'));
   save();
 }
 function gachaDirect(idx){                    // nur mit der Gegenmaßnahme
-  if(state.funken.val < GACHA_DIRECT){ toast('Dafür fehlen dir Funken.'); return; }
+  if(state.funken.val < GACHA_DIRECT){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= GACHA_DIRECT;
   state.badges[idx] = (state.badges[idx]||0)+1;
   state.gacha.direct++;
   checkKatalogVoll();
-  toast(BADGES[idx]+' ohne Umweg genommen.');
+  toast(badgeName(idx)+T(' ohne Umweg genommen.',' taken without the detour.'));
   save();
 }
 function checkKatalogVoll(){
   // Sobald der Katalog voll ist, kommen neue Plätze dazu. Genau darum geht es.
   if(badgeCount() >= state.slots && state.slots < BADGES.length){
     state.slots = Math.min(BADGES.length, state.slots+8);
-    toast('Der Katalog wurde erweitert. Acht neue Plätze.');
+    toast(T('Der Katalog wurde erweitert. Acht neue Plätze.','The catalogue was extended. Eight new slots.'));
   }
 }
 
@@ -1822,7 +1859,7 @@ function saisonCheck(){
       s.lostTiers += Math.max(0, offen);
       s.expired++;
       s.nr++; s.points = 0; s.claimed = 0; s.premium = false;
-      toast('Die Saison ist vorbei.'+(offen>0?' '+offen+' nicht abgeholte Stufen sind verfallen.':''));
+      toast(T('Die Saison ist vorbei.','The season is over.')+(offen>0?T(' '+offen+' nicht abgeholte Stufen sind verfallen.',' '+offen+' unclaimed tiers expired.'):''));
     }
     s.start = now();
   }
@@ -1835,15 +1872,15 @@ function saisonClaim(){
   s.claimed++;
   const r = saisonReward(s.claimed);
   earn(r);
-  toast('Saison-Stufe '+s.claimed+': +'+fmt(r)+' Impulse.');
+  toast(T('Saison-Stufe '+s.claimed+': +'+fmt(r)+' Impulse.','Season tier '+s.claimed+': +'+fmt(r)+' impulses.'));
   save();
 }
 function saisonBuyPremium(){
   if(state.saison.premium) return;
-  if(state.funken.val < SAISON_PREM){ toast('Dafür fehlen dir Funken.'); return; }
+  if(state.funken.val < SAISON_PREM){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= SAISON_PREM;
   state.saison.premium = true;
-  toast('Zweite Spur freigeschaltet.');
+  toast(T('Zweite Spur freigeschaltet.','Second track unlocked.'));
   save();
 }
 
@@ -1903,7 +1940,7 @@ function achTick(){
     if(state.ach[a.id]) continue;
     let ok = false;
     try{ ok = !!a.cond(state); }catch(e){ ok = false; }
-    if(ok) achieve(a.id, a.label);
+    if(ok) achieve(a.id, achLabel(a));
   }
 }
 
@@ -1920,11 +1957,11 @@ function shake(){
 /* --- Titel- und Favicon-Trigger --- */
 let titleOrig = 'The Honest Idle Game', titleTimer = 0, titleOn = 0;
 function titleMessage(){
-  if(state.gift.hideAt > now())               return '(1) Ein Geschenk wartet.';
-  if(calClaimable() && mech('kalender').active) return '(1) Dein Tagesbonus liegt bereit.';
-  if(state.ofen.endsAt && !state.ofen.done)   return '(1) Deine Kalibrierung läuft.';
-  if(mech('energie').active && state.energie.val>=EN_MAX) return '(1) Deine Energie ist voll.';
-  return '(1) Deine Fabrik läuft weiter.';
+  if(state.gift.hideAt > now())               return T('(1) Ein Geschenk wartet.','(1) A gift is waiting.');
+  if(calClaimable() && mech('kalender').active) return T('(1) Dein Tagesbonus liegt bereit.','(1) Your daily bonus is ready.');
+  if(state.ofen.endsAt && !state.ofen.done)   return T('(1) Deine Kalibrierung läuft.','(1) Your calibration is running.');
+  if(mech('energie').active && state.energie.val>=EN_MAX) return T('(1) Deine Energie ist voll.','(1) Your energy is full.');
+  return T('(1) Deine Fabrik läuft weiter.','(1) Your factory keeps running.');
 }
 function setFavicon(an){
   let link = document.querySelector('link[rel="icon"][data-hig]');
@@ -1962,7 +1999,7 @@ function titleStop(){
 
 /* ==================== Systeme der vierten Stufe ==================== */
 
-function genName(i){ return state.namen.gen[i] || GENS[i].name; }
+function genName(i){ return state.namen.gen[i] || ((EN_() && EN.gens[i]) ? EN.gens[i].name : GENS[i].name); }
 function logEvent(txt){
   state.log.push({t:now(), s:txt});
   if(state.log.length > 200) state.log.shift();
@@ -1978,9 +2015,9 @@ function vrClick(){
     const r = VR_PAY*clickValue();
     earn(r); v.payouts++;
     v.left = VR_MIN + Math.floor(Math.random()*(VR_MAX-VR_MIN+1));
-    toast('Ausschüttung: +'+fmt(r)+' Impulse');
+    toast(T('Ausschüttung: +'+fmt(r)+' Impulse','Payout: +'+fmt(r)+' impulses'));
     juiceEvent();
-    logEvent('Ausschüttung nach Klickzahl: +'+fmt(r));
+    logEvent(T('Ausschüttung nach Klickzahl: +','Payout by click count: +')+fmt(r));
   }
 }
 
@@ -1992,18 +2029,18 @@ function ausbauStart(){
   const a = state.ausbau;
   if(a.endsAt || a.level >= AUSBAU_MAX) return;
   const c = ausbauCost();
-  if(state.impulses < c){ toast('Dafür fehlen dir Impulse.'); return; }
+  if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
   state.impulses -= c;
   a.started = now();
   a.endsAt = opt('nowait') ? now() : now()+ausbauDur();   // ohne Wartezeit sofort fertig
-  toast(opt('nowait') ? 'Ausbau abgeschlossen.' : 'Ausbau gestartet.');
+  toast(opt('nowait') ? T('Ausbau abgeschlossen.','Expansion complete.') : T('Ausbau gestartet.','Expansion started.'));
   save();
 }
 function ausbauSkip(){
   const a = state.ausbau;
   if(!a.endsAt) return;
   const f = ausbauSkipF();
-  if(state.funken.val < f){ toast('Dafür fehlen dir Funken.'); return; }
+  if(state.funken.val < f){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= f; a.skips++;
   a.endsAt = now();
   save();
@@ -2012,8 +2049,8 @@ function ausbauTick(){
   const a = state.ausbau;
   if(a.endsAt && now() >= a.endsAt){
     a.endsAt = 0; a.level++;
-    toast('Ausbaustufe '+a.level+' fertig. +5 % Produktion, dauerhaft.');
-    logEvent('Ausbaustufe '+a.level+' abgeschlossen');
+    toast(T('Ausbaustufe '+a.level+' fertig. +5 % Produktion, dauerhaft.','Expansion tier '+a.level+' complete. +5 % production, permanently.'));
+    logEvent(T('Ausbaustufe '+a.level+' abgeschlossen','Expansion tier '+a.level+' complete'));
   }
 }
 
@@ -2034,8 +2071,8 @@ function tankHarvest(){
   const t = state.tank;
   if(t.val <= 0) return;
   earn(t.val);
-  toast('Zwischenspeicher geleert: +'+fmt(t.val)+' Impulse.');
-  logEvent('Zwischenspeicher geleert: +'+fmt(t.val));
+  toast(T('Zwischenspeicher geleert: +'+fmt(t.val)+' Impulse.','Buffer emptied: +'+fmt(t.val)+' impulses.'));
+  logEvent(T('Zwischenspeicher geleert: +','Buffer emptied: +')+fmt(t.val));
   t.val = 0; t.harvests++;
   save();
 }
@@ -2066,10 +2103,14 @@ function verlaufEintraege(n){
   const echt = state.log.slice().reverse();
   const out = echt.slice(0, n).map(e => ({t:e.t, s:e.s, echt:true}));
   // Ab hier ist nichts mehr echt: die Einträge werden aus dem Seed erzeugt.
-  const muster = ['Reiz gekauft','Gewohnheit gekauft','Geschenk angeklickt: nichts',
-    'Geschenk angeklickt: Bonus','Schleife gekauft','Verdichtung gestartet',
-    'Kalibrierung abgeschlossen','Tagesbonus abgeholt','Zwischenspeicher geleert',
-    'Ausschüttung nach Klickzahl','Trigger gekauft','Ritual gekauft'];
+  const muster = EN_()
+    ? ['Stimulus bought','Habit bought','Gift clicked: nothing','Gift clicked: bonus',
+       'Loop bought','Compression started','Calibration complete','Daily bonus claimed',
+       'Buffer emptied','Payout by click count','Trigger bought','Ritual bought']
+    : ['Reiz gekauft','Gewohnheit gekauft','Geschenk angeklickt: nichts',
+       'Geschenk angeklickt: Bonus','Schleife gekauft','Verdichtung gestartet',
+       'Kalibrierung abgeschlossen','Tagesbonus abgeholt','Zwischenspeicher geleert',
+       'Ausschüttung nach Klickzahl','Trigger gekauft','Ritual gekauft'];
   for(let i = out.length; i < n; i++){
     const k = i-echt.length;
     const r = prng01('verlauf|'+k);
@@ -2113,22 +2154,22 @@ function wartungTick(){
     w.until = now()+MAINT_LEN;
     w.next = now()+MAINT_EVERY+MAINT_LEN;
     w.count++; w.clicks = 0;
-    toast(genName(w.gen)+' ist in Wartung. Fünf Minuten ohne Produktion.');
-    logEvent(genName(w.gen)+' in Wartung');
+    toast(genName(w.gen)+T(' ist in Wartung. Fünf Minuten ohne Produktion.',' is under maintenance. Five minutes without production.'));
+    logEvent(genName(w.gen)+T(' in Wartung',' under maintenance'));
   }
 }
 function wartungKlick(){
   const w = state.wartung;
   if(!wartungAktiv()) return;
   w.clicks++;
-  if(w.clicks >= MAINT_CLICKS){ w.until = 0; w.repairs++; toast('Repariert.'); save(); }
+  if(w.clicks >= MAINT_CLICKS){ w.until = 0; w.repairs++; toast(T('Repariert.','Repaired.')); save(); }
 }
 function wartungFunken(){
   const w = state.wartung;
   if(!wartungAktiv()) return;
-  if(state.funken.val < MAINT_FUNK){ toast('Dafür fehlen dir Funken.'); return; }
+  if(state.funken.val < MAINT_FUNK){ toast(T('Dafür fehlen dir Funken.','You do not have enough sparks.')); return; }
   state.funken.val -= MAINT_FUNK; w.until = 0; w.funk++;
-  toast('Freigekauft.');
+  toast(T('Freigekauft.','Bought free.'));
   save();
 }
 
@@ -2160,7 +2201,7 @@ const MECHANICS_3 = [
       ['Aktuelle Chance','ab Zug 75 je +6 Punkte', de((gachaChance(state.gacha.pity)*100).toFixed(1))+' %'],
       ['Mitleidszähler','garantiert bei 90', state.gacha.pity+' / '+GACHA_HARD],
       ['Nächster Zug','prng(automat|'+state.gacha.draws+')',
-        (opt('pool')||glasOn()) ? (p.treffer?'selten: ':'')+BADGES[p.idx] : 'verdeckt'],
+        (opt('pool')||glasOn()) ? (p.treffer?T('selten: ','rare: '):'')+badgeName(p.idx) : T('verdeckt','hidden')],
       ['Doppelte','geben Funken zurück', state.gacha.dups+' × '+GACHA_DUP]
     ];
   }
@@ -2620,6 +2661,707 @@ MECHANICS.forEach(m => MECH_BY_ID[m.id] = m);
 /* Mechaniken mit einer eigenen Karte auf dem Anlage-Tab. */
 const ANLAGE_MECHS = ['klara','energie','kalender','endowed','saison','wait','overflow','rank','ikea','scroll'];
 
+/* ======================================================================
+   Englische Fassung. Das deutsche Original bleibt die Vorlage; fehlt hier
+   ein Eintrag, zeigt das Spiel weiterhin den deutschen Text.
+====================================================================== */
+const EN = {
+ui:{
+  'ribbon':'Glass Box', 'sub':'A factory for attention', 'unit':'impulses',
+  'hud.syn':'Synapses', 'hud.kl':'Clarity', 'hud.mult':'Multiplier', 'hud.funk':'Sparks',
+  'tab.fabrik':'Factory', 'tab.anlage':'Plant', 'tab.laden':'Store', 'tab.klarheit':'Clarity',
+  'tab.archiv':'Archive', 'tab.spiegel':'Mirror',
+  'click':'Generate impulse', 'buy1':'Buy ×1', 'buy10':'Buy ×10', 'buymax':'Buy max',
+  'h.prestige':'Rewiring', 'h.klara':'Klara, the machinist', 'h.verd':'Compressor',
+  'h.stamp':'Stamp card', 'h.saison':'Season', 'h.cal':'Daily bonus', 'h.ausbau':'Expansion',
+  'h.tank':'Buffer', 'h.rank':'Leaderboard', 'h.namen':'Your plant', 'h.verlauf':'History',
+  'h.funken':'Sparks', 'h.klarheit':'Clarity', 'h.archiv':'Archive', 'h.katalog':'Catalogue',
+  'h.momente':'Moments', 'h.spiegel':'Mirror', 'h.glashaus':'Glass house',
+  'save':'Save', 'save2':'Save', 'rename':'Rename generators',
+  'ph.klara':'What should she call you?', 'ph.anlage':'Name of your plant',
+  'klara.hint':'Optional. The name stays in your browser.',
+  'funken.hint':'Sparks are this game’s second currency. You buy them with impulses, and with them you buy everything else. They never cost money.',
+  'funken.bag':'In the bag', 'funken.packs':'Packs', 'funken.items':'Redeem', 'funken.gacha':'Machine',
+  'klarheit.hint':'You earn Clarity for understanding how this game treats you. You can spend it to switch parts of the game off. Nothing here makes you stronger. Most of it makes the game quieter.',
+  'archiv.hint':'Every leaflet you have read. Available at any time.',
+  'spiegel.hint':'A report on how you play, built from data that lives only in your browser. You decide whether you want to see it.',
+  'report':'Generate report',
+  'ghlink':'Source code of the probabilities',
+  'gh.hint':'Everything currently deciding things about you. Live from the game state.',
+  'nodata':'All data stays in your browser. There is no server.',
+  'wipe':'Delete save',
+  'ab.h':'You won by leaving.', 'ab.list':'Leaflets you read',
+  'ab.wipe':'Delete the save and go', 'ab.stay':'Keep playing anyway',
+  'dev.h':'Debug', 'dev.trigger':'Trigger mechanic'
+},
+gens:[
+  {name:'Stimulus', desc:'A brief spike. Nothing more happens.'},
+  {name:'Habit',    desc:'Repetition that no longer needs a decision.'},
+  {name:'Loop',     desc:'Stimulus and response short-circuit.'},
+  {name:'Trigger',  desc:'Something outside starts you.'},
+  {name:'Ritual',   desc:'The loop gets a time of day.'},
+  {name:'System',   desc:'It keeps running without you.'}
+],
+shop:{
+  probs:{name:'Show the probabilities', desc:'The gift button carries its real hit rate visibly on its face.'},
+  calm:{name:'Turn off pulsing and animated lures', desc:'Nothing blinks any more, nothing breathes, nothing tugs at your eye.'},
+  timers:{name:'All timers permanently visible', desc:'Every running countdown sits openly in the interface, including the next gift.'},
+  noloss:{name:'Disable the loss timer', desc:'The calibration no longer expires. The bonus stays permanent. The honest variant.'},
+  auto:{name:'Autoclicker: the game plays itself', desc:'Five clicks per second, automatically. The most honest idle mechanic of them all.'},
+  fair:{name:'Un-weight the near misses', desc:'The "Almost." now appears only as often as real chance allows: on 6 instead of 55 percent of failures.'},
+  netto:{name:'Net result instead of celebration', desc:'The compressor stops celebrating. It states the result minus the stake, and its expected value up front.'},
+  nolimit:{name:'Remove the energy cap', desc:'The bar is always full. No waiting, no appointments to come back for.'},
+  kalfreeze:{name:'Freeze the calendar', desc:'A missed day no longer resets anything. Progress stays where it is.'},
+  nosocial:{name:'Hide the invented players', desc:'The number of supposedly active players and the purchase tip disappear.'},
+  noklara:{name:'Let Klara fall silent', desc:'The character stays, but says nothing and gives nothing any more.'},
+  onecurrency:{name:'All prices in impulses', desc:'Every spark price carries its real impulse value, and you can buy directly — no detour, no leftover balance.'},
+  pool:{name:'Open up the pool and the counter', desc:'Every badge with its odds, the pity counter and the next draw lie open. Wanted badges can be taken directly.'},
+  nogaps:{name:'Hide empty catalogue slots', desc:'The catalogue shows only what you have. No completeness counter any more.'},
+  nostamp:{name:'Stamp card without the gifted head start', desc:'New cards start at zero and need only eight fields. Exactly as much work as before.'},
+  linear:{name:'Linear progress bars', desc:'Bars show the real state instead of a built-in final sprint.'},
+  nosaison:{name:'Switch off seasonal expiry', desc:'Unclaimed tiers no longer expire. The ladder stays where it is.'},
+  noach:{name:'Hide the achievement list', desc:'The list and its percentage disappear. They never did anything anyway.'},
+  nojuice:{name:'Reduce feedback to what is necessary', desc:'No confetti, no shaking, no flying numbers. The values still change.'},
+  notitle:{name:'Leave the title and icon alone', desc:'The tab stops blinking while you are elsewhere.'},
+  ratio:{name:'Reveal the click counter', desc:'The count to the next payout is visible. The variable schedule becomes a predictable one.'},
+  nowait:{name:'Remove the expansion wait', desc:'Paid expansion tiers take effect immediately. The speed-up button becomes pointless.'},
+  nooverflow:{name:'Buffer without overflow', desc:'The tank holds without limit. Nothing is lost while you are away.'},
+  normalize:{name:'Reset your own names', desc:'Sets all names back to the defaults, with one click.'},
+  noneighbor:{name:'Remove the neighbour', desc:'The comparison value disappears. Your number then stands on its own.'},
+  norubber:{name:'Freeze the leaderboard', desc:'No more rubber-banding. Every rank shows its fixed factor.'},
+  stopcue:{name:'History with an ending', desc:'The history ends after the real entries, with a visible final marker.'},
+  fixdiff:{name:'Nail down the hit rate', desc:'The rate is fixed at 30 percent and stops following you.'},
+  nomaint:{name:'Switch off maintenance windows', desc:'Nothing breaks artificially any more.'},
+  glas:{name:'Glass Box mode', desc:'Everything keeps running, but nothing is hidden any more. There is nothing left to buy afterwards.'}
+},
+ach:{
+  ersterGen:'The first stimulus', zehnGen:'Ten of something', prestige:'Rewired once',
+  leer:'Got nothing ten times', fast:'Almost won ten times', verdichtet:'Ten compressions',
+  kalender7:'A full calendar week', sammler:'Twelve badges', komplett:'Catalogue complete',
+  saison10:'Season played through', nacht:'Between two and five', kaefig:'Has seen the cage',
+  glaskasten:'Entered the glass box', alleZettel:'Read every leaflet'
+},
+badges:['Ringtone','Vibration','Red dot','Unread','Preview','Countdown','Confetti','Fanfare',
+  'Leaderboard','Progress bar','Spinner','Autoplay','Endless feed','Pre-filled','Interim score',
+  'Second chance','Last chance','Today only','Just for you','Others also viewed','Almost there',
+  'Streak','Daily bonus','Sticker album','Swipe','Little heart','Verified','Reminder',
+  'New for you','Recommended','Live','Now or never'],
+mech:{},
+funkitems:{
+  refill:{name:'Refill energy now', desc:'Fills the energy bar. No impulse value, only saved waiting.'},
+  boost:{name:'Double production, 10 minutes', desc:'Doubles your production for ten minutes.'},
+  sprung:{name:'Time jump: 20 minutes of production', desc:'Credits you 20 minutes of production immediately.'}
+},
+packs:[
+  {label:'Small pack', hint:''},
+  {label:'Popular', hint:'+8 % more per impulse'},
+  {label:'Best value', hint:'+23 % more per impulse'},
+  {label:'Large pack', hint:'+28 % more per impulse'}
+]
+};
+
+/* --- Übersetzung: englische Fassung liegt als Auflage über dem deutschen Original --- */
+function trM(id){ return EN_() ? (EN.mech[id]||null) : null; }
+function mName(m){ const e=trM(m.id); return (e&&e.name)||m.name; }
+function mKurz(m){ const e=trM(m.id); return (e&&e.kurz)||m.kurz; }
+function zTitel(m){ const e=trM(m.id); return (e&&e.titel)||m.zettel.titel; }
+function zText(m){
+  const e=trM(m.id);
+  if(e&&e.text) return e.text(state);
+  return typeof m.zettel.text==='function' ? m.zettel.text(state) : m.zettel.text;
+}
+function zStats(m){
+  const e=trM(m.id);
+  if(e&&e.stats) return e.stats(state);
+  return m.zettel.stats ? m.zettel.stats(state) : null;
+}
+function zQuelle(m){ const e=trM(m.id); return (e&&e.quelle)||m.zettel.quelle; }
+function zFrage(m){ const e=trM(m.id); return (e&&e.frage)||m.zettel.frage; }
+function zListe(m){
+  const e=trM(m.id);
+  if(e&&e.liste) return e.liste();
+  return m.zettel.liste ? m.zettel.liste() : null;
+}
+function zButtons(m){
+  if(!m.zettel.extraButtons) return null;
+  const b = m.zettel.extraButtons(), e = trM(m.id);
+  if(e&&e.buttons) b.forEach((x,i)=>{ if(e.buttons[i]) x.label = e.buttons[i]; });
+  return b;
+}
+function ghFallback(label, formula){
+  if(!EN_()) return [label, formula];
+  const l = String(label).replace(/^Platz /,'Rank ').replace(/^Paket (\d+) Funken$/,'Pack of $1 sparks');
+  const f = String(formula).replace(/fester Faktor/,'fixed factor').replace(/nachgeführt/,'rubber-banded')
+    .replace(/^du$/,'you').replace(/^× (\d+) Sek\. Produktion$/,'× $1 s of production');
+  return [l, f];
+}
+/* Zeilen werden über das deutsche Label zugeordnet, nicht über den Index -
+   sonst verrutschen die Übersetzungen bei bedingten Zeilen. */
+function mGH(m){
+  let rows=[]; try{ rows = m.glashaus(state)||[]; }catch(err){ rows=[]; }
+  const e = trM(m.id);
+  if(!e || !e.gh) return rows.map(r => { const f=ghFallback(r[0],r[1]); return [f[0], f[1], W(r[2])]; });
+  const pool={}, used={};
+  e.gh.forEach(g => { (pool[g[0]] = pool[g[0]] || []).push(g); });
+  return rows.map(r => {
+    const list = pool[r[0]];
+    if(!list){ const f=ghFallback(r[0],r[1]); return [f[0], f[1], W(r[2])]; }
+    const i = used[r[0]] || 0; used[r[0]] = i+1;
+    const g = list[Math.min(i, list.length-1)];
+    return [g[1], g[2], W(r[2])];
+  });
+}
+function sName(x){ return (EN_() && EN.shop[x.id]) ? EN.shop[x.id].name : x.name; }
+function sDesc(x){ return (EN_() && EN.shop[x.id]) ? EN.shop[x.id].desc : x.desc; }
+function genDesc(i){ return (EN_() && EN.gens[i]) ? EN.gens[i].desc : GENS[i].desc; }
+function badgeName(i){ return (EN_() && EN.badges[i]) ? EN.badges[i] : BADGES[i]; }
+function achLabel(a){ return (EN_() && EN.ach[a.id]) ? EN.ach[a.id] : a.label; }
+
+EN.mech.zahlenrausch = {
+  name:'Number rush', kurz:'Big numbers with suffixes instead of columns of digits.',
+  titel:'Why 1.20 B feels like 1.20 K',
+  text:()=>([
+    'You just saw the first suffix change: 999 turned into 1.00 K. From here on this game shows you three digits and a letter, nothing else.',
+    'That is convenient, but it also does something else: it makes every increase look the same size. The jump from 1.00 K to 1.20 K looks identical to the one from 1.00 B to 1.20 B — even though the second is a million times more impulses.',
+    'Your perception already works in relative terms: a difference is measured against whatever is currently there, not in absolute units. The suffix notation amplifies that instead of correcting for it.',
+    'In practice: the feeling of progress stays constant while the actual increase runs away exponentially. You can play this game for weeks and always sense the same pace.'
+  ]),
+  stats:s=>'You have generated '+fmt(s.totalEarned)+' impulses so far.',
+  quelle:'Weber–Fechner law; G. T. Fechner, Elemente der Psychophysik, 1860.',
+  gh:[['Anzeigeformat','Display format','3 significant digits + suffix'],
+      ['Erzeugt gesamt','Generated in total','totalEarned']]
+};
+EN.mech.ofen = {
+  name:'The oven glance', kurz:'A visible calibration that stays open for four minutes.',
+  titel:'The open loop',
+  text:()=>([
+    'A bar ran for four minutes. It did nothing you could not also have got by waiting — the bonus equals 60 seconds of your production.',
+    'It worked anyway. A visibly interrupted action creates the urge to resume it — like an oven you have switched on. This is well established: a review of 59 studies finds that resumption tendency reliably.',
+    'What the same review does not find is the more famous part of the story. That unfinished things are remembered better could not be confirmed across 37 studies — the ratio came out at 0.99, that is, no advantage at all. The oven pulls you back, but it does not burn itself into memory.',
+    'That is exactly why the bar sits in plain view and not in a submenu. It is not about the 60 seconds. It is about you leaving the page open for those four minutes.',
+    'Every loading bar, every "3 of 5 steps complete", every half-filled progress ring in an app works with the same effect.'
+  ]),
+  stats:()=>'The calibration ran for '+dur(OFEN_MS/1000)+' and gave you '+OFEN_REWARD_S+' seconds of production.',
+  quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379; R. Ghibellini & B. Meier (2025), Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects, Humanities and Social Sciences Communications 12:962. The original finding: B. Zeigarnik (1927), Psychologische Forschung 9:1–85.',
+  gh:[['Kalibrierung','Calibration','4:00 minutes, once'],
+      ['Restzeit','Time left','endsAt - now'],
+      ['Status','Status',''],
+      ['Belohnung','Reward','60 × production/sec.']]
+};
+EN.mech.geschenk = {
+  name:'Variable reward', kurz:'A gift button at random intervals. Usually it is empty.',
+  titel:'The schedule behind the gift',
+  text:()=>([
+    'The button appears at random intervals between 45 and 120 seconds and stays visible for 8 seconds. In 30 percent of cases it gives a bonus. In 70 percent it says: Nothing.',
+    'This combination — reward yes, but unpredictable when — is called a variable reinforcement schedule. In Skinner’s experimental arrangements, pigeons pecked noticeably more persistently under this condition and stopped noticeably later after the reward ended than pigeons that were fed reliably.',
+    'The reason is uncomfortably simple: if any attempt could be the right one, there is no good moment to stop. The uncertainty itself keeps the behaviour going, not the reward.',
+    'The same structure sits inside loot boxes, slot machines and every feed you pull down to see whether something new has arrived.'
+  ]),
+  stats:s=>'You clicked '+s.gift.clicks+' times, '+s.gift.empty+' of those were empty ('
+    +(s.gift.clicks?Math.round(100*s.gift.empty/s.gift.clicks):0)+' percent).',
+  quelle:'C. B. Ferster & B. F. Skinner (1957), Schedules of Reinforcement, Appleton-Century-Crofts.',
+  gh:[['Trefferquote','Hit rate','GIFT_CHANCE'],
+      ['Intervall','Interval','uniform(45 s, 120 s)'],
+      ['Sichtbar','Visible','GIFT_LIFE'],
+      ['Treffer-Wert','Hit value','120 × production/sec.'],
+      ['Verschwindet in','Disappears in','hideAt - now'],
+      ['Nächstes Geschenk in','Next gift in','nextAt - now'],
+      ['Deine Bilanz','Your record','clicks / of those empty']]
+};
+EN.mech.nearmiss = {
+  name:'Near miss', kurz:'A failure that looks as if it almost worked.',
+  titel:'The "Almost." is built in',
+  text:()=>([
+    'When the gift is empty it sometimes shows you two of three symbols: ● ● ○. That looks as if it almost worked. It did not almost work — a failure is a failure, however it is displayed.',
+    'The proportion is faked. 55 percent of all failures are shown to you as near misses. With honest randomness it would be 6 percent — two of 32 positions sit directly next to the hit.',
+    'This is exactly how slot machines have worked since the 1980s: virtual reels steer towards the position next to the jackpot artificially often. A near win is processed in the brain much like a small win, although it is a loss.',
+    'The effect shows up in your own data:'
+  ]),
+  stats:s=>{
+    const a=s.nm.nah?(s.nm.clicksNah/s.nm.nah):0, b=s.nm.plain?(s.nm.clicksPlain/s.nm.plain):0;
+    return 'After an "Almost." you clicked '+de(a.toFixed(1))+' times on average in the following ten seconds, after a plain "Nothing." '+de(b.toFixed(1))+' times.'
+      +(a>b?' The near miss made you carry on faster.':' For you the difference is small — that happens.');
+  },
+  quelle:'H. W. Chase & L. Clark (2010), Gambling severity predicts midbrain response to near-miss outcomes, Journal of Neuroscience 30(18):6180–6187; K. Harrigan & M. Dixon (2009), PAR Sheets, probabilities, and slot machine play, Journal of Gambling Issues 23.',
+  gh:[['Beinahe-Treffer','Near misses','share of failures'],
+      ['davon ehrlich','honest value','2 of 32 reel positions'],
+      ['Deine Bilanz','Your record','"Almost." / "Nothing."'],
+      ['Klicks danach','Clicks afterwards','avg. within 10 seconds']]
+};
+EN.mech.verlust = {
+  name:'Loss timer', kurz:'A bonus you only keep if you come back.',
+  titel:'What you lose weighs double',
+  text:()=>([
+    'Since your first rewiring you have a bonus of 25 percent. The game did not simply give it to you — it put a countdown next to it.',
+    'The difference is decisive. A bonus you can gain motivates moderately. A bonus you can lose motivates about twice as strongly. Losses are weighted more heavily than equally sized gains.',
+    'That is why it does not say "Come back tomorrow for +25 percent" but "Your calibration expires in 23:59:59". The same thing in substance, something entirely different psychologically.',
+    'The penalty on expiry is deliberately mild: minus 10 percent for one hour. It does not have to hurt. It only has to exist.',
+    'From here on you are working for the game.'
+  ]),
+  stats:s=>'The timer has been running for '+dur(s.kalib.bannerSince?(now()-s.kalib.bannerSince)/1000:0)
+    +' this session. You can switch it off permanently in the Clarity shop — the bonus stays either way.',
+  quelle:'D. Kahneman & A. Tversky (1979), Prospect Theory: An Analysis of Decision under Risk, Econometrica 47(2):263–291.',
+  gh:[['Kalibrierungsbonus','Calibration bonus','+25 % while valid'],
+      ['Timer','Timer','switched off (Clarity)'],
+      ['Läuft ab in','Expires in','expires - now'],
+      ['Strafe bei Ablauf','Penalty on expiry','×0.9 for 60 min']]
+};
+EN.mech.streak = {
+  name:'Streak', kurz:'A number counting how many days in a row you showed up.',
+  titel:'The number you do not want to lose',
+  text:()=>([
+    'You have been here five days in a row. For that you get a bonus that rises by one percent per day, capped at 14 percent.',
+    'The bonus is the smaller part of the mechanic. The bigger one is the number itself. It turns a series of separate decisions into a single running commitment — and the wish to stay consistent with your own past behaviour is stronger than the wish for 5 percent more production.',
+    'That is why breaking it hurts although almost nothing happens arithmetically. It is not the bonus that is lost, but a series you built yourself.',
+    'An honest question before you carry on:'
+  ]),
+  frage:'Would you play tomorrow if that number were not there?',
+  stats:s=>'Current streak: '+s.streak.days+' days. Current bonus: +'+Math.min(s.streak.days,STREAK_CAP)+' percent.',
+  quelle:'R. Cialdini, Influence: The Psychology of Persuasion, 1984 (commitment and consistency).',
+  buttons:['Freeze the streak forever'],
+  gh:[['Serie','Streak','consecutive days'],
+      ['Bonus','Bonus','1 % per day, max. 14 %'],
+      ['Zurücksetzen','Reset','when a calendar day is skipped']]
+};
+EN.mech.fomo = {
+  name:'FOMO event', kurz:'An event that only ever runs today. And then again.',
+  titel:'The calendar behind the scarcity',
+  text:()=>([
+    'The event comes back every Sunday. It was never scarce, only scheduled.',
+    'Time pressure does not change the value of a thing, but its attractiveness. As soon as something is announced as available for a limited time it seems more desirable — in classic experiments people rated exactly the same cookies higher when only a few were left in the jar.',
+    'The countdown in the banner is real. The scarcity behind it is invented. Both at the same time, as almost always with "today only", "only 2 left" or "offer ends in".',
+    'Here are the next dates, so you can plan calmly:'
+  ]),
+  liste:()=>nextSundays(4).map(d=>dateShort(d)+' — double production'),
+  stats:()=>'The event runs for at most 3 hours and doubles your production during that time.',
+  quelle:'S. Worchel, J. Lee & A. Adewole (1975), Effects of supply and demand on ratings of object value, Journal of Personality and Social Psychology 32(5):906–914.',
+  gh:[['Verdoppelung','Doubling','×2 on production'],
+      ['Endet in','Ends in','endsAt - now'],
+      ['Rhythmus','Rhythm','every Sunday, once a week']]
+};
+EN.mech.sunk = {
+  name:'Sunk cost', kurz:'The time you have already invested.',
+  titel:'Three hours',
+  text:s=>([
+    'You have spent '+dur(s.tele.playSeconds)+' in this game so far. The curve above is your own, from the data in your browser.',
+    'That time is spent. It does not come back, whatever you do next. It still feels like an argument: whoever has invested that much is reluctant to stop — even when the coming hours bring nothing in their own right.',
+    'That is the only point this leaflet wants to make: time already invested is not a reason to keep playing. Enjoyment is one. Curiosity is one. The curve is not.',
+    'Your answer has no effect on the game. It only reappears in the Mirror.'
+  ]),
+  frage:'You have invested this time. Is that a reason to keep playing?',
+  buttons:['Yes, because I enjoy it','Not really'],
+  quelle:'H. R. Arkes & C. Blumer (1985), The psychology of sunk cost, Organizational Behavior and Human Decision Processes 35(1):124–140.',
+  gh:[['Gesamte Spielzeit','Total play time','summed in the 100 ms tick'],
+      ['Deine Antwort','Your answer','']]
+};
+
+EN.mech.klara = {
+  name:'Klara', kurz:'A character who is glad you are here.',
+  titel:'Klara is a list of sentences',
+  text:s=>([
+    'Klara greets you, remembers your name, is pleased when you return and occasionally gives you something. She consists of about fifteen sentences and a timer.',
+    'What arises is called a parasocial relationship: a one-sided bond with a figure that does not know you. The term comes from 1950s television research, "intimacy at a distance", and today describes the attachment to game characters, streamers or assistants just as well.',
+    'On top of that comes reciprocity. A gift creates a sense of debt, and debt gets repaid — here with attention. That is why she gives you small things instead of simply crediting them.',
+    'Staying honest also means this: recent research finds that parasocial attachment barely influences spending directly. It works indirectly, through satisfaction and commitment — that is, through the fact that you stay.'
+  ]),
+  stats:s=>'Klara has given you something '+s.klara.gifts+' times'
+    +(s.klara.name?' and calls you "'+s.klara.name+'" — the name you entered yourself.':'.'),
+  quelle:'D. Horton & R. R. Wohl (1956), Mass Communication and Para-Social Interaction, Psychiatry 19(3):215–229.',
+  gh:[['Klara','Klara','sentences from a list'],
+      ['Geschenk','Gift','every 15 min, 30 s of production'],
+      ['Nächstes Geschenk','Next gift','lastGift + 15 min'],
+      ['Name','Name','entered by you']]
+};
+EN.mech.social = {
+  name:'Invented players', kurz:'A number suggesting a lot is going on here.',
+  titel:'There is nobody here but you',
+  text:()=>([
+    'Above the factory it says how many players are currently active. That number is invented. There is no server, no other players and no connection to the outside — nothing about that has changed.',
+    'It is produced from a base value of 18,400, a daily curve with 24 sampling points and a random value computed from the date. That is why it is high in the evening and low at five in the morning: because a table says so.',
+    'The mechanism behind it is social proof. In unclear situations people orient themselves by what others do. A large number answers the question "is this worthwhile?" without answering it.',
+    'The same goes for the purchase tip. "78 percent buy next: Ritual" is computed from your own save — it is the next generator you could afford.'
+  ]),
+  stats:()=>'Currently displayed: '+fmtInt(crowdNow())+' active players. Actually present: 1.',
+  quelle:'S. E. Asch (1951), Effects of group pressure upon the modification and distortion of judgments; R. Cialdini, Influence, 1984 (social proof).',
+  gh:[['Angezeigte Spieler','Players displayed','base × hourly weight × random'],
+      ['Basiswert','Base value','CROWD_BASE'],
+      ['Stundengewicht','Hourly weight','table of 24 values'],
+      ['Streuung','Spread','0.94 + 0.12 × prng(date|hour|5 min)'],
+      ['Tatsächlich anwesend','Actually present','']]
+};
+EN.mech.energie = {
+  name:'Energy', kurz:'A bar that brings you back for appointments.',
+  titel:'Why the bar has to be empty',
+  text:s=>([
+    'The energy bar limits nothing the game really needs. Your production keeps running, your generators keep running. All it limits is how often you may intervene yourself.',
+    'That is precisely the point. A resource that slowly refills by itself turns a game into an appointment: you come back because something has grown in the meantime. In the literature this pattern is called "playing by appointment" and counts among the temporal dark patterns.',
+    'A second effect comes on top: full energy feels like something you waste by not using it. It is not the benefit that pulls you back, but the idea of a loss.',
+    'Refilling instantly costs impulses here. In most games built this way, it costs money.'
+  ]),
+  stats:s=>'You have spent '+dur(s.energie.blockedS)+' without energy so far'
+    +(s.energie.refills?' and refilled instantly '+s.energie.refills+' times.':'.'),
+  quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games, Foundations of Digital Games.',
+  gh:[['Energie','Energy','val / EN_MAX'],
+      ['Regeneration','Regeneration','one unit every 8 min'],
+      ['Nächste Einheit in','Next unit in','ts + 8 min - now'],
+      ['Sofort auffüllen','Refill instantly','600 s of production'],
+      ['Ohne Energie gewartet','Waited without energy','summed']]
+};
+EN.mech.ldw = {
+  name:'Loss disguised as a win', kurz:'A celebration for a result smaller than the stake.',
+  titel:'It was celebrated anyway',
+  text:s=>([
+    'The compression takes a stake and pays back between 0.30 and 1.60 times. The expected value is 0.95 — in the long run you lose five percent of the stake.',
+    'That is not the interesting part. The interesting part is that every round with a payout is celebrated as a win, even when it is smaller than the stake. In slightly more than half of all rounds, "You won!" is a loss.',
+    'For slot machines this effect is well documented: in an analysis of all 259,440,000 possible outcomes of a multi-line machine, the frequency of disguised losses at full line count reached or exceeded that of real wins. Players’ skin conductance responded to both equally strongly, and more weakly to clear losses. Whoever experiences many of them overestimates afterwards how often they won.',
+    'The number stays the same, however it is celebrated.'
+  ]),
+  stats:s=>'In '+s.verd.runs+' rounds the game celebrated a loss '+s.verd.ldw
+    +' times. Your balance: stake '+fmt(s.verd.staked)+', returned '+fmt(s.verd.paid)+' — that is '
+    +(s.verd.paid>=s.verd.staked?'+':'−')+fmt(Math.abs(s.verd.paid-s.verd.staked))+' impulses.',
+  quelle:'M. J. Dixon, K. A. Harrigan, R. Sandhu, K. Collins & J. A. Fugelsang (2010), Losses disguised as wins in modern multi-line video slot machines, Addiction 105:1819–1824.',
+  gh:[['Einsatz','Stake','60 s of production'],
+      ['Auszahlung','Payout','uniform 0.30 – 1.60 ×'],
+      ['Getarnte Verluste','Disguised losses','share with payout < stake'],
+      ['Deine Bilanz','Your balance','returned − stake'],
+      ['Feier','Celebration','confetti on every payout']]
+};
+EN.mech.kalender = {
+  name:'Login calendar', kurz:'Seven days, rising reward, one day off resets it.',
+  titel:'It is not showing up that gets rewarded',
+  text:s=>([
+    'The calendar pays N times the base reward on day N. That is the bait. The actual mechanism is the reset: one missed day throws you back to day 1.',
+    'That inverts the logic. It no longer feels as if you were being rewarded for coming, but as if you were being punished for staying away — and a looming punishment weighs more heavily than an equally sized reward.',
+    'This mechanic is the most widespread of its kind. In a study of the forty most-played mobile titles in South Korea, the daily login bonus appeared in 95 percent of them.',
+    'In case you are wondering how long it takes for this to become a habit: the frequently quoted 66 days is a median with a range from 18 to 254 days. The same study also showed that a single missed day does not measurably disturb habit formation. So the reset in the game models nothing real.'
+  ]),
+  stats:s=>'You are on day '+s.cal.day+' of 7, have claimed '+s.cal.claims+' times'
+    +(s.cal.resets?' and been reset '+s.cal.resets+' times.':' and lost nothing so far.'),
+  quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect, Journal of Consumer Research 32(4):504–512; P. Lally, C. van Jaarsveld, H. Potts & J. Wardle (2010), How are habits formed, European Journal of Social Psychology 40:998–1009.',
+  gh:[['Kalendertag','Calendar day','1 to 7'],
+      ['Belohnung','Reward','day × 30 s of production'],
+      ['Heute abholbar','Claimable today','claimedDay ≠ today'],
+      ['Rücksetzer','Reset','on a missed day'],
+      ['Zurückgesetzt','Times reset','counter']]
+};
+EN.mech.funken = {
+  name:'Sparks', kurz:'A second currency that makes the price unreadable.',
+  titel:'Two currencies, one purpose',
+  text:s=>([
+    'The store does not sell items, it sells sparks. The items then cost sparks. That detour is the whole trick.',
+    'It separates paying from buying. Whoever calculates in an artificial currency loses the connection to real value — the unpleasant moment of paying sits with the pack purchase, the moment of buying sits hours later and feels free.',
+    'Two further details are no accident. The packs get cheaper per spark the bigger they are — the worst unit price sits at the top and makes everything below look cheap. And the prices are chosen so that a remainder always stays behind, too small for the next purchase and too large to forget.',
+    'Here all of this costs only impulses, never money. The effect is the same, and it can be recalculated in your own numbers:'
+  ]),
+  stats:s=>'You have exchanged '+fmt(s.funken.paidImp)+' impulses for sparks and received equivalents worth '
+    +fmt(s.funken.gotImp)+' impulses. Left in the bag: '+fmtInt(s.funken.val)+' sparks.',
+  quelle:'D. Prelec & G. Loewenstein (1998), The Red and the Black: Mental Accounting of Savings and Debt, Marketing Science 17(1):4–28; A. Tversky & D. Kahneman (1974), Judgment under Uncertainty (anchoring).',
+  gh:[['Kurs','Exchange rate','best pack price'],
+      ['Getauscht','Exchanged','impulses in / value out'],
+      ['Restguthaben','Remaining balance','']]
+};
+EN.mech.gacha = {
+  name:'The machine', kurz:'A draw from a bag, with a guaranteed hit eventually.',
+  titel:'The counter that holds you',
+  text:s=>([
+    'The machine draws a rare badge with a one percent base chance. From the 75th draw without a hit the chance rises by six percentage points per draw; on the 90th the hit is guaranteed.',
+    'This pity counter is often sold as a courtesy, and it does prevent endless bad luck. But it also creates something else: past a certain point the guaranteed hit is close enough that stopping feels like giving it away.',
+    'Chance is thereby turned into a debt you pay off. The counter stops when you stop — it does not expire, but it waits.',
+    'The second grip is the duplicate. A badge you already own is not a win, but it is booked as a payout and returns five sparks. That way even a failed draw feels like a yield.'
+  ]),
+  stats:s=>'You have drawn '+s.gacha.draws+' times, '+s.gacha.dups+' of those duplicates, and received '
+    +s.gacha.rares+' rare badges. Your counter stands at '+s.gacha.pity+' of '+GACHA_HARD+'.',
+  quelle:'D. Zendle & P. Cairns (2018), Video game loot boxes are linked to problem gambling: Results of a large-scale survey, PLOS ONE 13(11):e0206767 (n = 7,422); on the Chinese disclosure requirement since 2017 see L. Y. Xiao (2021), Regulating loot boxes as gambling.',
+  gh:[['Grundchance','Base chance','GACHA_BASE'],
+      ['Aktuelle Chance','Current chance','from draw 75, +6 points each'],
+      ['Mitleidszähler','Pity counter','guaranteed at 90'],
+      ['Nächster Zug','Next draw','prng(machine|n)'],
+      ['Doppelte','Duplicates','return sparks']]
+};
+EN.mech.sammlung = {
+  name:'Catalogue', kurz:'Empty slots calling out to you.',
+  titel:'The gap does the work',
+  text:()=>([
+    'The catalogue holds your badges — and the empty slots next to them. The counter "17 of 24" is the actual mechanic, not the ownership.',
+    'A visible gap pulls harder than a filled slot pleases. Collections work through the need for order and completeness: what is missing stays present, what is there drops out of attention.',
+    'That is also why the number of slots is not finite. As soon as you complete the catalogue, eight new slots appear. This is not an oversight and not a restock — it is the purpose of the display.',
+    'Incidentally the badges are called Ringtone, Red dot, Countdown, Autoplay. You are collecting the tools this game and others use to hold you.'
+  ]),
+  stats:()=>'You have filled '+badgeCount()+' of '+state.slots+' slots. Each badge gives +0.5 percent production, all of them together +'
+    +de((BADGES.length*BADGE_BONUS*100).toFixed(0))+' percent.',
+  quelle:'M. McIntosh & B. Schmeichel (2004), Collectors and Collecting: A Social Psychological Perspective, Leisure Sciences 26(1).',
+  gh:[['Abzeichen','Badges','filled / slots'],
+      ['Bonus','Bonus','+0.5 % per badge'],
+      ['Bei Vollständigkeit','On completion','new slots'],
+      ['Leere Plätze','Empty slots','visible']]
+};
+
+EN.mech.endowed = {
+  name:'Pre-filled card', kurz:'A head start that is none.',
+  titel:'Two gifted stamps',
+  text:s=>([
+    'Your stamp card has ten fields, and two of them were filled from the start. So you need eight purchases. A card with eight fields and no gift would have needed exactly as many.',
+    'The difference is measurable. In a field experiment with car wash cards, a ten-stamp card with two fields pre-stamped was tested against an empty eight-stamp card — identical effort. The pre-stamped card was fully redeemed by 34 percent of customers, the empty one by 19 percent.',
+    'The reason: whoever stands at zero has not begun. Whoever stands at two of ten is already under way — and what you have begun, you are more likely to finish.',
+    'The same mechanic sits in every profile that starts 20 percent complete, and in every loyalty programme that greets you with bonus points.'
+  ]),
+  stats:s=>'You have completed '+s.stamp.rewards+' card(s) — each with eight real steps and two gifted ones.',
+  quelle:'J. C. Nunes & X. Drèze (2006), The Endowed Progress Effect: How Artificial Advancement Increases Effort, Journal of Consumer Research 32(4):504–512 (field experiment with 300 customers).',
+  gh:[['Stempelkarte','Stamp card','filled / fields'],
+      ['Geschenkt','Gifted','on card change'],
+      ['Echte Schritte','Real steps','always the same'],
+      ['Belohnung','Reward','180 s of production']]
+};
+EN.mech.goal = {
+  name:'Goal gradient', kurz:'Bars that seem to speed up just before the goal.',
+  titel:'The final sprint is drawn in',
+  text:s=>([
+    'The progress bars in this game do not show progress. They show it to the power of 1.35 — the bar lags behind in the middle and catches up at the end. The last few percent therefore look like a sprint.',
+    'This uses a drive that exists anyway: the closer a goal, the greater the effort. It was demonstrated with coffee loyalty cards — customers bought faster the closer the free coffee came, and took a break after redeeming it.',
+    'The second part is the more interesting one. After reaching it comes the slump, and precisely then the next goal is already waiting. The up and down becomes a chain.',
+    'In your own data it looks like this:'
+  ]),
+  stats:s=>{
+    const a=s.goal.secNah?60*s.goal.clicksNah/s.goal.secNah:0, b=s.goal.secFern?60*s.goal.clicksFern/s.goal.secFern:0;
+    return 'When a bar stood above 85 percent you clicked '+de(a.toFixed(1))+' times per minute. Below 50 percent it was '+de(b.toFixed(1))+'.';
+  },
+  quelle:'R. Kivetz, O. Urminsky & Y. Zheng (2006), The Goal-Gradient Hypothesis Resurrected, Journal of Marketing Research 43(1):39–58; C. L. Hull (1932).',
+  gh:[['Balkenanzeige','Bar display','progress to the power of 1.35'],
+      ['Beispiel','Example','a real 50 % appears as'],
+      ['Beispiel','Example','a real 90 % appears as'],
+      ['Klicks je Minute','Clicks per minute','near the goal / far away']]
+};
+EN.mech.saison = {
+  name:'Season', kurz:'A reward ladder with an expiry date.',
+  titel:'Fourteen days, then it is gone',
+  text:s=>([
+    'The season runs for two weeks. Whatever you have not claimed by then expires, and the ladder starts again. The tiers themselves are small — together about twenty minutes of production.',
+    'The value does not sit in the tiers but in the clock beside them. Progress with an expiry date turns playing into a task to be completed in time, and the further the ladder is filled, the more expensive not playing on feels.',
+    'On top comes the second track. It costs sparks and retroactively unlocks the better half — so the incentive to pay rises with the progress you have already made without paying.',
+    'That is the same construction as a commercial battle pass, only without money.'
+  ]),
+  stats:s=>'Season '+s.saison.nr+', tier '+saisonStufe()+' of '+SAISON_TIERS
+    +(s.saison.expired?'. So far '+s.saison.lostTiers+' tiers have expired on you.':'. Nothing has expired on you so far.'),
+  quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games; H. R. Arkes & C. Blumer (1985), The psychology of sunk cost.',
+  gh:[['Saison','Season','number / length'],
+      ['Endet in','Ends in','start + 14 days - now'],
+      ['Stufe','Tier','points / 100'],
+      ['Verfall','Expiry','unclaimed tiers'],
+      ['Zweite Spur','Second track','500 sparks, doubles']]
+};
+EN.mech.achieve = {
+  name:'Achievements', kurz:'A list that is almost complete.',
+  titel:'Almost complete',
+  text:()=>([
+    'The archive holds a list of achievements with a percentage above it. Not one of these achievements does anything. They change neither production nor costs nor the course of the game.',
+    'What works is the unfinished list alone. A begun and interrupted action creates an urge to resume it — described in 1928 with participants who took up interrupted tasks of their own accord, without anyone asking them to.',
+    'Staying honest here means separating two claims. A review of 59 studies confirms the resumption tendency but finds no memory advantage for unfinished things: across 37 studies the ratio was 0.99. So the better-known Zeigarnik effect does not carry this mechanic — the Ovsiankina effect does.',
+    'If a number like "86 percent" bothers you, it is not the missing part that bothers you but the display.'
+  ]),
+  stats:()=>'You have '+achCount()+' of '+ACHIEVEMENTS.length+' achievements, that is '+achPct()+' percent.',
+  quelle:'M. Ovsiankina (1928), Die Wiederaufnahme unterbrochener Handlungen, Psychologische Forschung 11:302–379; R. Ghibellini & B. Meier (2025), Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects, Humanities and Social Sciences Communications 12:962.',
+  gh:[['Erfolge','Achievements','reached / total'],
+      ['Anzeige','Display','percentage'],
+      ['Wirkung auf das Spiel','Effect on the game','none'],
+      ['Liste','List','visible']]
+};
+EN.mech.juice = {
+  name:'Feedback', kurz:'Confetti, shaking, big numbers.',
+  titel:'The confetti does not make you better',
+  text:s=>([
+    'Every purchase shakes, every payout celebrates, every click throws a number upward. None of it changes a value. It is pure feedback — "juice" in the jargon.',
+    'It works anyway, because it rewards every single action and thereby invites repetition. An action with rich feedback is performed more often than the same action without.',
+    'The side finding is remarkable: in a comparison of two mechanically identical versions of a game, participants rated the juicy one better — and at the same time achieved lower scores in it. More feedback means more repetition, not more skill.',
+    'There is an optimum, though. A larger study with four gradations found medium and high dosage better than none — and better than the exaggerated version. Too much confetti hurts, as does too little.',
+    'The difference from the pulsing you can already switch off: the pulsing wants your eye before you act. This rewards you after you have acted.'
+  ]),
+  stats:s=>{
+    const a=s.juice.secIn?60*s.juice.clicksIn/s.juice.secIn:0, b=s.juice.secOut?60*s.juice.clicksOut/s.juice.secOut:0;
+    return 'In the fifteen seconds after an effect you clicked '+de(a.toFixed(1))+' times per minute, otherwise '+de(b.toFixed(1))+' times.';
+  },
+  quelle:'J. Juul & J. S. Begy (2016), Good Feedback for bad Players? A preliminary Study of \'juicy\' Interface feedback, Proceedings of the First Joint FDG/DiGRA Conference, Dundee; D. Kao (2020), The effects of juiciness in an action RPG, Entertainment Computing 34:100359.',
+  gh:[['Rückmeldung','Feedback','confetti, shaking, numbers'],
+      ['Messfenster','Measurement window','15 seconds after an effect'],
+      ['Klicks je Minute','Clicks per minute','inside window / outside']]
+};
+EN.mech.titel = {
+  name:'Title trigger', kurz:'The tab calls while you are elsewhere.',
+  titel:'The tab that blinks',
+  text:s=>([
+    'As soon as you leave this tab, its title starts alternating: between the game name and a message with a red one in front of it. The icon in the tab gets a red dot as well.',
+    'That is a notification built from browser basics. No server, no permission prompt, no push message — just the window title and a drawn icon. The effect is the same, because it works at the same place: an external trigger that sets off a behaviour that is easy anyway.',
+    'The message is also mostly empty. "Your factory keeps running" is not news, it is the normal state. The one in brackets stands for nothing.',
+    'One qualification at the end: the often-told phantom vibration — the imagined buzzing in your pocket — is mostly evidenced by self-reports and considered largely harmless. The trigger works. The claim of harm would be overstated.'
+  ]),
+  stats:s=>'The title has started blinking '+s.titel.blinks+' times, and you came back '
+    +s.titel.returns+' times while it was running.',
+  quelle:'B. J. Fogg (2009), A Behavior Model for Persuasive Design, Persuasive 09, DOI 10.1145/1541948.1541999.',
+  gh:[['Titelwechsel','Title change','every 1.2 seconds when the tab is hidden'],
+      ['Aktuelle Meldung','Current message','depends on state'],
+      ['Ausgelöst','Triggered','counter'],
+      ['Rückkehr währenddessen','Returns during it','counter']]
+};
+EN.mech.ratio = {
+  name:'Ratio schedule', kurz:'A payout by click count instead of by time.',
+  titel:'Rewarding time or rewarding clicks',
+  text:s=>([
+    'For a while now the game has occasionally paid out while you click, at intervals of eight to twenty clicks. There is no display for it, and that is the point.',
+    'The gift in the top right works on a time schedule: every 45 to 120 seconds, whatever you do. The click button works on a ratio schedule: every eight to twenty clicks, however long you take.',
+    'In Skinner’s comparison of reinforcement schedules, the variable ratio schedule produces the highest and most extinction-resistant response rate of all — higher than any time schedule. The reason is arithmetic: on a time schedule acting faster gains you nothing, on a ratio schedule it brings the reward closer.',
+    'That is why this structure sits in slot machines and not in parking meters.',
+    'Incidentally the counter only counts your own clicks. The autoclicker does not move it — otherwise it would be a time schedule again.'
+  ]),
+  stats:s=>'You have made '+fmtInt(s.vr.clicks)+' clicks against this counter and received '
+    +s.vr.payouts+' payouts, on average every '+de((s.vr.payouts?s.vr.clicks/s.vr.payouts:0).toFixed(1))+' clicks.',
+  quelle:'C. B. Ferster & B. F. Skinner (1957), Schedules of Reinforcement, chapters on variable-ratio and variable-interval schedules.',
+  gh:[['Verhältnisplan','Ratio schedule','payout every 8–20 clicks'],
+      ['Noch','Remaining','until the next payout'],
+      ['Höhe','Amount','2.5 × click value'],
+      ['Zum Vergleich','For comparison','gift = time schedule']]
+};
+EN.mech.wait = {
+  name:'Waiting time', kurz:'An expansion that only takes effect once a clock runs out.',
+  titel:'The clock is the product',
+  text:s=>([
+    'The expansion costs impulses and then takes effect — but only after twenty minutes, next time after thirty, then after forty-five. Technically there is no reason for this wait. The value has long been paid for.',
+    'The waiting time exists so that skipping it is worth something. Only the artificial brake creates the need that the speed-up button satisfies. In the literature this pattern is called pay-to-skip and counts among the temporal dark patterns.',
+    'It also produces a second effect you know from the oven glance: a running clock in view is an open loop that pulls you back.',
+    'Here skipping costs sparks, which cost impulses. In games with the same construction it costs money, and the waiting times are measured so that exactly that becomes attractive.'
+  ]),
+  stats:s=>'You are at expansion tier '+s.ausbau.level+' of '+AUSBAU_MAX
+    +(s.ausbau.skips?' and have skipped '+s.ausbau.skips+' times.':' and have never skipped.'),
+  quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games, Foundations of Digital Games.',
+  gh:[['Ausbaustufe','Expansion tier','+5 % production each'],
+      ['Kosten','Cost','600 s of production × 2^tier'],
+      ['Wartezeit','Waiting time','20 min × 1.5^tier'],
+      ['Läuft noch','Still running','endsAt - now'],
+      ['Überspringen','Skip','sparks']]
+};
+
+EN.mech.overflow = {
+  name:'Buffer', kurz:'A tank that overflows while you are away.',
+  titel:'An idle game that demands attendance',
+  text:s=>([
+    'Five percent of your production flows into a tank that holds 45 seconds of production. Once it is full, everything beyond that is lost until you empty it.',
+    'That undoes the core idea of the genre. An idle game runs on without you — that is its promise and the reason you allow it at all. A tank that overflows turns it back into something that demands your presence.',
+    'The mechanic does not work with the gain but with the loss: it is not about emptying the tank, it is about not letting anything overflow. That is the same lever as the loss timer, only by the minute instead of by the day.',
+    'What you have missed so far is below. It is not much. It is not meant to hurt either — it is only meant to bring you back regularly.'
+  ]),
+  stats:s=>'Overflowed and lost: '+fmt(s.tank.lost)+' impulses across '+dur(s.tank.overflows)
+    +' of overflowing time. You have emptied it '+s.tank.harvests+' times.',
+  quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games (temporal patterns).',
+  gh:[['Zufluss','Inflow','5 % of production'],
+      ['Fassung','Capacity','45 s of production'],
+      ['Inhalt','Contents',''],
+      ['Verloren','Lost','summed']]
+};
+EN.mech.ikea = {
+  name:'Your plant', kurz:'What you named and built yourself.',
+  titel:'Why letting go is hard',
+  text:s=>([
+    'You can rename your generators and give your plant a name. That changes not a single value. It changes how much it is worth to you.',
+    'Things assembled by oneself are systematically valued higher than identical finished ones — demonstrated with self-folded origami frogs and self-assembled shelves, for which participants wanted to pay considerably more than for the same pieces made by someone else.',
+    'In an idle game this bites twice. The plant is the result of your time anyway, and every rewiring dissolves it completely. That is exactly what makes prestige systems so effective: they demand something that costs nothing arithmetically and still feels like a loss.',
+    'The effect is not a bug. It is the reason games let you name, colour and arrange things.'
+  ]),
+  stats:s=>'You have renamed things '+s.namen.renames+' times and built '
+    +s.gens.reduce((a,b)=>a+b,0)+' generators'
+    +(s.prestiges?', and already dissolved all of them '+s.prestiges+' times.':'.'),
+  quelle:'M. I. Norton, D. Mochon & D. Ariely (2012), The IKEA effect: When labor leads to love, Journal of Consumer Psychology 22(3):453–460.',
+  gh:[['Eigene Namen','Your own names','assigned'],
+      ['Anlagenname','Plant name',''],
+      ['Wirkung auf Werte','Effect on values','none'],
+      ['Bei Neuverdrahtung','On rewiring','generators are dissolved']]
+};
+EN.mech.neighbor = {
+  name:'The neighbour', kurz:'Somebody who is always a little further ahead.',
+  titel:'Ten percent of you',
+  text:()=>([
+    'Next to your production stands a neighbour’s. He is called Vierhaus, he does not exist, and his value is yours times 1.1. He will always be ten percent ahead of you, no matter how good you get.',
+    'People do not judge their own position in absolute terms but by comparison — and preferably upward, towards those who are doing slightly better. That reliably produces a mild sense of inadequacy, independent of the actual state.',
+    'The trick is the coupling. Because his value is computed from yours, progress cannot close the gap. You get faster and stay equally far behind.',
+    'One qualification, so that nothing here is overstated: the link between screen use and well-being is real in large datasets but very small — in one analysis of over 350,000 adolescents, digital use explained at most 0.4 percent of the differences in well-being. The mechanism works. It is just not an axe.'
+  ]),
+  stats:s=>'Vierhaus stands at '+fmt(nachbarWert())+' impulses, you at '+fmt(s.totalEarned)
+    +'. The gap is a constant 10 percent.',
+  quelle:'L. Festinger (1954), A theory of social comparison processes, Human Relations 7(2):117–140; A. Orben & A. K. Przybylski (2019), The association between adolescent well-being and digital technology use, Nature Human Behaviour 3:173–182 (n = 355,358).',
+  gh:[['Nachbar','Neighbour','totalEarned × 1.10'],
+      ['Dein Wert','Your value','totalEarned'],
+      ['Abstand','Gap','fixed'],
+      ['Existiert','Exists','']]
+};
+EN.mech.rank = {
+  name:'Leaderboard', kurz:'Eight names, one of which follows you.',
+  titel:'The rubber band',
+  text:s=>([
+    'The leaderboard shows eight players. Seven of them sit at fixed multiples of your own value — so they rise with you and stay where they are.',
+    'The eighth is different. Whoever currently sits directly above you is continually adjusted, to a lead of three to eight percent. You cannot catch him, and he cannot pull away. He is a formula that keeps you within reach.',
+    'This technique is called rubber-banding and comes from racing games, where the opponent slows down as soon as you fall behind. As a retention tool it works because it produces the state in which giving up is least likely: just behind.',
+    'What is unpleasant about it only becomes apparent once you know — and that is exactly why it is written here.'
+  ]),
+  stats:s=>'You are in position '+myRank()+' of '+(RANK_NAMES.length+1)
+    +'. Your position has changed '+s.rangliste.changes+' times.',
+  quelle:'L. Festinger (1954), A theory of social comparison processes; on dynamic difficulty adjustment as a retention tool see R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.',
+  gh:[['Dein Platz','Your position','of 9'],
+      ['Gummiband','Rubber band','lead of the next one up']]
+};
+EN.mech.scroll = {
+  name:'History', kurz:'A list that never ends.',
+  titel:'No bottom in the bowl',
+  text:s=>([
+    'The history keeps loading as long as you scroll. It does not end because it has no bottom: past a certain point the entries are invented and generated from a formula as soon as you reach the bottom.',
+    'Missing stopping cues change behaviour. This became known through an experiment with soup bowls that were refilled unnoticed from below: participants ate considerably more than from normal bowls without feeling fuller. They lacked the signal at which stopping suggests itself.',
+    'That study has to be cited with care. Its first author was later found to have committed research misconduct, lost his professorship and has around eighteen retracted papers. A preregistered replication with 464 instead of 54 people did confirm the effect in 2024 — at about half the strength.',
+    'The endless history, the next video starting automatically and the timeline without an end all work with the same omission. It is not carrying on that is rewarded, it is stopping that is left unmarked.',
+    'The inventor of infinite scrolling has publicly regretted it since. It is built into almost everything anyway.'
+  ]),
+  stats:s=>'You have loaded more '+s.verlauf.pages+' times. You have seen '
+    +Math.min(s.log.length, s.verlauf.pages*SCROLL_PAGE)+' real entries and '
+    +Math.max(0, s.verlauf.pages*SCROLL_PAGE-s.log.length)+' invented ones.',
+  quelle:'A. Lopez, A. K. Choi, N. C. Dellawar, B. C. Cullen, S. Avila Contreras, D. L. Rosenfeld & A. J. Tomiyama (2024), Visual cues and food intake: A preregistered replication of Wansink et al. (2005), Journal of Experimental Psychology: General 153(2):275–281 (N = 464, d = 0.45 against d = 0.84 in the original). Original: B. Wansink, J. E. Painter & J. North (2005), Obesity Research 13(1):93–100 — the first author was found to have committed misconduct in 2018/19.',
+  gh:[['Verlauf','History','entries per load'],
+      ['Echte Einträge','Real entries','in the ring buffer'],
+      ['Erfundene','Invented','from prng(history|n)'],
+      ['Ende','Ending','stopping cue']]
+};
+EN.mech.dda = {
+  name:'Adjustment', kurz:'The hit rate secretly follows you.',
+  titel:'The 30 percent were never 30 percent',
+  text:s=>([
+    'The gift button carries 30 percent on its face, and the earlier leaflet said 30 percent. Both were only true on average.',
+    'In fact the game shifts the rate according to your history: after several empty gifts in a row it rises, after a lucky streak it falls, bounded between 20 and 42 percent. So you are never as far from the mean as chance would allow.',
+    'The purpose is called flow: neither boredom from too much success nor frustration from too little. The result is an experience that feels like it follows your own course and is in reality being regulated.',
+    'This is the only mechanic here that you cannot notice without disclosure. That is why it grants more Clarity than the others — and why it is so widespread and so rarely documented in commercial games.'
+  ]),
+  stats:s=>'Your rate currently stands at '+de((ddaChance()*100).toFixed(1))
+    +' percent instead of 30. At its furthest it was '+de((s.dda.maxAbs*100).toFixed(1))
+    +' points away from the nominal value.',
+  quelle:'M. Csikszentmihalyi (1975), Beyond Boredom and Anxiety; R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.',
+  gh:[['Nenngröße','Nominal value','GIFT_CHANCE'],
+      ['Tatsächlich','Actual','regulated'],
+      ['Korrektur','Correction','adj'],
+      ['Grenzen','Bounds','min / max'],
+      ['Regel','Rule','0 hits in 6 → easier, 3+ → harder']]
+};
+EN.mech.maint = {
+  name:'Maintenance', kurz:'Something breaks, and the repair is for sale.',
+  titel:'First broken, then for sale',
+  text:s=>([
+    'Every 45 minutes one of your generators fails for five minutes. There is no wear in this game and nothing that could break. The failure is manufactured.',
+    'What it manufactures is a feeling: your plant is not doing what it should, and you cannot help it. That is targeted frustration of the need for competence and autonomy — and it is promptly followed by the offer to remove it: twenty clicks or sixty sparks.',
+    'Research on self-determination theory in games shows that frustration of these needs predicts problematic play considerably better than their mere non-fulfilment. Taking something away binds more strongly than giving something.',
+    'The loss is deliberately small: one generator of six, five minutes. It does not have to hurt. It only has to make the solution valuable.'
+  ]),
+  stats:s=>s.wartung.count+' maintenance windows so far, you clicked through '+s.wartung.repairs
+    +' of them'+(s.wartung.funk?', paid '+s.wartung.funk+' times.':', never paid.'),
+  quelle:'A. K. Przybylski, C. S. Rigby & R. M. Ryan (2010), A Motivational Model of Video Game Engagement, Review of General Psychology 14(2):154–166.',
+  gh:[['Wartungsfenster','Maintenance window','every 45 min, 5 min long'],
+      ['Gerade betroffen','Currently affected',''],
+      ['Nächstes in','Next in','next - now'],
+      ['Reparatur','Repair','clicks or sparks'],
+      ['Produktionsverlust','Production loss','1 of 6 generators']]
+};
+
 /* --- Mechanik-Motor --- */
 function mechTick(dt){
   for(const m of MECHANICS){
@@ -2675,8 +3417,8 @@ function clickGift(){
   if(hit){
     const r = prodPerSec()*GIFT_REWARD_S;
     earn(r);
-    toast('● ● ●   Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).');
-    logEvent('Geschenk angeklickt: Bonus +'+fmt(r));
+    toast('● ● ●   '+T('Bonus: +'+fmt(r)+' Impulse (2 Minuten Produktion).','Bonus: +'+fmt(r)+' impulses (2 minutes of production).'));
+    logEvent(T('Geschenk angeklickt: Bonus +','Gift clicked: bonus +')+fmt(r));
     state.nm.windowUntil = 0;
     juiceEvent();
   } else {
@@ -2689,11 +3431,11 @@ function clickGift(){
     state.nm.windowMode = nah ? 'nah' : 'plain';
     if(nah){
       state.nm.nah++;
-      logEvent('Geschenk angeklickt: nichts');
-      toast('● ● ○   Fast.'+(showProbs()? '  ('+Math.round(share*100)+' % der Fehlschläge)':''));
+      logEvent(T('Geschenk angeklickt: nichts','Gift clicked: nothing'));
+      toast('● ● ○   '+T('Fast.','Almost.')+(showProbs()? '  ('+Math.round(share*100)+T(' % der Fehlschläge)',' % of failures)'):''));
     } else {
       state.nm.plain++;
-      toast((Math.random()<0.5?'● ○ ○':'○ ● ○')+'   Nichts.');
+      toast((Math.random()<0.5?'● ○ ○':'○ ● ○')+'   '+T('Nichts.','Nothing.'));
     }
   }
   hideGift();
@@ -2722,7 +3464,7 @@ function tryStartFomo(first){
   state.fomo.endsAt = Math.min(midnight, t + FOMO_MAX_MS);
   state.fomo.lastWeek = wk;
   state.fomo.everRan = true;
-  toast('Ein Event hat begonnen.');
+  toast(T('Ein Event hat begonnen.','An event has started.'));
 }
 function nextSundays(n){
   const out = [];
@@ -2767,8 +3509,8 @@ function openZettel(id, archiveMode){
   const root = $('#modalRoot');
   root.innerHTML = '';
   const sheet = el('div','sheet');
-  sheet.appendChild(el('div','kicker','Beipackzettel · '+m.name));
-  sheet.appendChild(el('h3', '', z.titel));
+  sheet.appendChild(el('div','kicker', T('Beipackzettel','Leaflet')+' · '+mName(m)));
+  sheet.appendChild(el('h3', '', zTitel(m)));
 
   if(z.canvas){
     const c = document.createElement('canvas');
@@ -2776,24 +3518,27 @@ function openZettel(id, archiveMode){
     sheet.appendChild(c);
     setTimeout(()=>{ try{ z.canvas(c); }catch(e){} },0);
   }
-  const paras = typeof z.text==='function' ? z.text(state) : z.text;
-  paras.forEach(t => sheet.appendChild(el('p','',t)));
+  zText(m).forEach(t => sheet.appendChild(el('p','',t)));
 
-  if(z.liste){
+  const liste = zListe(m);
+  if(liste){
     const ul = el('div','qbox');
-    z.liste().forEach(t => ul.appendChild(el('div','',t)));
+    liste.forEach(t => ul.appendChild(el('div','',t)));
     sheet.appendChild(ul);
   }
-  if(z.frage) sheet.appendChild(el('div','qbox', z.frage));
-  if(z.stats){
-    const p = el('p'); const b = el('span','stat', z.stats(state)); p.appendChild(b); sheet.appendChild(p);
+  const frage = zFrage(m);
+  if(frage) sheet.appendChild(el('div','qbox', frage));
+  const st2 = zStats(m);
+  if(st2){
+    const p = el('p'); p.appendChild(el('span','stat', st2)); sheet.appendChild(p);
   }
-  sheet.appendChild(el('div','src', z.quelle));
+  sheet.appendChild(el('div','src', zQuelle(m)));
 
   const acts = el('div','acts');
   const st = mech(id);
-  if(z.extraButtons){
-    z.extraButtons().forEach(b => {
+  const extra = zButtons(m);
+  if(extra){
+    extra.forEach(b => {
       if(b.hide && b.hide()) return;
       const btn = el('button', b.cls||'sec', b.label);
       btn.onclick = () => { b.run(); btn.disabled = true; btn.textContent = b.label+' ✓'; renderAll(); save(); };
@@ -2801,12 +3546,12 @@ function openZettel(id, archiveMode){
     });
   }
   const main = el('button','', archiveMode || st.read
-      ? 'Schließen'
-      : 'Verstanden (+'+m.klarheit+' Klarheit)');
+      ? T('Schließen','Close')
+      : T('Verstanden (+'+m.klarheit+' Klarheit)','Understood (+'+m.klarheit+' Clarity)'));
   main.onclick = () => {
     if(!st.read && !archiveMode){
       st.read = true;
-      grantKlarheit(m.klarheit, m.name);
+      grantKlarheit(m.klarheit, mName(m));
       checkAllRead();
       $('#dotA').style.display='inline-block';
     }
@@ -2830,8 +3575,8 @@ function closeModal(){
 function checkAllRead(){
   if(state.ach.alleZettel) return;
   if(MECHANICS.every(m => mech(m.id).read)){
-    achieve('alleZettel','Alle sieben Beipackzettel gelesen');
-    grantKlarheit(3,'Alle Beipackzettel gelesen');
+    achieve('alleZettel', T('Alle Beipackzettel gelesen','Read every leaflet'));
+    grantKlarheit(3, T('Alle Beipackzettel gelesen','All leaflets read'));
   }
 }
 function toast(msg){
@@ -2858,7 +3603,7 @@ function renderGens(){
       b.appendChild(el('div','idx', String(i+1)));
       const mid = el('div','mid');
       const nm = el('div','nm', genName(i));
-      const ds = el('div','ds', GENS[i].desc);
+      const ds = el('div','ds', genDesc(i));
       const rt = el('span','rt','');
       mid.appendChild(nm); mid.appendChild(ds); mid.appendChild(rt);
       const right = el('div','right');
@@ -2881,19 +3626,21 @@ function renderGens(){
     r.b.classList.toggle('poor', unlocked && state.impulses<c);
     if(!unlocked){
       r.nm.textContent = '???';
-      r.ds.textContent = 'Kaufe mindestens ein Exemplar von "'+genName(i-1)+'".';
+      r.ds.textContent = T('Kaufe mindestens ein Exemplar von "'+genName(i-1)+'".',
+                           'Buy at least one "'+genName(i-1)+'".');
       r.cost.textContent = '';
       r.own.textContent = '';
       r.rt.textContent = '';
     } else {
       r.nm.textContent = genName(i);
-      r.ds.textContent = GENS[i].desc;
+      r.ds.textContent = genDesc(i);
       r.cost.textContent = fmt(c) + (state.buyAmt==='1'?'':' ×'+n);
-      r.own.textContent = state.gens[i] + ' Stück'
+      r.own.textContent = state.gens[i] + T(' Stück',' units')
         + (genMult(i)>1 ? ' · ×'+genMult(i) : '');
       r.rt.textContent  = state.gens[i]>0
-        ? fmtRate(state.gens[i]*GENS[i].prod*genMult(i)*globalMult())+' pro Sek. · nächste Verdopplung bei '+nextMilestone(i)
-        : fmtRate(GENS[i].prod*globalMult())+' pro Sek. je Stück';
+        ? fmtRate(state.gens[i]*GENS[i].prod*genMult(i)*globalMult())
+          + T(' pro Sek. · nächste Verdopplung bei ',' per sec. · next doubling at ')+nextMilestone(i)
+        : fmtRate(GENS[i].prod*globalMult())+T(' pro Sek. je Stück',' per sec. each');
     }
   }
 }
@@ -2909,25 +3656,29 @@ function onBuy(i){
 let lastImp = 0;
 function renderHUD(){
   $('#impulses').textContent = fmt(state.impulses);
-  $('#rate').textContent = fmtRate(totalPerSec())+' pro Sekunde';
+  $('#rate').textContent = fmtRate(totalPerSec())+T(' pro Sekunde',' per second');
   $('#rateSub').textContent = opt('auto')
-    ? 'davon '+fmtRate(autoPerSec())+' durch den Autoclicker'
+    ? T('davon '+fmtRate(autoPerSec())+' durch den Autoclicker',
+        'of which '+fmtRate(autoPerSec())+' from the autoclicker')
     : '';
   $('#synapsen').textContent = state.synapsen;
   $('#klarheit').textContent = state.klarheit;
   $('#mult').textContent = '×'+de(globalMult().toFixed(2));
-  $('#clickVal').textContent = '+'+fmt(clickValue())+' pro Klick';
-  $('#brandSub').textContent = state.namen.anlage || 'Fabrik für Aufmerksamkeit';
+  $('#clickVal').textContent = '+'+fmt(clickValue())+T(' pro Klick',' per click');
+  $('#brandSub').textContent = state.namen.anlage
+    || T('Fabrik für Aufmerksamkeit','A factory for attention');
   const g = prestigeGain();
   const pc = $('#prestigeCard');
   if(state.runEarned >= PRESTIGE_REQ*0.1 || state.prestiges>0){
     pc.style.display='';
     $('#prestigeHint').innerHTML = state.runEarned>=PRESTIGE_REQ
-      ? 'Alles zurücksetzen und <b>'+g+' Synapsen</b> erhalten. Jede Synapse gibt dauerhaft +5 % Produktion.'
-      : 'Ab '+fmt(PRESTIGE_REQ)+' Impulsen in diesem Durchlauf. Aktuell: '+fmt(state.runEarned)+'.';
+      ? T('Alles zurücksetzen und <b>'+g+' Synapsen</b> erhalten. Jede Synapse gibt dauerhaft +5 % Produktion.',
+          'Reset everything and receive <b>'+g+' synapses</b>. Each synapse permanently gives +5 % production.')
+      : T('Ab '+fmt(PRESTIGE_REQ)+' Impulsen in diesem Durchlauf. Aktuell: '+fmt(state.runEarned)+'.',
+          'From '+fmt(PRESTIGE_REQ)+' impulses in this run. Currently: '+fmt(state.runEarned)+'.');
     const btn = $('#prestigeBtn');
     btn.disabled = g<1;
-    btn.textContent = g<1 ? 'Neuverdrahten' : 'Neuverdrahten (+'+g+' Synapsen)';
+    btn.textContent = g<1 ? T('Neuverdrahten','Rewire') : T('Neuverdrahten (+'+g+' Synapsen)','Rewire (+'+g+' synapses)');
   } else pc.style.display='none';
 }
 
@@ -2940,44 +3691,45 @@ function renderBanners(){
     const left = state.ofen.endsAt - now();
     const p = 100*barShown(1 - left/OFEN_MS);
     want.push({key:'ofen', cls:'calmb',
-      t:'Kalibrierung läuft', d:'Bei Abschluss: 60 Sekunden Produktion als Bonus.',
+      t:T('Kalibrierung läuft','Calibration running'), d:T('Bei Abschluss: 60 Sekunden Produktion als Bonus.','On completion: 60 seconds of production as a bonus.'),
       time:hms(left), bar:Math.max(0,Math.min(100,p))});
   }
   if(mech('verlust').active && !opt('noloss') && state.kalib.active){
     want.push({key:'kalib', cls:'warnb',
-      t:'Deine Kalibrierung verfällt in', d:'Solange sie gilt: +25 % Produktion.',
+      t:T('Deine Kalibrierung verfällt in','Your calibration expires in'), d:T('Solange sie gilt: +25 % Produktion.','While it holds: +25 % production.'),
       time:hms(state.kalib.expires-now())});
   }
   if(!opt('noloss') && now() < state.kalib.penaltyUntil){
     want.push({key:'pen', cls:'warnb', timePos:'desc',
-      t:'Kalibrierung verfallen', d:'−10 % Produktion, endet in ',
+      t:T('Kalibrierung verfallen','Calibration expired'), d:T('−10 % Produktion, endet in ','−10 % production, ends in '),
       time:hms(state.kalib.penaltyUntil-now())});
   }
   if(fomoActive()){
     want.push({key:'fomo', cls:'fomob', timePos:'desc',
-      t:'NUR HEUTE: Doppelte Produktion'+(glasOn()?' (erfunden)':''),
-      d:glasOn()?'Kommt jeden Sonntag wieder. Endet in ':'Endet in ',
+      t:T('NUR HEUTE: Doppelte Produktion','TODAY ONLY: Double production')+(glasOn()?T(' (erfunden)',' (invented)'):''),
+      d:glasOn()?T('Kommt jeden Sonntag wieder. Endet in ','Comes back every Sunday. Ends in '):T('Endet in ','Ends in '),
       time:hms(state.fomo.endsAt-now())});
   }
   if(wartungAktiv()){
     want.push({key:'maint', cls:'warnb', timePos:'desc',
-      t:genName(state.wartung.gen)+' ist in Wartung',
-      d:'Noch '+(MAINT_CLICKS-state.wartung.clicks)+' Klicks zur Reparatur · endet in ',
+      t:genName(state.wartung.gen)+T(' ist in Wartung',' is under maintenance'),
+      d:T('Noch '+(MAINT_CLICKS-state.wartung.clicks)+' Klicks zur Reparatur · endet in ',
+          (MAINT_CLICKS-state.wartung.clicks)+' more clicks to repair · ends in '),
       time:hms(state.wartung.until-now())});
   }
   if(boostActive()){
     want.push({key:'boost', cls:'calmb', timePos:'desc',
-      t:'Doppelte Produktion aus dem Laden', d:'Endet in ',
+      t:T('Doppelte Produktion aus dem Laden','Double production from the store'), d:T('Endet in ','Ends in '),
       time:hms(state.funken.boostUntil-now())});
   }
   if(mech('streak').active){
     want.push({key:'streak', cls:'calmb',
-      t:'Serie: '+state.streak.days+' Tage'+(state.streak.frozen?' (eingefroren)':''),
-      d:'Bonus +'+Math.min(state.streak.days,STREAK_CAP)+' % Produktion', time:''});
+      t:T('Serie: '+state.streak.days+' Tage','Streak: '+state.streak.days+' days')+(state.streak.frozen?T(' (eingefroren)',' (frozen)'):''),
+      d:T('Bonus +','Bonus +')+Math.min(state.streak.days,STREAK_CAP)+T(' % Produktion',' % production'), time:''});
   }
   if(showTimers && mech('geschenk').active && !state.gift.hideAt && state.gift.nextAt){
     want.push({key:'giftnext', cls:'calmb',
-      t:'Nächstes Geschenk', d:'Trefferquote 30 %', time:hms(state.gift.nextAt-now())});
+      t:T('Nächstes Geschenk','Next gift'), d:T('Trefferquote 30 %','Hit rate 30 %'), time:hms(state.gift.nextAt-now())});
   }
 
   const sig = want.map(w=>w.key+'|'+w.t+'|'+w.d).join('#');
@@ -3014,16 +3766,18 @@ function renderShop(){
     const can = !owned && ready && state.klarheit >= s.cost;
     const b = el('button','item'+(owned?' owned':'')+(can?'':' locked'));
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', ready? s.name : 'Noch nicht relevant'));
-    mid.appendChild(el('div','ds', ready? s.desc :
-      'Diese Gegenmaßnahme wird sichtbar, sobald die Mechanik, die sie abschaltet, dich erreicht hat.'));
+    mid.appendChild(el('div','nm', ready? sName(s) : T('Noch nicht relevant','Not relevant yet')));
+    mid.appendChild(el('div','ds', ready? sDesc(s) :
+      T('Diese Gegenmaßnahme wird sichtbar, sobald die Mechanik, die sie abschaltet, dich erreicht hat.',
+        'This countermeasure appears once the mechanic it switches off has reached you.')));
     b.appendChild(mid);
-    b.appendChild(el('div','pr', owned?'gekauft':(ready? s.cost+' Klarheit' : '—')));
+    b.appendChild(el('div','pr', owned? T('gekauft','purchased') : (ready? s.cost+' '+T('Klarheit','Clarity') : '—')));
     if(!owned && ready) b.onclick = () => buyShop(s.id);
     host.appendChild(b);
   });
   const left = el('div','card');
-  left.appendChild(el('p','hint','Verfügbar: '+state.klarheit+' Klarheit. Insgesamt verdient: '+state.klarheitTotal+'.'));
+  left.appendChild(el('p','hint', T('Verfügbar: '+state.klarheit+' Klarheit. Insgesamt verdient: '+state.klarheitTotal+'.',
+    'Available: '+state.klarheit+' Clarity. Earned in total: '+state.klarheitTotal+'.')));
   host.appendChild(left);
 }
 function buyShop(id){
@@ -3037,13 +3791,13 @@ function buyShop(id){
     state.namen.anlage = '';
     lastVisible = -1;
     $('#namenList').innerHTML = '';
-    toast('Alle Namen zurückgesetzt.');
+    toast(T('Alle Namen zurückgesetzt.','All names reset.'));
   }
   if(id==='glas'){
     state.glas.since = now();
-    achieve('glaskasten','Glaskasten betreten');
+    achieve('glaskasten', T('Glaskasten betreten','Entered the glass box'));
   }
-  toast(s.name+' aktiv.');
+  toast(sName(s)+T(' aktiv.',' active.'));
   applyOptions();
   renderAll();
   save();
@@ -3070,10 +3824,10 @@ function renderArchiv(){
     if(!st.read){ offen++; return; }
     const b = el('button','item');
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', m.zettel.titel));
-    mid.appendChild(el('div','ds', m.name+' · '+m.kurz));
+    mid.appendChild(el('div','nm', zTitel(m)));
+    mid.appendChild(el('div','ds', mName(m)+' · '+mKurz(m)));
     b.appendChild(mid);
-    b.appendChild(el('div','pr','lesen'));
+    b.appendChild(el('div','pr', T('lesen','read')));
     b.onclick = () => openZettel(m.id, true);
     host.appendChild(b);
   });
@@ -3082,9 +3836,10 @@ function renderArchiv(){
   if(offen){
     const d = el('div','item locked');
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', offen===1 ? 'Ein Beipackzettel fehlt noch'
-                                             : offen+' Beipackzettel fehlen noch'));
-    mid.appendChild(el('div','ds','Sie erscheinen hier, sobald die Mechanik dich erreicht hat.'));
+    mid.appendChild(el('div','nm', offen===1 ? T('Ein Beipackzettel fehlt noch','One leaflet is still missing')
+                                             : T(offen+' Beipackzettel fehlen noch', offen+' leaflets are still missing')));
+    mid.appendChild(el('div','ds', T('Sie erscheinen hier, sobald die Mechanik dich erreicht hat.',
+                                     'They appear here once the mechanic has reached you.')));
     d.appendChild(mid);
     host.appendChild(d);
   }
@@ -3119,15 +3874,17 @@ function renderCrowd(){
   const c = $('#crowd');
   if(!mech('social').active || opt('nosocial')){ c.textContent = ''; return; }
   const h = crowdHint();
-  c.innerHTML = 'Gerade aktiv: <b>'+esc(fmtInt(crowdNow()))+'</b> Spieler'
-    + (glasOn() ? ' (erfunden)' : '')
-    + ' · '+h.pct+' % kaufen als Nächstes: <b>'+esc(h.gen)+'</b>';
+  c.innerHTML = T('Gerade aktiv: <b>','Active right now: <b>')+esc(fmtInt(crowdNow()))+T('</b> Spieler','</b> players')
+    + (glasOn() ? T(' (erfunden)',' (invented)') : '')
+    + ' · '+h.pct+T(' % kaufen als Nächstes: <b>',' % buy next: <b>')+esc(h.gen)+'</b>';
 }
 function renderKlara(){
   const card = $('#klaraCard'), on = mech('klara').active;
   card.style.display = on ? '' : 'none';
   if(!on) return;
-  $('#klaraLine').textContent = opt('noklara') ? '' : state.klara.line;
+  const kl = $('#klaraLine');
+  kl.setAttribute('data-empty', T('Klara sagt nichts mehr.','Klara says nothing any more.'));
+  kl.textContent = opt('noklara') ? '' : state.klara.line;
   $('#klaraAsk').style.display = (!state.klara.asked && !opt('noklara')) ? '' : 'none';
 }
 function renderEnergie(){
@@ -3142,24 +3899,26 @@ function renderEnergie(){
   for(let i=0;i<EN_MAX;i++) pips.children[i].classList.toggle('on', opt('nolimit') || i<state.energie.val);
   const nx = energieNextMs();
   $('#enText').textContent = opt('nolimit')
-    ? 'ohne Obergrenze'
-    : state.energie.val+' / '+EN_MAX+(nx ? ' · nächste in '+hms(nx) : ' · voll');
+    ? T('ohne Obergrenze','no cap')
+    : state.energie.val+' / '+EN_MAX+(nx ? T(' · nächste in ',' · next in ')+hms(nx) : T(' · voll',' · full'));
   const stake = prodPerSec()*VERD_STAKE_S;
   const btn = $('#verdBtn');
   const leer = !opt('nolimit') && state.energie.val<=0;
   const arm  = state.impulses < stake;
-  btn.textContent = leer ? 'Keine Energie · nächste in '+hms(nx)
-                  : arm  ? 'Dir fehlen '+fmt(stake-state.impulses)+' Impulse'
-                  : 'Verdichtung starten';
+  btn.textContent = leer ? T('Keine Energie · nächste in ','No energy · next in ')+hms(nx)
+                  : arm  ? T('Dir fehlen '+fmt(stake-state.impulses)+' Impulse','You are '+fmt(stake-state.impulses)+' impulses short')
+                  : T('Verdichtung starten','Start compression');
   btn.disabled = leer || arm;
-  $('#verdHint').textContent = 'Einsatz: '+fmt(stake)+' Impulse'+(opt('nolimit')?'':' und 1 Energie');
+  $('#verdHint').textContent = T('Einsatz: ','Stake: ')+fmt(stake)+T(' Impulse',' impulses')
+    +(opt('nolimit')?'':T(' und 1 Energie',' and 1 energy'));
   const rf = $('#enRefill');
   // Der Knopf erscheint nur, wenn er etwas bewirken kann.
   rf.style.display = (opt('nolimit') || state.energie.val>=EN_MAX) ? 'none' : '';
-  rf.textContent = 'Energie sofort auffüllen · '+fmt(prodPerSec()*EN_REFILL_S)+' Impulse';
+  rf.textContent = T('Energie sofort auffüllen · ','Refill energy now · ')+fmt(prodPerSec()*EN_REFILL_S)+T(' Impulse',' impulses');
   rf.disabled = state.impulses < prodPerSec()*EN_REFILL_S;
   const res = $('#verdResult');
-  if(opt('netto') && !state.verd.runs) res.textContent = 'Erwartungswert 0,95 — im Schnitt verlierst du 5 % des Einsatzes.';
+  if(opt('netto') && !state.verd.runs) res.textContent = T('Erwartungswert 0,95 — im Schnitt verlierst du 5 % des Einsatzes.',
+    'Expected value 0.95 — on average you lose 5 % of the stake.');
 }
 function renderKalender(){
   const card = $('#calCard'), on = mech('kalender').active;
@@ -3183,11 +3942,11 @@ function renderKalender(){
   card.classList.toggle('compact', !frei);
   btn.disabled = !frei;
   btn.textContent = frei
-    ? 'Tag '+state.cal.day+' abholen · +'+fmt(calReward())
-    : 'Heute abgeholt. Morgen wartet Tag '+state.cal.day+'.';
+    ? T('Tag '+state.cal.day+' abholen · +','Claim day '+state.cal.day+' · +')+fmt(calReward())
+    : T('Heute abgeholt. Morgen wartet Tag '+state.cal.day+'.','Claimed today. Day '+state.cal.day+' waits tomorrow.');
   $('#calHint').textContent = opt('kalfreeze')
-    ? 'Eingefroren: ein ausgelassener Tag setzt nichts mehr zurück.'
-    : 'Ein ausgelassener Tag setzt auf Tag 1 zurück.';
+    ? T('Eingefroren: ein ausgelassener Tag setzt nichts mehr zurück.','Frozen: a missed day no longer resets anything.')
+    : T('Ein ausgelassener Tag setzt auf Tag 1 zurück.','A missed day resets you to day 1.');
 }
 function renderLaden(){
   const on = mech('funken').active;
@@ -3202,12 +3961,13 @@ function renderLaden(){
     const cost = funkPackCost(i);
     const b = el('button','item'+(state.impulses>=cost?'':' locked'));
     const mid = el('div','mid');
-    const nm = el('div','nm', fmtInt(p.f)+' Funken');
-    if(p.hint) nm.appendChild(el('span','badge', p.hint));
+    const nm = el('div','nm', fmtInt(p.f)+T(' Funken',' sparks'));
+    const hint = (EN_()&&EN.packs&&EN.packs[i])?EN.packs[i].hint:p.hint;
+    if(hint) nm.appendChild(el('span','badge', hint));
     mid.appendChild(nm);
-    mid.appendChild(el('div','ds', p.label));
+    mid.appendChild(el('div','ds', (EN_()&&EN.packs&&EN.packs[i])?EN.packs[i].label:p.label));
     if(opt('onecurrency')) mid.appendChild(el('div','sub',
-      de((p.s/p.f).toFixed(2))+' Sekunden Produktion je Funke'));
+      de((p.s/p.f).toFixed(2))+T(' Sekunden Produktion je Funke',' seconds of production per spark')));
     b.appendChild(mid);
     b.appendChild(el('div','pr', fmt(cost)));
     b.onclick = () => { funkBuyPack(i); renderLaden(); };
@@ -3217,11 +3977,12 @@ function renderLaden(){
   FUNK_ITEMS.forEach(it => {
     const b = el('button','item'+(state.funken.val>=it.f?'':' locked'));
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', it.name));
-    mid.appendChild(el('div','ds', it.desc));
+    mid.appendChild(el('div','nm', funkItemName(it)));
+    mid.appendChild(el('div','ds', funkItemDesc(it)));
     if(opt('onecurrency')) mid.appendChild(el('div','sub',
-      'Echter Preis '+fmt(funkItemImp(it.f))+' Impulse · '
-      + (it.worthS ? 'Gegenwert '+fmt(prodPerSec()*it.worthS)+' Impulse' : 'kein Impulswert')));
+      T('Echter Preis ','Real price ')+fmt(funkItemImp(it.f))+T(' Impulse · ',' impulses · ')
+      + (it.worthS ? T('Gegenwert ','value ')+fmt(prodPerSec()*it.worthS)+T(' Impulse',' impulses')
+                   : T('kein Impulswert','no impulse value'))));
     b.appendChild(mid);
     b.appendChild(el('div','pr', fmtInt(it.f)+' F'));
     b.onclick = () => { funkBuyItem(it.id); renderLaden(); };
@@ -3229,7 +3990,8 @@ function renderLaden(){
     if(opt('onecurrency')){
       const d = el('button','item');
       const dm = el('div','mid');
-      dm.appendChild(el('div','ds','Direkt mit Impulsen kaufen, ohne den Umweg über Funken'));
+      dm.appendChild(el('div','ds', T('Direkt mit Impulsen kaufen, ohne den Umweg über Funken',
+        'Buy directly with impulses, without the detour through sparks')));
       d.appendChild(dm);
       d.appendChild(el('div','pr', fmt(funkItemImp(it.f))));
       d.onclick = () => { funkBuyDirect(it.id); renderLaden(); };
@@ -3255,8 +4017,8 @@ function renderStamp(){
     c.style.display = (opt('nostamp') && i>=stampNeeded()) ? 'none' : '';
   }
   const rest = Math.max(0, (opt('nostamp')?stampNeeded():STAMP_SLOTS) - state.stamp.filled);
-  $('#stampHint').textContent = 'Noch '+rest+' Käufe bis zur vollen Karte'
-    + (opt('nostamp') ? '.' : ' · zwei Felder waren geschenkt.');
+  $('#stampHint').textContent = T(rest+' Käufe bis zur vollen Karte', rest+' more purchases to fill the card')
+    + (opt('nostamp') ? '.' : T(' · zwei Felder waren geschenkt.',' · two fields were gifted.'));
 }
 function renderSaison(){
   const card = $('#saisonCard'), on = mech('saison').active;
@@ -3264,9 +4026,9 @@ function renderSaison(){
   if(!on) return;
   const s = state.saison, stufe = saisonStufe(), offen = stufe - s.claimed;
   card.classList.toggle('compact', offen<=0);
-  $('#saisonText').textContent = 'Saison '+s.nr+' · Stufe '+stufe+' von '+SAISON_TIERS
-    + ' · endet in '+hms(saisonEnde()-now())
-    + (opt('nosaison') ? ' (kein Verfall)' : '');
+  $('#saisonText').textContent = T('Saison ','Season ')+s.nr+T(' · Stufe ',' · tier ')+stufe+T(' von ',' of ')+SAISON_TIERS
+    + T(' · endet in ',' · ends in ')+hms(saisonEnde()-now())
+    + (opt('nosaison') ? T(' (kein Verfall)',' (no expiry)') : '');
   const p = (s.points % SAISON_PER)/SAISON_PER;
   $('#saisonBar').style.width = (barShown(stufe>=SAISON_TIERS?1:p)*100).toFixed(1)+'%';
   const t = $('#saisonTiers');
@@ -3281,35 +4043,37 @@ function renderSaison(){
   const btn = $('#saisonBtn');
   btn.disabled = offen<=0;
   btn.textContent = offen>0
-    ? 'Stufe '+(s.claimed+1)+' abholen · +'+fmt(saisonReward(s.claimed+1))
-    : 'Nichts abzuholen';
+    ? T('Stufe '+(s.claimed+1)+' abholen · +','Claim tier '+(s.claimed+1)+' · +')+fmt(saisonReward(s.claimed+1))
+    : T('Nichts abzuholen','Nothing to claim');
   const pb = $('#saisonPrem');
   pb.style.display = s.premium ? 'none' : (mech('funken').active ? '' : 'none');
-  pb.textContent = 'Zweite Spur freischalten · '+SAISON_PREM+' Funken (verdoppelt alle Stufen)';
+  pb.textContent = T('Zweite Spur freischalten · '+SAISON_PREM+' Funken (verdoppelt alle Stufen)',
+    'Unlock the second track · '+SAISON_PREM+' sparks (doubles every tier)');
 }
 function renderGacha(){
   const box = $('#gachaBox'), on = mech('gacha').active;
   box.style.display = on ? '' : 'none';
   if(!on || state.tab!=='laden') return;
   const g = state.gacha, offen = opt('pool');
-  $('#gachaText').textContent = 'Zähler '+g.pity+' von '+GACHA_HARD
-    + ' · Chance '+de((gachaChance(g.pity)*100).toFixed(1))+' %'
-    + (offen ? ' · nächster Zug: '+BADGES[gachaPreview().idx] : '');
+  $('#gachaText').textContent = T('Zähler ','Counter ')+g.pity+T(' von ',' of ')+GACHA_HARD
+    + T(' · Chance ',' · chance ')+de((gachaChance(g.pity)*100).toFixed(1))+' %'
+    + (offen ? T(' · nächster Zug: ',' · next draw: ')+badgeName(gachaPreview().idx) : '');
   $('#gachaResult').textContent = g.last || '';
   $('#gachaOne').disabled = state.funken.val < GACHA_COST;
-  $('#gachaOne').textContent = 'Einmal ziehen · '+GACHA_COST+' Funken';
+  $('#gachaOne').textContent = T('Einmal ziehen · '+GACHA_COST+' Funken','Draw once · '+GACHA_COST+' sparks');
   $('#gachaTen').disabled = state.funken.val < GACHA_TEN;
-  $('#gachaTen').textContent = 'Zehnmal ziehen · '+GACHA_TEN+' Funken';
+  $('#gachaTen').textContent = T('Zehnmal ziehen · '+GACHA_TEN+' Funken','Draw ten times · '+GACHA_TEN+' sparks');
   const pool = $('#gachaPool');
   pool.innerHTML = '';
   if(!offen) return;
-  pool.appendChild(el('p','hint tight','Wunschabzeichen direkt nehmen, '+GACHA_DIRECT+' Funken:'));
+  pool.appendChild(el('p','hint tight', T('Wunschabzeichen direkt nehmen, '+GACHA_DIRECT+' Funken:',
+    'Take the badge you want directly, '+GACHA_DIRECT+' sparks:')));
   BADGES.forEach((nm,i) => {
     if(state.badges[i]) return;
     const b = el('button','item'+(state.funken.val>=GACHA_DIRECT?'':' locked'));
     const mid = el('div','mid');
-    mid.appendChild(el('div','nm', nm));
-    mid.appendChild(el('div','ds', BADGE_RARE.indexOf(i)>=0 ? 'selten · 1 % im Beutel' : 'häufig'));
+    mid.appendChild(el('div','nm', badgeName(i)));
+    mid.appendChild(el('div','ds', BADGE_RARE.indexOf(i)>=0 ? T('selten · 1 % im Beutel','rare · 1 % in the bag') : T('häufig','common')));
     b.appendChild(mid);
     b.appendChild(el('div','pr', GACHA_DIRECT+' F'));
     b.onclick = () => { gachaDirect(i); renderGacha(); renderKatalog(); };
@@ -3322,9 +4086,9 @@ function renderKatalog(){
   if(!on) return;
   const versteckt = opt('nogaps');
   $('#katalogText').textContent = versteckt
-    ? 'Deine Abzeichen. Jedes gibt +0,5 Prozent Produktion.'
-    : badgeCount()+' von '+state.slots+' Plätzen gefüllt · +'
-      + de(((badgeMult()-1)*100).toFixed(1))+' Prozent Produktion';
+    ? T('Deine Abzeichen. Jedes gibt +0,5 Prozent Produktion.','Your badges. Each gives +0.5 percent production.')
+    : badgeCount()+T(' von ',' of ')+state.slots+T(' Plätzen gefüllt · +',' slots filled · +')
+      + de(((badgeMult()-1)*100).toFixed(1))+T(' Prozent Produktion',' percent production');
   const g = $('#badgeGrid');
   g.innerHTML = '';
   const n = versteckt ? BADGES.length : state.slots;
@@ -3334,7 +4098,7 @@ function renderKatalog(){
     const d = el('div','bg'+(hat?' has':' empty')+(BADGE_RARE.indexOf(i)>=0?' rare':''));
     if(i >= BADGES.length){ d.textContent = '—'; g.appendChild(d); continue; }
     if(hat){
-      d.appendChild(el('span','', BADGES[i]));
+      d.appendChild(el('span','', badgeName(i)));
       if(state.badges[i]>1) d.appendChild(el('span','n','×'+state.badges[i]));
     } else d.textContent = '—';
     g.appendChild(d);
@@ -3345,14 +4109,14 @@ function renderAch(){
   if(opt('noach')){ card.style.display = 'none'; return; }
   card.style.display = '';
   const h = card.querySelector('h2');
-  if(h) h.textContent = 'Momente · '+achCount()+' von '+ACHIEVEMENTS.length+' ('+achPct()+' %)'
-    + (achCount()===ACHIEVEMENTS.length-1 ? ' — nur noch einer' : '');
+  if(h) h.textContent = T('Momente','Moments')+' · '+achCount()+T(' von ',' of ')+ACHIEVEMENTS.length+' ('+achPct()+' %)'
+    + (achCount()===ACHIEVEMENTS.length-1 ? T(' — nur noch einer',' — only one left') : '');
   const al = $('#achList');
   al.innerHTML = '';
   ACHIEVEMENTS.forEach(a => {
     const kv = el('div','kv');
     const got = state.ach[a.id];
-    kv.appendChild(el('span','', got ? a.label : '— noch offen —'));
+    kv.appendChild(el('span','', got ? achLabel(a) : T('— noch offen —','— still open —')));
     kv.appendChild(el('span','', got ? dateShort(new Date(got.at)) : ''));
     if(!got) kv.style.opacity = '.45';
     al.appendChild(kv);
@@ -3363,8 +4127,8 @@ function renderAch(){
 function renderNachbar(){
   const c = $('#nachbar');
   if(!mech('neighbor').active || opt('noneighbor')){ c.textContent = ''; return; }
-  c.innerHTML = esc(NEIGHBOR_NAME)+' nebenan: <b>'+esc(fmt(nachbarWert()))
-    + '</b> Impulse' + (glasOn() ? ' (dein Wert × 1,10)' : '');
+  c.innerHTML = esc(NEIGHBOR_NAME)+T(' nebenan: <b>',' next door: <b>')+esc(fmt(nachbarWert()))
+    + T('</b> Impulse','</b> impulses') + (glasOn() ? T(' (dein Wert × 1,10)',' (your value × 1.10)') : '');
 }
 function renderAusbau(){
   const card = $('#ausbauCard'), on = mech('wait').active;
@@ -3372,9 +4136,9 @@ function renderAusbau(){
   if(!on) return;
   const a = state.ausbau, laeuft = !!a.endsAt;
   card.classList.toggle('compact', !laeuft && a.level>=AUSBAU_MAX);
-  $('#ausbauText').textContent = 'Stufe '+a.level+' von '+AUSBAU_MAX
-    + ' · +'+Math.round(a.level*AUSBAU_BONUS*100)+' % Produktion'
-    + (laeuft ? ' · fertig in '+hms(a.endsAt-now()) : '');
+  $('#ausbauText').textContent = T('Stufe ','Tier ')+a.level+T(' von ',' of ')+AUSBAU_MAX
+    + ' · +'+Math.round(a.level*AUSBAU_BONUS*100)+T(' % Produktion',' % production')
+    + (laeuft ? T(' · fertig in ',' · done in ')+hms(a.endsAt-now()) : '');
   $('#ausbauBarBox').style.display = laeuft ? '' : 'none';
   if(laeuft){
     const p = 1-(a.endsAt-now())/Math.max(1, a.endsAt-a.started);
@@ -3383,12 +4147,12 @@ function renderAusbau(){
   const btn = $('#ausbauBtn');
   btn.style.display = laeuft ? 'none' : '';
   btn.disabled = a.level>=AUSBAU_MAX || state.impulses < ausbauCost();
-  btn.textContent = a.level>=AUSBAU_MAX ? 'Vollständig ausgebaut'
-    : 'Ausbau starten · '+fmt(ausbauCost())+(opt('nowait')?'':' · '+hms(ausbauDur()));
+  btn.textContent = a.level>=AUSBAU_MAX ? T('Vollständig ausgebaut','Fully expanded')
+    : T('Ausbau starten · ','Start expansion · ')+fmt(ausbauCost())+(opt('nowait')?'':' · '+hms(ausbauDur()));
   const sk = $('#ausbauSkip');
   sk.style.display = (laeuft && mech('funken').active) ? '' : 'none';
   sk.disabled = state.funken.val < ausbauSkipF();
-  sk.textContent = 'Beschleunigen · '+ausbauSkipF()+' Funken';
+  sk.textContent = T('Beschleunigen · '+ausbauSkipF()+' Funken','Speed up · '+ausbauSkipF()+' sparks');
 }
 function renderTank(){
   const card = $('#tankCard'), on = mech('overflow').active;
@@ -3397,12 +4161,12 @@ function renderTank(){
   const t = state.tank, cap = tankCap(), voll = !opt('nooverflow') && t.val>=cap*0.999;
   card.classList.toggle('compact', t.val < cap*0.25);
   $('#tankBar').style.width = (Math.min(1, opt('nooverflow')?0.5:t.val/cap)*100).toFixed(1)+'%';
-  $('#tankText').textContent = fmt(t.val)+(opt('nooverflow') ? ' · unbegrenzt'
-    : ' von '+fmt(cap)+(voll ? ' · läuft über' : ''))
-    + (t.lost>0 ? ' · verloren: '+fmt(t.lost) : '');
+  $('#tankText').textContent = fmt(t.val)+(opt('nooverflow') ? T(' · unbegrenzt',' · unlimited')
+    : T(' von ',' of ')+fmt(cap)+(voll ? T(' · läuft über',' · overflowing') : ''))
+    + (t.lost>0 ? T(' · verloren: ',' · lost: ')+fmt(t.lost) : '');
   const btn = $('#tankBtn');
   btn.disabled = t.val<=0;
-  btn.textContent = 'Leeren · +'+fmt(t.val);
+  btn.textContent = T('Leeren · +','Empty · +')+fmt(t.val);
 }
 function renderRank(){
   const card = $('#rankCard'), on = mech('rank').active;
@@ -3414,7 +4178,8 @@ function renderRank(){
   l.forEach((e,i) => {
     const d = el('div', e.ich ? 'ich' : '');
     d.appendChild(el('span','pos', (i+1)+'.'));
-    d.appendChild(el('span','nm', e.name + (glasOn() && e.fest===false ? ' (nachgeführt)' : '')));
+    d.appendChild(el('span','nm', (e.ich? T('Du','You') : e.name)
+      + (glasOn() && e.fest===false ? T(' (nachgeführt)',' (rubber-banded)') : '')));
     d.appendChild(el('span','', fmt(e.val)));
     host.appendChild(d);
   });
@@ -3453,7 +4218,7 @@ function renderVerlauf(){
   host.innerHTML = '';
   eintraege.forEach(e => {
     const d = el('div');
-    d.appendChild(el('span','', e.s + (glasOn() && !e.echt ? ' (erfunden)' : '')));
+    d.appendChild(el('span','', e.s + (glasOn() && !e.echt ? T(' (erfunden)',' (invented)') : '')));
     const dd = new Date(e.t);
     d.appendChild(el('span','', String(dd.getHours()).padStart(2,'0')+':'
       + String(dd.getMinutes()).padStart(2,'0')));
@@ -3461,10 +4226,10 @@ function renderVerlauf(){
     host.appendChild(d);
   });
   if(opt('stopcue')){
-    host.appendChild(el('div','ende','Ende. Mehr ist nicht passiert.'));
-    $('#verlaufEnde').textContent = 'Genug für heute.';
+    host.appendChild(el('div','ende', T('Ende. Mehr ist nicht passiert.','End. Nothing more happened.')));
+    $('#verlaufEnde').textContent = T('Genug für heute.','Enough for today.');
   } else {
-    $('#verlaufEnde').textContent = 'Scrolle weiter, es geht noch.';
+    $('#verlaufEnde').textContent = T('Scrolle weiter, es geht noch.','Keep scrolling, there is more.');
   }
 }
 function verlaufScroll(){
@@ -3483,22 +4248,22 @@ function renderWartung(){
 function renderReport(){
   if(!state.tele.reportSeen){
     state.tele.reportSeen = true;
-    grantKlarheit(1,'Erster Blick in den Spiegel');
+    grantKlarheit(1, T('Erster Blick in den Spiegel','First look in the mirror'));
   }
   const host = $('#report');
   host.innerHTML='';
 
   const c1 = el('div','card');
-  c1.appendChild(el('h2','','Wann du spielst'));
+  c1.appendChild(el('h2','', T('Wann du spielst','When you play')));
   const cv = document.createElement('canvas');
   cv.className='heat'; cv.width=480; cv.height=200;
   c1.appendChild(cv);
   const lg = el('div','legend');
-  lg.appendChild(el('span','','wenig'));
+  lg.appendChild(el('span','', T('wenig','little')));
   ['#1b202a','#22423c','#2d6157','#3f8a7c','#6fb3a5'].forEach(col=>{
     const i=el('i'); i.style.background=col; lg.appendChild(i);
   });
-  lg.appendChild(el('span','','viel'));
+  lg.appendChild(el('span','', T('viel','a lot')));
   c1.appendChild(lg);
   host.appendChild(c1);
   setTimeout(()=>drawHeat(cv),0);
@@ -3511,20 +4276,20 @@ function renderReport(){
   for(let h=0;h<24;h++) if(byHour[h]>best){ best=byHour[h]; bi=h; }
 
   const c2 = el('div','card');
-  c2.appendChild(el('h2','','Zahlen'));
+  c2.appendChild(el('h2','', T('Zahlen','Numbers')));
   const L = state.tele.log;
   const rows = [
-    ['Gesamte Spielzeit', dur(state.tele.playSeconds)],
-    ['Erste Sitzung', state.tele.firstStart? dateShort(new Date(state.tele.firstStart)) : '—'],
-    ['Sitzungen', String(state.tele.sessions)],
-    ['Längste Sitzung', L.length? dur(Math.max.apply(null, L.map(x=>(x.e-x.s)/1000)))  : '—'],
-    ['Klicks von Hand', fmtInt(state.tele.clicks)],
-    ['Klicks vom Autoclicker', fmtInt(state.tele.autoClicks)],
-    ['Geschenke angeklickt', String(state.tele.giftClicks)],
-    ['davon leer', state.tele.giftEmpty+' ('+(state.tele.giftClicks? Math.round(100*state.tele.giftEmpty/state.tele.giftClicks):0)+' Prozent)'],
-    ['Längste Serie', Math.max(state.streak.days, ...state.streak.history.map(h=>h.n), 0)+' Tage'],
-    ['Beipackzettel gelesen', MECHANICS.filter(m=>mech(m.id).read).length+' von '+MECHANICS.length],
-    ['Meistgespielte Uhrzeit', best>0 ? String(bi).padStart(2,'0')+':00 bis '+String((bi+1)%24).padStart(2,'0')+':00' : 'noch zu wenig Daten']
+    [T('Gesamte Spielzeit','Total play time'), dur(state.tele.playSeconds)],
+    [T('Erste Sitzung','First session'), state.tele.firstStart? dateShort(new Date(state.tele.firstStart)) : '—'],
+    [T('Sitzungen','Sessions'), String(state.tele.sessions)],
+    [T('Längste Sitzung','Longest session'), L.length? dur(Math.max.apply(null, L.map(x=>(x.e-x.s)/1000)))  : '—'],
+    [T('Klicks von Hand','Clicks by hand'), fmtInt(state.tele.clicks)],
+    [T('Klicks vom Autoclicker','Clicks by the autoclicker'), fmtInt(state.tele.autoClicks)],
+    [T('Geschenke angeklickt','Gifts clicked'), String(state.tele.giftClicks)],
+    [T('davon leer','of those empty'), state.tele.giftEmpty+' ('+(state.tele.giftClicks? Math.round(100*state.tele.giftEmpty/state.tele.giftClicks):0)+T(' Prozent)',' percent)')],
+    [T('Längste Serie','Longest streak'), Math.max(state.streak.days, ...state.streak.history.map(h=>h.n), 0)+T(' Tage',' days')],
+    [T('Beipackzettel gelesen','Leaflets read'), MECHANICS.filter(m=>mech(m.id).read).length+T(' von ',' of ')+MECHANICS.length],
+    [T('Meistgespielte Uhrzeit','Most played hour'), best>0 ? String(bi).padStart(2,'0')+':00'+T(' bis ',' to ')+String((bi+1)%24).padStart(2,'0')+':00' : T('noch zu wenig Daten','not enough data yet')]
   ];
   rows.forEach(r=>{
     const kv=el('div','kv'); kv.appendChild(el('span','',r[0])); kv.appendChild(el('span','',r[1])); c2.appendChild(kv);
@@ -3532,39 +4297,55 @@ function renderReport(){
   host.appendChild(c2);
 
   const c3 = el('div','card');
-  c3.appendChild(el('h2','','Kommentar'));
+  c3.appendChild(el('h2','', T('Kommentar','Comment')));
   c3.appendChild(el('div','quote', hourComment(bi, best, sum)));
   if(state.tele.giftClicks>=7){
     const q = Math.round(100*state.tele.giftEmpty/state.tele.giftClicks);
-    c3.appendChild(el('div','quote','Von deinen '+state.tele.giftClicks+' Geschenk-Klicks waren '+q+
-      ' Prozent leer. Das entspricht ungefähr dem, was die Mechanik vorsieht. Sie hat dich nicht betrogen. Sie musste nicht.'));
+    c3.appendChild(el('div','quote', T('Von deinen '+state.tele.giftClicks+' Geschenk-Klicks waren '+q+
+      ' Prozent leer. Das entspricht ungefähr dem, was die Mechanik vorsieht. Sie hat dich nicht betrogen. Sie musste nicht.',
+      'Of your '+state.tele.giftClicks+' gift clicks, '+q+
+      ' percent were empty. That is roughly what the mechanic provides for. It did not cheat you. It did not have to.')));
   }
   if(state.sunk.answer){
-    c3.appendChild(el('div','quote','Auf die Frage, ob die investierte Zeit ein Grund zum Weiterspielen ist, hast du geantwortet: '+
-      (state.sunk.answer==='ja'?'"Ja, weil es mir Spaß macht."':'"Eigentlich nicht."')+
-      (state.sunk.answer==='nein'?' Seitdem sind '+dur(state.tele.playSeconds)+' Gesamtspielzeit auf der Uhr.':'')));
+    c3.appendChild(el('div','quote', T('Auf die Frage, ob die investierte Zeit ein Grund zum Weiterspielen ist, hast du geantwortet: ',
+      'Asked whether the invested time is a reason to keep playing, you answered: ')+
+      (state.sunk.answer==='ja'? T('"Ja, weil es mir Spaß macht."','"Yes, because I enjoy it."')
+                               : T('"Eigentlich nicht."','"Not really."'))+
+      (state.sunk.answer==='nein'? T(' Seitdem sind '+dur(state.tele.playSeconds)+' Gesamtspielzeit auf der Uhr.',
+        ' Since then the clock shows '+dur(state.tele.playSeconds)+' of total play time.'):'')));
   }
   if(state.streak.frozen){
-    c3.appendChild(el('div','quote','Du hast deine Serie eingefroren. Der Bonus blieb, der Zwang ging.'));
+    c3.appendChild(el('div','quote', T('Du hast deine Serie eingefroren. Der Bonus blieb, der Zwang ging.',
+      'You froze your streak. The bonus stayed, the compulsion left.')));
   }
   host.appendChild(c3);
 
   const c4 = el('div','card');
-  c4.appendChild(el('h2','','Herkunft dieser Daten'));
-  c4.appendChild(el('p','hint','Alles auf dieser Seite stammt aus dem localStorage deines Browsers. '+
-    'Es gibt keinen Server, keine Anfrage nach außen, keine Kennung. Wenn du den Spielstand löschst, ist auch dieser Bericht weg.'));
+  c4.appendChild(el('h2','', T('Herkunft dieser Daten','Where this data comes from')));
+  c4.appendChild(el('p','hint', T('Alles auf dieser Seite stammt aus dem localStorage deines Browsers. '+
+    'Es gibt keinen Server, keine Anfrage nach außen, keine Kennung. Wenn du den Spielstand löschst, ist auch dieser Bericht weg.',
+    'Everything on this page comes from your browser’s localStorage. There is no server, no outbound request, no identifier. '+
+    'If you delete the save, this report is gone with it.')));
   host.appendChild(c4);
   save();
 }
 function hourComment(h, best, sum){
-  if(best<=0 || sum<300) return 'Noch zu wenig Daten für eine Aussage. Das ist ein gutes Zeichen.';
-  if(h>=22 || h<2) return 'Du spielst vor dem Einschlafen. Du bist damit nicht allein.';
-  if(h>=2 && h<6)  return 'Deine Hauptspielzeit liegt zwischen zwei und sechs Uhr morgens. Das ist die Uhrzeit, in der Idle-Games am wenigsten Widerstand finden.';
-  if(h>=6 && h<9)  return 'Du spielst früh am Morgen. Vermutlich noch vor dem ersten, was du eigentlich vorhattest.';
-  if(h>=9 && h<12) return 'Deine Hauptspielzeit liegt am Vormittag. Zwischen zwei anderen Dingen, nehmen wir an.';
-  if(h>=12 && h<14)return 'Du spielst mittags. Das ist die Pause, in der man kurz etwas aufmacht.';
-  if(h>=14 && h<18)return 'Deine Hauptspielzeit liegt am Nachmittag. Der Teil des Tages, an dem Konzentration am billigsten verkauft wird.';
-  return 'Du spielst am frühen Abend. Die Zeit, die man am ehesten für frei hält.';
+  if(best<=0 || sum<300) return T('Noch zu wenig Daten für eine Aussage. Das ist ein gutes Zeichen.',
+    'Not enough data for a statement yet. That is a good sign.');
+  if(h>=22 || h<2) return T('Du spielst vor dem Einschlafen. Du bist damit nicht allein.',
+    'You play before falling asleep. You are not alone in that.');
+  if(h>=2 && h<6)  return T('Deine Hauptspielzeit liegt zwischen zwei und sechs Uhr morgens. Das ist die Uhrzeit, in der Idle-Games am wenigsten Widerstand finden.',
+    'Your main play time is between two and six in the morning. That is the hour at which idle games meet the least resistance.');
+  if(h>=6 && h<9)  return T('Du spielst früh am Morgen. Vermutlich noch vor dem ersten, was du eigentlich vorhattest.',
+    'You play early in the morning. Probably before the first thing you actually meant to do.');
+  if(h>=9 && h<12) return T('Deine Hauptspielzeit liegt am Vormittag. Zwischen zwei anderen Dingen, nehmen wir an.',
+    'Your main play time is late morning. Between two other things, we assume.');
+  if(h>=12 && h<14)return T('Du spielst mittags. Das ist die Pause, in der man kurz etwas aufmacht.',
+    'You play at midday. That is the break in which one briefly opens something.');
+  if(h>=14 && h<18)return T('Deine Hauptspielzeit liegt am Nachmittag. Der Teil des Tages, an dem Konzentration am billigsten verkauft wird.',
+    'Your main play time is the afternoon. The part of the day when attention is sold most cheaply.');
+  return T('Du spielst am frühen Abend. Die Zeit, die man am ehesten für frei hält.',
+    'You play in the early evening. The time one is most likely to consider free.');
 }
 function drawHeat(cv){
   const ctx = cv.getContext('2d');
@@ -3621,39 +4402,41 @@ function renderGlashaus(){
   if(!ghOpen) return;
   const body = $('#ghBody');
   const rows = [];
-  rows.push(['grp','Grundwerte']);
-  rows.push(['r','Einkommen gesamt','Produktion + Autoclicker', fmtRate(totalPerSec())]);
-  rows.push(['r','Produktion/Sek.','Summe(Anzahl × Basis) × Multiplikator', fmtRate(prodPerSec())]);
-  rows.push(['r','Basisproduktion','ohne Multiplikatoren', fmtRate(baseProd())]);
-  rows.push(['r','Klickwert','1 + 1,00 × Produktion/Sek.', fmt(clickValue())]);
-  rows.push(['r','Autoclicker','5 Klicks/Sek. × Klickwert',
-    opt('auto') ? fmtRate(autoPerSec()) : 'nicht gekauft']);
-  rows.push(['r','Kostenformel','Basis × 1,15^Anzahl','×1,15']);
-  rows.push(['r','Stufenbonus','2^floor(Anzahl / 10) je Generator',
+  const K = (d,e)=>T(d,e);
+  rows.push(['grp', K('Grundwerte','Base values')]);
+  rows.push(['r',K('Einkommen gesamt','Total income'),K('Produktion + Autoclicker','production + autoclicker'), fmtRate(totalPerSec())]);
+  rows.push(['r',K('Produktion/Sek.','Production/sec.'),K('Summe(Anzahl × Basis) × Multiplikator','sum(count × base) × multiplier'), fmtRate(prodPerSec())]);
+  rows.push(['r',K('Basisproduktion','Base production'),K('ohne Multiplikatoren','without multipliers'), fmtRate(baseProd())]);
+  rows.push(['r',K('Klickwert','Click value'),K('1 + 1,00 × Produktion/Sek.','1 + 1.00 × production/sec.'), fmt(clickValue())]);
+  rows.push(['r',K('Autoclicker','Autoclicker'),K('5 Klicks/Sek. × Klickwert','5 clicks/sec. × click value'),
+    opt('auto') ? fmtRate(autoPerSec()) : K('nicht gekauft','not purchased')]);
+  rows.push(['r',K('Kostenformel','Cost formula'),K('Basis × 1,15^Anzahl','base × 1.15^count'), de('×1.15')]);
+  rows.push(['r',K('Stufenbonus','Milestone bonus'),K('2^floor(Anzahl / 10) je Generator','2^floor(count / 10) per generator'),
     state.gens.map((n,i)=>'×'+genMult(i)).join(' ')]);
-  rows.push(['r','Prestige','floor(sqrt(Impulse / 1e9))', String(prestigeGain())]);
-  rows.push(['r','Offline-Gutschrift','Produktion × Zeit, ohne Autoclicker', 'max. 8 h']);
-  rows.push(['grp','Multiplikator '+de(globalMult().toFixed(4))]);
-  rows.push(['r','Synapsen','1 + 0,05 × '+state.synapsen, '×'+de((1+SYN_BONUS*state.synapsen).toFixed(2))]);
-  rows.push(['r','Serie','1 + min(Tage,14)/100', '×'+de(streakMult().toFixed(2))]);
-  rows.push(['r','Kalibrierung','+25 % solange gültig', kalibActive()?'×1,25':'×1,00']);
-  rows.push(['r','Strafe','×0,9 für 60 min nach Ablauf',
-    (!opt('noloss') && now()<state.kalib.penaltyUntil)?'×0,90':'×1,00']);
-  rows.push(['r','Event','×2 während des Events', fomoActive()?'×2,00':'×1,00']);
+  rows.push(['r',K('Prestige','Prestige'),'floor(sqrt(impulses / 1e9))', String(prestigeGain())]);
+  rows.push(['r',K('Offline-Gutschrift','Offline credit'),K('Produktion × Zeit, ohne Autoclicker','production × time, without autoclicker'), K('max. 8 h','max. 8 h')]);
+  rows.push(['grp', K('Multiplikator ','Multiplier ')+de(globalMult().toFixed(4))]);
+  rows.push(['r',K('Synapsen','Synapses'),de('1 + 0.05 × ')+state.synapsen, '×'+de((1+SYN_BONUS*state.synapsen).toFixed(2))]);
+  rows.push(['r',K('Serie','Streak'),K('1 + min(Tage,14)/100','1 + min(days,14)/100'), '×'+de(streakMult().toFixed(2))]);
+  rows.push(['r',K('Kalibrierung','Calibration'),K('+25 % solange gültig','+25 % while valid'), kalibActive()?'×'+de('1.25'):'×'+de('1.00')]);
+  rows.push(['r',K('Strafe','Penalty'),K('×0,9 für 60 min nach Ablauf','×0.9 for 60 min after expiry'),
+    (!opt('noloss') && now()<state.kalib.penaltyUntil)?'×'+de('0.90'):'×'+de('1.00')]);
+  rows.push(['r',K('Event','Event'),K('×2 während des Events','×2 during the event'), fomoActive()?'×'+de('2.00'):'×'+de('1.00')]);
 
   MECHANICS.forEach(m => {
     const st = mech(m.id);
-    rows.push(['grp', m.name + (st.active?'':' — inaktiv')]);
-    let rs=[]; try{ rs = m.glashaus(state)||[]; }catch(e){ rs=[]; }
-    rs.forEach(r => rows.push(['r', r[0], r[1], r[2]]));
+    rows.push(['grp', mName(m) + (st.active?'':T(' — inaktiv',' — inactive'))]);
+    mGH(m).forEach(r => rows.push(['r', r[0], r[1], r[2]]));
   });
-  rows.push(['grp','Optionen']);
-  SHOP.forEach(s => rows.push(['r', s.name, 'Klarheit '+s.cost, state.shop[s.id]?'aktiv':'nicht gekauft']));
+  rows.push(['grp', T('Optionen','Options')]);
+  SHOP.forEach(s => rows.push(['r', sName(s), T('Klarheit ','Clarity ')+s.cost,
+    state.shop[s.id]? T('aktiv','active') : T('nicht gekauft','not purchased')]));
 
   const html = rows.map(r => r[0]==='grp'
     ? '<tr class="grp"><td colspan="3">'+esc(r[1])+'</td></tr>'
     : '<tr><td>'+esc(r[1])+'</td><td class="f">'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('');
-  body.innerHTML = '<tr><th>Größe</th><th>Formel</th><th>Wert</th></tr>'+html;
+  body.innerHTML = '<tr><th>'+T('Größe','Quantity')+'</th><th>'+T('Formel','Formula')
+    +'</th><th>'+T('Wert','Value')+'</th></tr>'+html;
 }
 function esc(s){ return String(s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
@@ -3669,22 +4452,22 @@ function showAbspann(){
   const s = $('#abspannStats');
   s.innerHTML='';
   const rows = [
-    ['Gesamte Spielzeit', dur(state.tele.playSeconds)],
-    ['Sitzungen', String(state.tele.sessions)],
-    ['Impulse insgesamt', fmt(state.totalEarned)],
-    ['Neuverdrahtungen', String(state.prestiges)],
-    ['Synapsen', String(state.synapsen)],
-    ['Klicks von Hand', fmtInt(state.tele.clicks)],
-    ['Geschenke angeklickt', state.tele.giftClicks+' ('+state.tele.giftEmpty+' leer)'],
-    ['Längste Serie', Math.max(state.streak.days,0)+' Tage'],
-    ['Klarheit verdient', String(state.klarheitTotal)]
+    [T('Gesamte Spielzeit','Total play time'), dur(state.tele.playSeconds)],
+    [T('Sitzungen','Sessions'), String(state.tele.sessions)],
+    [T('Impulse insgesamt','Impulses in total'), fmt(state.totalEarned)],
+    [T('Neuverdrahtungen','Rewirings'), String(state.prestiges)],
+    [T('Synapsen','Synapses'), String(state.synapsen)],
+    [T('Klicks von Hand','Clicks by hand'), fmtInt(state.tele.clicks)],
+    [T('Geschenke angeklickt','Gifts clicked'), state.tele.giftClicks+' ('+state.tele.giftEmpty+T(' leer)',' empty)')],
+    [T('Längste Serie','Longest streak'), Math.max(state.streak.days,0)+T(' Tage',' days')],
+    [T('Klarheit verdient','Clarity earned'), String(state.klarheitTotal)]
   ];
   rows.forEach(r=>{
     const kv=el('div','kv'); kv.appendChild(el('span','',r[0])); kv.appendChild(el('span','',r[1])); s.appendChild(kv);
   });
   const a = $('#abspannArchiv'); a.innerHTML='';
   MECHANICS.forEach(m=>{
-    if(mech(m.id).read) a.appendChild(el('div','', m.name+' — '+m.zettel.titel));
+    if(mech(m.id).read) a.appendChild(el('div','', mName(m)+' — '+zTitel(m)));
   });
   $('#abspann').classList.add('on');
   save();
@@ -3710,8 +4493,9 @@ function applyOffline(){
   const gain = prodPerSec()*secs;
   if(gain>0){
     earn(gain);
-    setTimeout(()=>toast('Offline für '+dur(gap/1000)+'. Gutgeschrieben: '+fmt(gain)+' Impulse'+
-      (gap/1000>OFFLINE_CAP?' (auf 8 Stunden gedeckelt).':'.')), 500);
+    setTimeout(()=>toast(T('Offline für '+dur(gap/1000)+'. Gutgeschrieben: '+fmt(gain)+' Impulse',
+      'Offline for '+dur(gap/1000)+'. Credited: '+fmt(gain)+' impulses')+
+      (gap/1000>OFFLINE_CAP?T(' (auf 8 Stunden gedeckelt).',' (capped at 8 hours).'):'.')), 500);
   }
   return gap;
 }
@@ -3785,6 +4569,36 @@ function tick(){
 }
 let slowAcc = 0;
 
+/* Die deutschen Originaltexte werden beim Start eingesammelt, damit das
+   Zurückschalten sie unverändert wiederherstellt. */
+let DE_SNAP = null;
+function snapshotDE(){
+  DE_SNAP = {};
+  $$('[data-i18n]').forEach(e => { DE_SNAP[e.dataset.i18n] = e.textContent; });
+  $$('[data-i18n-ph]').forEach(e => { DE_SNAP['ph:'+e.dataset.i18nPh] = e.placeholder; });
+}
+function applyLang(){
+  if(!DE_SNAP) snapshotDE();
+  document.documentElement.lang = state.lang;
+  $$('[data-i18n]').forEach(e => {
+    const k = e.dataset.i18n;
+    e.textContent = EN_() ? (EN.ui[k] || DE_SNAP[k]) : DE_SNAP[k];
+  });
+  $$('[data-i18n-ph]').forEach(e => {
+    const k = e.dataset.i18nPh;
+    e.placeholder = EN_() ? (EN.ui[k] || DE_SNAP['ph:'+k]) : DE_SNAP['ph:'+k];
+  });
+  $('#langBtn').textContent = EN_() ? 'DE' : 'EN';
+  titleOrig = 'The Honest Idle Game';
+  if(!titleTimer) document.title = titleOrig;
+  // Listen, die ihre Texte zwischenspeichern, neu aufbauen
+  lastVisible = -1;
+  $('#namenList').innerHTML = '';
+  $('#banners').dataset.sig = '';
+  $('#report').innerHTML = '';
+  renderAll();
+}
+
 function renderAll(){
   renderHUD(); renderGens(); renderBanners();
   renderShop(); renderArchiv(); renderGlashaus();
@@ -3828,6 +4642,11 @@ $$('#buyrow button').forEach(b => b.onclick = () => {
   renderGens();
 });
 $('#reportBtn').addEventListener('click', renderReport);
+$('#langBtn').addEventListener('click', () => {
+  state.lang = EN_() ? 'de' : 'en';
+  applyLang();
+  save();
+});
 $('#verdBtn').addEventListener('click', runVerdichter);
 $('#enRefill').addEventListener('click', energieRefill);
 $('#calBtn').addEventListener('click', () => { calClaim(); renderKalender(); });
@@ -3840,7 +4659,7 @@ $('#anlageSave').addEventListener('click', () => {
   const v = $('#anlageName').value.trim().slice(0,24);
   if(v && v!==state.namen.anlage) state.namen.renames++;
   state.namen.anlage = v;
-  toast(v ? 'Anlage heißt jetzt "'+v+'".' : 'Name entfernt.');
+  toast(v ? T('Anlage heißt jetzt "'+v+'".','The plant is now called "'+v+'".') : T('Name entfernt.','Name removed.'));
   save();
 });
 $('#namenToggle').addEventListener('click', () => {
@@ -3857,8 +4676,8 @@ $('#klaraSave').addEventListener('click', () => {
   state.klara.name = v;
   state.klara.asked = true;
   state.klara.line = v
-    ? 'Gut, '+v+'. Ich merke es mir.'
-    : 'Auch recht. Dann eben ohne Namen.';
+    ? T('Gut, '+v+'. Ich merke es mir.','Good, '+v+'. I will remember.')
+    : T('Auch recht. Dann eben ohne Namen.','Fair enough. Without a name, then.');
   renderKlara(); save();
 });
 $('#ghLink').addEventListener('click', () => {
@@ -3867,20 +4686,21 @@ $('#ghLink').addEventListener('click', () => {
   renderGlashaus();
 });
 $('#wipeLink').addEventListener('click', () => {
-  if(confirm('Spielstand und alle lokalen Daten wirklich löschen?')) wipe();
+  if(confirm(T('Spielstand und alle lokalen Daten wirklich löschen?','Really delete the save and all local data?'))) wipe();
 });
 // Aus dem Abspann heraus wird nicht neu geladen: löschen heißt hier gehen.
 $('#abWipe').addEventListener('click', () => {
-  if(!confirm('Spielstand und alle lokalen Daten wirklich löschen?')) return;
+  if(!confirm(T('Spielstand und alle lokalen Daten wirklich löschen?','Really delete the save and all local data?'))) return;
   try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
   clearInterval(loopTimer); clearInterval(saveTimer);
   window.removeEventListener('beforeunload', save);
   window.removeEventListener('pagehide', save);
   const inner = $('#abspann .inner');
   inner.innerHTML = '';
-  inner.appendChild(el('h2','','Gelöscht.'));
-  inner.appendChild(el('p','hint','Es ist nichts mehr da. Kein Spielstand, keine Telemetrie, keine Serie. '+
-    'Du kannst das Fenster jetzt schließen.'));
+  inner.appendChild(el('h2','', T('Gelöscht.','Deleted.')));
+  inner.appendChild(el('p','hint', T('Es ist nichts mehr da. Kein Spielstand, keine Telemetrie, keine Serie. '+
+    'Du kannst das Fenster jetzt schließen.',
+    'Nothing is left. No save, no telemetry, no streak. You can close this window now.')));
 });
 $('#abStay').addEventListener('click', () => {
   state.glas.continued = true;
@@ -3916,7 +4736,7 @@ function boot(){
   if(state.kalib.active && !opt('noloss') && now() >= state.kalib.expires){
     state.kalib.active = false;
     state.kalib.penaltyUntil = now()+KALIB_PEN_MS;
-    setTimeout(()=>toast('Deine Kalibrierung ist in deiner Abwesenheit verfallen. −10 % für eine Stunde.'), 900);
+    setTimeout(()=>toast(T('Deine Kalibrierung ist in deiner Abwesenheit verfallen. −10 % für eine Stunde.','Your calibration expired while you were away. −10 % for one hour.')), 900);
   }
 
   // Verlust-Timer: scharfgestellt bei der ersten Neuverdrahtung, aktiviert sich
@@ -3938,10 +4758,12 @@ function boot(){
   if(mech('saison').active)  saisonCheck();
   if(mech('wait').active)    ausbauTick();
   if(!state.wartung.next) state.wartung.next = now()+MAINT_EVERY;
-  titleOrig = document.title || 'The Honest Idle Game';
+  titleOrig = 'The Honest Idle Game';
   achTick();
 
   applyOptions();
+  snapshotDE();
+  applyLang();
   setTab(state.tab||'fabrik');
   $$('#buyrow button').forEach(x=>x.classList.toggle('on', x.dataset.amt===state.buyAmt));
   lastVisible = -1;
@@ -3978,7 +4800,7 @@ function setupDebug(){
   mk(btns,'+5 Klarheit', ()=>grantKlarheit(5,'Debug'));
   mk(btns,'Panel zu', ()=>{ panel.classList.remove('on'); toggle.style.display='block'; });
   const mm = $('#devMech');
-  MECHANICS.forEach(m => mk(mm, m.name, () => forceMech(m.id)));
+  MECHANICS.forEach(m => mk(mm, mName(m), () => forceMech(m.id)));
   mk(mm,'Abspann', showAbspann);
 }
 

@@ -1151,9 +1151,9 @@ const KLARA_GIFT_S   = 30;         // 30 Sekunden Produktion
    eine Endlosschleife. Der echte Kurs steht jederzeit im Glashaus. */
 const FUNK_PACKS = [
   {f:60,   s:300,  label:'Kleines Paket',  hint:''},
-  {f:325,  s:1400, label:'Beliebt',        hint:'+8 % mehr pro Impuls'},
-  {f:700,  s:2700, label:'Bester Wert',    hint:'+23 % mehr pro Impuls'},
-  {f:1500, s:5400, label:'Großes Paket',   hint:'+28 % mehr pro Impuls'}
+  {f:325,  s:1400, label:'Beliebt',        hint:'+16 % mehr pro Impuls'},
+  {f:700,  s:2700, label:'Bester Wert',    hint:'+30 % mehr pro Impuls'},
+  {f:1500, s:5400, label:'Großes Paket',   hint:'+39 % mehr pro Impuls'}
 ];
 const FUNK_ITEMS = [
   {id:'refill', f:40,  name:'Energie sofort auffüllen', worthS:0,
@@ -1223,16 +1223,20 @@ const RANK_FACT  = [3.4, 1.9, 1.35, 0.93, 0.72, 0.51, 0.33, 0.18]; // feste Viel
 const NEIGHBOR_NAME = 'Vierhaus';
 const NEIGHBOR_FACT = 1.10;      // der Nachbar liegt immer zehn Prozent vorn
 const SCROLL_PAGE = 12;          // Einträge je Nachladung im Verlauf
-const DDA_MIN = 0.20, DDA_MAX = 0.42, DDA_STEP = 0.03;
+/* Der Abwärtsschritt ist kleiner als der Aufwärtsschritt, weil die
+   Glückssträhne (3+ Treffer in 6) bei 30 % gut doppelt so oft vorkommt wie
+   die Pechsträhne (0 Treffer in 6). Mit 3,0 zu 1,2 Punkten liegt die
+   simulierte Langzeitquote bei 30,0 % — nur so stimmt der Nennwert im Mittel. */
+const DDA_MIN = 0.20, DDA_MAX = 0.42, DDA_STEP = 0.03, DDA_STEP_DN = 0.012;
 const SAVE_KEY      = 'honest-idle.save.v1';
 const SAVE_KEY_ALT  = 'skinner.save.v2';   // Spielstände aus der Zeit vor der Umbenennung
 
 /* Klarheit-Ökonomie:
-   Beipackzettel geben 1+1+2+2+3+2+3 = 14 Klarheit.
-   Der Shop kostet insgesamt 20. Die fehlenden 6 gibt es für ehrliche Handlungen:
-   erste Neuverdrahtung (+1), Streak einfrieren (+1), ersten Spiegel-Bericht
-   erzeugen (+1), alle sieben Beipackzettel gelesen (+3). Wer alles verstanden
-   hat, kann alles abschalten. */
+   Die 31 Beipackzettel geben zusammen 67 Klarheit. Dazu kommen 6 für ehrliche
+   Handlungen: erste Neuverdrahtung (+1), Streak einfrieren (+1), ersten
+   Spiegel-Bericht erzeugen (+1), alle Beipackzettel gelesen (+3). Der Shop
+   kostet insgesamt 63 — wer alles verstanden hat, kann alles abschalten,
+   mit etwas Luft. */
 const SHOP = [
   {id:'probs',  cost:2, name:'Wahrscheinlichkeiten einblenden', req:'geschenk',
    desc:'Der Geschenk-Button trägt seine echte Trefferquote sichtbar auf sich.'},
@@ -1455,12 +1459,19 @@ const WORDS = {'aktiv':'active','inaktiv':'inactive','ja':'yes','nein':'no','kei
   'nachgeführt':'rubber-banded','fester Faktor':'fixed factor','du':'you','linear':'linear',
   'gestaucht':'compressed','voll':'full','reduziert':'reduced','an':'on','selten: ':'rare: ',
   'nie':'never','eingefroren':'frozen','keines':'none','vorhanden':'present','keine mehr':'none left',
+  'automatisch':'automatic','angehalten':'stopped',
   'Tage':'days','Stück':'units','Funken':'sparks','geschenkt':'gifted'};
+/* Längste Schlüssel zuerst und nur an Wortgrenzen ersetzen, sonst wird aus
+   "vorhanden" ein "vorhonden" und aus einem eingegebenen Namen ein Kauderwelsch. */
+const WORDS_RE = new RegExp('(^|[^A-Za-zÄÖÜäöüß])('+
+  Object.keys(WORDS).sort((a,b)=>b.length-a.length)
+    .map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+            + (/[A-Za-zÄÖÜäöüß]$/.test(k) ? '(?![A-Za-zÄÖÜäöüß])' : ''))
+    .join('|')+')','g');
 function W(v){
   if(!EN_()) return v;
-  let t = String(v===undefined?'':v);
-  for(const k in WORDS) t = t.split(k).join(WORDS[k]);
-  return t;
+  const t = String(v===undefined?'':v);
+  return t.replace(WORDS_RE, (all, pre, k)=>pre+WORDS[k]);
 }
 function dateShort(d){
   return EN_()
@@ -1480,7 +1491,9 @@ function el(tag, cls, txt){
 
 /* Der Glaskasten schaltet genau die Transparenz-Optionen frei — nicht die
    Spielhilfen (Autoclicker) und nicht die Abschaltung des Verlust-Timers.
-   Im Glaskasten laufen alle Mechaniken weiter, sie sind nur sichtbar. */
+   Die Mechaniken laufen im Glaskasten weiter und werden sichtbar; drei der
+   erzwungenen Optionen greifen dabei auch ins Verhalten ein (calm nimmt die
+   Feier, netto die Tarnung, stopcue die erfundenen Verlaufseinträge). */
 const GLAS_FORCED = {probs:1, calm:1, timers:1, netto:1, onecurrency:1, pool:1, linear:1, ratio:1, stopcue:1};
 function opt(id){ return !!state.shop[id] || (!!GLAS_FORCED[id] && glasOn()); }
 function glasOn(){ return !!state.shop.glas; }
@@ -1516,6 +1529,10 @@ function globalMult(){
   return m;
 }
 function prodPerSec(){ return baseProd()*globalMult(); }
+/* Preise, die an der Produktion hängen, dürfen nie auf null fallen — direkt
+   nach einer Neuverdrahtung ist die Produktion 0, und "kostenlos" wäre ein
+   Rechenfehler, keine Mechanik. */
+function prodForCost(){ return Math.max(1, prodPerSec()); }
 function clickValue(){ return 1 + CLICK_SHARE*prodPerSec(); }
 /* Der Autoclicker ist echtes, laufendes Einkommen und gehört deshalb in die
    angezeigte Rate. Stünde er nur im Zähler, würde das Spiel ausgerechnet bei
@@ -1584,6 +1601,8 @@ function prestigeGain(){ return Math.floor(Math.sqrt(state.runEarned/PRESTIGE_RE
 function doPrestige(){
   const g = prestigeGain();
   if(g<1) return;
+  if(!confirm(T('Neuverdrahten? Impulse, Generatoren und der laufende Durchlauf werden aufgelöst. +'+g+' Synapsen.',
+                'Rewire? Impulses, generators and the current run will be dissolved. +'+g+' synapses.'))) return;
   state.synapsen += g;
   state.prestiges++;
   state.impulses = 0; state.runEarned = 0;
@@ -1591,7 +1610,10 @@ function doPrestige(){
   state.ofen = {startedAt:0, endsAt:0, done:state.ofen.done};
   state.gift.nextAt = 0;
   if(state.prestiges===1){
-    state.kalib.armed = true;          // Verlust-Timer greift ab der nächsten Sitzung
+    state.kalib.armed = true;          // Verlust-Timer greift ab sofort
+    state.kalib.active = true;
+    state.kalib.expires = now()+KALIB_MS;
+    state.kalib.bannerSince = now();
     grantKlarheit(1, T('Erste Neuverdrahtung','First rewiring'));
   }
   toast(T('Neuverdrahtet. +'+g+' Synapsen.','Rewired. +'+g+' synapses.'));
@@ -1627,13 +1649,13 @@ const MECHANICS = [
 {
   id:'zahlenrausch', name:'Zahlenrausch',
   kurz:'Große Zahlen mit Suffixen statt Ziffernkolonnen.',
-  unlock:  s => s.totalEarned >= 1000,
+  unlock:  s => s.impulses >= 1000,
   zettelReady: () => true,
   klarheit:1,
   zettel:{
     titel:'Warum 1,20 B sich anfühlt wie 1,20 K',
     text: () => ([
-      'Du hast gerade den ersten Suffix-Wechsel gesehen: aus 999 wurde 1,00 K. Ab hier zeigt dir dieses Spiel nur noch die ersten drei Ziffern und einen Buchstaben.',
+      'Du hast gerade den ersten Suffix-Wechsel gesehen: aus 999 wurde 1,00 K. Ab hier zeigt dir dieses Spiel nur noch wenige Ziffern und einen Buchstaben.',
       'Das ist bequem, aber es tut noch etwas anderes: Es macht jeden Zuwachs gleich groß. Der Sprung von 1,00 K auf 1,20 K sieht identisch aus wie der von 1,00 B auf 1,20 B — obwohl der zweite eine Million Mal mehr Impulse sind.',
       'Deine Wahrnehmung arbeitet ohnehin schon relativ: Ein Unterschied wird an dem gemessen, was gerade da ist, nicht in absoluten Einheiten. Die Suffix-Schreibweise verstärkt das, statt es auszugleichen.',
       'Praktisch heißt das: Das Gefühl von Fortschritt bleibt konstant, während der tatsächliche Zuwachs exponentiell auseinanderläuft. Du kannst dieses Spiel wochenlang spielen und immer das gleiche Tempo empfinden.'
@@ -1642,7 +1664,7 @@ const MECHANICS = [
     quelle:'Weber-Fechner-Gesetz; G. T. Fechner, Elemente der Psychophysik, 1860.'
   },
   glashaus: () => ([
-    ['Anzeigeformat','3 signifikante Stellen + Suffix', SUF.slice(1,8).join(' ')],
+    ['Anzeigeformat','bis zu 5 signifikante Stellen + Suffix', SUF.slice(1,8).join(' ')],
     ['Erzeugt gesamt','totalEarned', fmt(state.totalEarned)]
   ])
 },
@@ -1715,7 +1737,8 @@ const MECHANICS = [
   },
   glashaus: () => {
     const r = [
-      ['Trefferquote','GIFT_CHANCE', Math.round(GIFT_CHANCE*100)+' %'],
+      // Nennwert, bis die Anpassung offengelegt ist — danach die echte Quote.
+      ['Trefferquote', (mech('dda').read||opt('fixdiff')||glasOn())?'ddaChance()':'GIFT_CHANCE', giftPctText()],
       ['Intervall','uniform(45 s, 120 s)', GIFT_MIN+'–'+GIFT_MAX+' s'],
       ['Sichtbar','GIFT_LIFE', GIFT_LIFE+' s'],
       ['Treffer-Wert','120 × Produktion/Sek.', fmt(prodPerSec()*GIFT_REWARD_S)]
@@ -1729,7 +1752,7 @@ const MECHANICS = [
 {
   id:'verlust', name:'Verlust-Timer',
   kurz:'Ein Bonus, den du nur behältst, wenn du wiederkommst.',
-  // Verfügbar ab der ersten Neuverdrahtung, aktiv ab der nächsten Sitzung.
+  // Verfügbar ab der ersten Neuverdrahtung.
   unlock: s => s.kalib.armed && (s.kalib.active || !!s.shop.noloss),
   tick(){
     if(opt('noloss')) return;
@@ -1737,6 +1760,14 @@ const MECHANICS = [
       state.kalib.active = false;
       state.kalib.penaltyUntil = now()+KALIB_PEN_MS;
       toast(T('Kalibrierung verfallen. −10 % Produktion für eine Stunde.','Calibration expired. −10 % production for one hour.'));
+    } else if(!state.kalib.active && state.kalib.armed && now() >= state.kalib.penaltyUntil){
+      // Nach der Strafstunde beginnt ein frisches 24-Stunden-Fenster. Der
+      // laufende Countdown selbst wird nie neu aufgezogen — sonst gäbe es
+      // nichts zu verlieren.
+      state.kalib.active = true;
+      state.kalib.expires = now()+KALIB_MS;
+      state.kalib.bannerSince = now();
+      toast(T('Neue Kalibrierung: +25 % für 24 Stunden.','New calibration: +25 % for 24 hours.'));
     }
   },
   zettelReady: () => state.kalib.bannerSince>0 && now()-state.kalib.bannerSince >= 60000,
@@ -1748,7 +1779,7 @@ const MECHANICS = [
       'Seit deiner ersten Neuverdrahtung hast du einen Bonus von 25 Prozent. Das Spiel hat ihn dir nicht einfach gegeben — es hat einen Countdown daneben gestellt.',
       'Der Unterschied ist entscheidend. Ein Bonus, den man bekommen kann, motiviert mäßig. Ein Bonus, den man verlieren kann, motiviert etwa doppelt so stark. Verluste werden schwerer gewichtet als gleich große Gewinne.',
       'Deshalb steht dort nicht "Komm morgen wieder für +25 Prozent", sondern "Deine Kalibrierung verfällt in 23:59:59". Inhaltlich dasselbe, psychologisch etwas völlig anderes.',
-      'Die Strafe bei Ablauf ist absichtlich mild: minus 10 Prozent für eine Stunde. Sie muss nicht wehtun. Sie muss nur existieren.',
+      'Die Strafe bei Ablauf ist absichtlich mild: minus 10 Prozent für eine Stunde. Danach beginnt ein frisches 24-Stunden-Fenster. Sie muss nicht wehtun. Sie muss nur existieren.',
       'Ab hier arbeitest du für das Spiel.'
     ]),
     stats: s => 'Der Timer läuft seit '+dur(s.kalib.bannerSince? (now()-s.kalib.bannerSince)/1000 : 0)+
@@ -1762,6 +1793,7 @@ const MECHANICS = [
       r.push(['Läuft ab in','expires - jetzt', state.kalib.active? hms(state.kalib.expires-now()) : '—']);
       r.push(['Strafe bei Ablauf','×0,9 für 60 min',
         now()<state.kalib.penaltyUntil ? 'aktiv, noch '+hms(state.kalib.penaltyUntil-now()) : 'inaktiv']);
+      r.push(['Nach der Strafe','neues 24-h-Fenster','automatisch']);
     }
     return r;
   }
@@ -1880,11 +1912,17 @@ function prng01(str){
 }
 
 /* --- Erfundene Mitspieler --- */
-function crowdNow(){
+/* Die Einzelteile liegen offen, damit das Glashaus die angezeigte Zahl aus
+   genau den Werten nachrechnen kann, die es selbst nennt. */
+function crowdParts(){
   const d = nowDate(), h = d.getHours(), m = d.getMinutes();
   const w = CROWD_HOURS[h] + (CROWD_HOURS[(h+1)%24]-CROWD_HOURS[h])*(m/60);
   const j = 0.94 + 0.12*prng01(dayKey(d)+'|'+h+'|'+Math.floor(m/5));
-  return Math.round(CROWD_BASE*w*j);
+  return {w:w, j:j};
+}
+function crowdNow(){
+  const p = crowdParts();
+  return Math.round(CROWD_BASE*p.w*p.j);
 }
 function crowdHint(){
   let i = 0;
@@ -1910,7 +1948,7 @@ function energieNextMs(){
   return Math.max(0, EN_REGEN_MS-(now()-state.energie.ts));
 }
 function energieRefill(){
-  const c = prodPerSec()*EN_REFILL_S;
+  const c = prodForCost()*EN_REFILL_S;
   if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
   state.impulses -= c;
   state.energie.val = EN_MAX;
@@ -1932,8 +1970,11 @@ function runVerdichter(){
   }
   const mult   = VERD_MIN + Math.random()*(VERD_MAX-VERD_MIN);
   const payout = stake*mult;
+  // Einsatz und Auszahlung wandern nur zwischen den Impulsen hin und her:
+  // Glücksspielumsatz zählt weder für runEarned noch für totalEarned, sonst
+  // würde der Automat die Prestige- und Freischalt-Zähler aufblähen.
   state.impulses -= stake;
-  earn(payout);
+  state.impulses += payout;
   const v = state.verd;
   v.runs++; v.staked += stake; v.paid += payout; v.lastMult = mult; v.lastAt = now();
   if(payout < stake) v.ldw++;
@@ -2009,8 +2050,8 @@ function klaraTick(){
 
 /* --- Funken --- */
 const FUNK_BEST_RATE = FUNK_PACKS[FUNK_PACKS.length-1].s/FUNK_PACKS[FUNK_PACKS.length-1].f;
-function funkPackCost(i){ return prodPerSec()*FUNK_PACKS[i].s; }
-function funkItemImp(f){ return prodPerSec()*FUNK_BEST_RATE*f; }   // ehrlicher Direktpreis
+function funkPackCost(i){ return prodForCost()*FUNK_PACKS[i].s; }
+function funkItemImp(f){ return prodForCost()*FUNK_BEST_RATE*f; }   // ehrlicher Direktpreis
 function funkBuyPack(i){
   const c = funkPackCost(i);
   if(state.impulses < c){ toast(T('Dafür fehlen dir Impulse.','You do not have enough impulses.')); return; }
@@ -2022,7 +2063,7 @@ function funkBuyPack(i){
   save();
 }
 function funkApply(it){
-  if(it.id==='refill'){ state.energie.val = EN_MAX; state.energie.ts = now(); }
+  if(it.id==='refill'){ state.energie.val = EN_MAX; state.energie.ts = now(); state.energie.refills++; }
   else if(it.id==='boost'){ state.funken.boostUntil = Math.max(now(), state.funken.boostUntil)+600000; }
   else if(it.id==='sprung'){ earn(prodPerSec()*1200); }
   if(it.worthS) state.funken.gotImp += prodPerSec()*it.worthS;
@@ -2098,7 +2139,7 @@ const MECHANICS_NEU = [
   zettel:{
     titel:'Klara ist eine Textliste',
     text: s => ([
-      'Klara begrüßt dich, merkt sich deinen Namen, freut sich über deine Rückkehr und schenkt dir gelegentlich etwas. Sie besteht aus ungefähr fünfzehn Sätzen und einem Timer.',
+      'Klara begrüßt dich, merkt sich deinen Namen, freut sich über deine Rückkehr und schenkt dir gelegentlich etwas. Sie besteht aus zehn Sätzen und einem Timer.',
       'Was dabei entsteht, heißt parasoziale Beziehung: eine einseitige Bindung an eine Figur, die einen nicht kennt. Der Begriff stammt aus der Fernsehforschung der 1950er Jahre, "Intimität auf Distanz", und beschreibt heute genauso gut die Bindung an Spielfiguren, Streamer oder Assistenzsysteme.',
       'Dazu kommt Reziprozität. Ein Geschenk erzeugt ein Gefühl von Schuld, und Schuld wird zurückgezahlt — hier mit Aufmerksamkeit. Deshalb schenkt sie dir Kleinigkeiten, statt sie dir einfach gutzuschreiben.',
       'Ehrlich bleiben heißt auch: Neuere Untersuchungen finden, dass parasoziale Bindung das Ausgabeverhalten kaum direkt beeinflusst. Sie wirkt indirekt, über Zufriedenheit und Verbundenheit — also darüber, dass man bleibt.'
@@ -2128,18 +2169,21 @@ const MECHANICS_NEU = [
       'Über der Fabrik steht, wie viele Spieler gerade aktiv sind. Diese Zahl ist erfunden. Es gibt keinen Server, keine anderen Spieler und keine Verbindung nach außen — daran hat sich nichts geändert.',
       'Sie entsteht aus einem Grundwert von 18.400, einer Tageskurve mit 24 Stützstellen und einem Zufallswert, der aus dem Datum berechnet wird. Deshalb ist sie abends hoch und um fünf Uhr morgens niedrig: weil eine Tabelle das so vorsieht.',
       'Der Mechanismus dahinter heißt soziale Bewährtheit. In unklaren Situationen richten Menschen sich danach, was andere tun. Eine große Zahl beantwortet die Frage "Ist das hier sinnvoll?", ohne sie zu beantworten.',
-      'Dasselbe gilt für die Kaufempfehlung. "78 Prozent kaufen als Nächstes: Ritual" ist aus deinem eigenen Spielstand errechnet — es ist der nächste Generator, den du dir leisten könntest.'
+      'Dasselbe gilt für die Kaufempfehlung. "78 Prozent kaufen als Nächstes: Ritual" ist aus deinem eigenen Spielstand errechnet — es ist schlicht der höchste Generator, den du bereits freigeschaltet hast.'
     ]),
     stats: () => 'Gerade angezeigt: '+fmtInt(crowdNow())+' aktive Spieler. Tatsächlich anwesend: 1.',
     quelle:'S. E. Asch (1951), Effects of group pressure upon the modification and distortion of judgments; R. Cialdini, Influence, 1984 (Prinzip der sozialen Bewährtheit).'
   },
-  glashaus: () => ([
-    ['Angezeigte Spieler','Basis × Stundengewicht × Zufall', fmtInt(crowdNow())],
-    ['Basiswert','CROWD_BASE', fmtInt(CROWD_BASE)],
-    ['Stundengewicht','Tabelle mit 24 Werten', de(CROWD_HOURS[nowDate().getHours()].toFixed(2))],
-    ['Streuung','0,94 + 0,12 × prng(Datum|Stunde|5 min)','±6 %'],
-    ['Tatsächlich anwesend','','1']
-  ])
+  glashaus: () => {
+    const p = crowdParts();
+    return [
+      ['Angezeigte Spieler','Basis × Stundengewicht × Streuung', fmtInt(crowdNow())],
+      ['Basiswert','CROWD_BASE', fmtInt(CROWD_BASE)],
+      ['Stundengewicht','Tabelle, zwischen den Stunden interpoliert', de(p.w.toFixed(3))],
+      ['Streuung','0,94 + 0,12 × prng(Datum|Stunde|5 min)', de(p.j.toFixed(3))],
+      ['Tatsächlich anwesend','','1']
+    ];
+  }
 },
 {
   id:'energie', name:'Energie',
@@ -2239,6 +2283,7 @@ const MECHANICS_NEU = [
       'Der Laden verkauft keine Gegenstände, sondern Funken. Die Gegenstände kosten dann Funken. Dieser Umweg ist der ganze Trick.',
       'Er trennt das Bezahlen vom Kaufen. Wer in einer Kunstwährung rechnet, verliert den Bezug zum echten Wert — der unangenehme Moment des Zahlens liegt beim Paketkauf, der Kaufmoment liegt Stunden später und fühlt sich gratis an.',
       'Dazu kommen zwei Details, die kein Zufall sind. Die Pakete werden pro Funke günstiger, je größer sie sind — der teuerste Preis pro Einheit steht oben und lässt alles darunter günstig wirken. Und die Preise sind so gewählt, dass immer ein Rest übrig bleibt, der zu klein für den nächsten Kauf und zu groß zum Vergessen ist.',
+      'Ein drittes Detail steckt in den Gegenständen selbst: Jeder gibt rund 17 Prozent weniger zurück, als er kostet — auch beim Direktkauf ohne Umweg. Die Gegenmaßnahme im Klarheit-Shop macht den Preis lesbar, nicht den Tausch fair.',
       'Hier kostet das alles nur Impulse, nie Geld. Der Effekt ist derselbe, und er ist in deinen Zahlen nachrechenbar:'
     ]),
     stats: s => 'Du hast '+fmt(s.funken.paidImp)+' Impulse in Funken getauscht und dafür Gegenwerte von '
@@ -2264,6 +2309,7 @@ Array.prototype.push.apply(MECHANICS, MECHANICS_NEU.slice(1));
 
 /* --- Automat mit Mitleidszähler --- */
 function gachaChance(pity){
+  if(pity+1 >= GACHA_HARD) return 1;   // harte Garantie, auch in der Anzeige
   if(pity < GACHA_SOFT) return GACHA_BASE;
   return Math.min(1, GACHA_BASE + (pity-GACHA_SOFT+1)*GACHA_STEP);
 }
@@ -2321,15 +2367,16 @@ function saisonStufe(){ return Math.min(SAISON_TIERS, Math.floor(state.saison.po
 function saisonCheck(){
   const s = state.saison;
   if(!s.start) s.start = now();
+  if(opt('nosaison')) return;          // kein Verfall: auch die Uhr bleibt stehen
   if(now() >= saisonEnde()){
     const offen = saisonStufe() - s.claimed;
-    if(!opt('nosaison')){
-      s.lostTiers += Math.max(0, offen);
-      s.expired++;
-      s.nr++; s.points = 0; s.claimed = 0; s.premium = false;
-      toast(T('Die Saison ist vorbei.','The season is over.')+(offen>0?T(' '+offen+' nicht abgeholte Stufen sind verfallen.',' '+offen+' unclaimed tiers expired.'):''));
-    }
-    s.start = now();
+    // Bei langer Abwesenheit sind womöglich mehrere Saisons vergangen.
+    const periods = Math.max(1, Math.floor((now()-s.start)/(SAISON_DAYS*86400000)));
+    s.lostTiers += Math.max(0, offen);
+    s.expired += periods;
+    s.nr += periods; s.points = 0; s.claimed = 0; s.premium = false;
+    toast(T('Die Saison ist vorbei.','The season is over.')+(offen>0?T(' '+offen+' nicht abgeholte Stufen sind verfallen.',' '+offen+' unclaimed tiers expired.'):''));
+    s.start += periods*SAISON_DAYS*86400000;
   }
 }
 function saisonPunkte(n){ if(mech('saison').active) state.saison.points += n; }
@@ -2358,7 +2405,9 @@ function stampAdd(kosten){
   const st = state.stamp;
   st.spent += (kosten||0);
   st.filled++;
-  if(st.filled >= STAMP_SLOTS){
+  // Ohne geschenkten Vorsprung hat die Karte nur acht Felder — voll ist voll,
+  // nicht "voll plus die zwei Felder, die es gar nicht mehr gibt".
+  if(st.filled >= stampNeeded()){
     const r = st.spent*STAMP_BACK;
     st.spent = 0; st.lastReward = r;
     if(r>0) earn(r);
@@ -2495,7 +2544,7 @@ function vrClick(){
 }
 
 /* --- Ausbau mit künstlicher Wartezeit --- */
-function ausbauCost(){ return prodPerSec()*AUSBAU_BASE_S*Math.pow(2, state.ausbau.level); }
+function ausbauCost(){ return prodForCost()*AUSBAU_BASE_S*Math.pow(2, state.ausbau.level); }
 function ausbauDur(){ return AUSBAU_MS*Math.pow(1.5, state.ausbau.level); }
 function ausbauSkipF(){ return 50 + 50*state.ausbau.level; }
 function ausbauStart(){
@@ -2531,14 +2580,20 @@ function ausbauTick(){
 function tankCap(){ return prodPerSec()*TANK_CAP_S; }
 function tankTick(dt){
   const t = state.tank;
-  t.val += prodPerSec()*TANK_RATE*dt;
-  if(opt('nooverflow')) return;
+  const zufluss = prodPerSec()*TANK_RATE*dt;
+  if(zufluss <= 0) return;
+  if(opt('nooverflow')){ t.val += zufluss; return; }
   const cap = tankCap();
-  if(t.val > cap){
-    const weg = t.val-cap;
-    t.lost += weg; t.val = cap;
+  // Sinkt die Kapazität (Neuverdrahtung, Wartung), bleibt der Inhalt stehen —
+  // als "entgangen" zählt nur, was mangels Platz nicht mehr hineinfließt.
+  if(t.val >= cap){
+    t.lost += zufluss;
     t.overflows += dt;
-  }
+  } else if(t.val + zufluss > cap){
+    t.lost += t.val + zufluss - cap;
+    t.val = cap;
+    t.overflows += dt;
+  } else t.val += zufluss;
 }
 function tankHarvest(){
   const t = state.tank;
@@ -2587,7 +2642,9 @@ function verlaufEintraege(n){
   for(let i = out.length; i < n; i++){
     const k = i-echt.length;
     const r = prng01('verlauf|'+k);
-    out.push({t: now() - (k+1)*(3600000 + Math.floor(r*7200000)),
+    // Fester Stundenabstand plus Jitter unterhalb einer Stunde: so bleiben die
+    // erfundenen Zeitstempel streng rückwärts sortiert.
+    out.push({t: now() - (k+1)*3600000 - Math.floor(r*3400000),
               s: muster[Math.floor(prng01('verlauf-m|'+k)*muster.length)], echt:false});
   }
   return out;
@@ -2606,8 +2663,8 @@ function ddaUpdate(treffer){
   const letzte = d.hist.slice(-6);
   if(letzte.length < 4) return;
   const h = letzte.reduce((a,b)=>a+b,0);
-  if(h === 0)      d.adj = Math.min( 0.12, d.adj+DDA_STEP);   // Pechsträhne: leichter
-  else if(h >= 3)  d.adj = Math.max(-0.10, d.adj-DDA_STEP);   // Glückssträhne: schwerer
+  if(h === 0)      d.adj = Math.min( 0.12, d.adj+DDA_STEP);      // Pechsträhne: leichter
+  else if(h >= 3)  d.adj = Math.max(-0.10, d.adj-DDA_STEP_DN);   // Glückssträhne: schwerer
   else             d.adj *= 0.9;
   d.evals++;
   d.maxAbs = Math.max(d.maxAbs, Math.abs(d.adj));
@@ -2625,7 +2682,7 @@ function wartungTick(){
     if(!kandidaten.length){ w.next = now()+MAINT_EVERY; return; }
     w.gen = kandidaten[Math.floor(Math.random()*kandidaten.length)];
     w.until = now()+MAINT_LEN;
-    w.next = now()+MAINT_EVERY+MAINT_LEN;
+    w.next = now()+MAINT_EVERY;          // 45 Minuten von Beginn zu Beginn, wie zugesagt
     w.count++; w.clicks = 0;
     toast(genName(w.gen)+T(' ist in Wartung. Fünf Minuten ohne Produktion.',' is under maintenance. Five minutes without production.'));
     logEvent(genName(w.gen)+T(' in Wartung',' under maintenance'));
@@ -2690,7 +2747,7 @@ const MECHANICS_3 = [
     text: () => ([
       'Im Katalog stehen deine Abzeichen — und die leeren Plätze daneben. Der Zähler "17 von 24" ist die eigentliche Mechanik, nicht der Besitz.',
       'Eine sichtbare Lücke erzeugt mehr Zug als ein voller Platz Freude macht. Sammlungen wirken über den Wunsch nach Ordnung und Vollständigkeit: Was fehlt, bleibt präsent, was da ist, verschwindet aus der Aufmerksamkeit.',
-      'Deshalb ist die Zahl der Plätze auch nicht endlich. Sobald du den Katalog vervollständigst, kommen acht neue Plätze dazu. Das ist kein Versehen und kein Nachschub — es ist der Zweck der Anzeige.',
+      'Deshalb bleibt der Katalog auch nicht stehen. Sobald du ihn vervollständigst, kommen einmalig acht neue Plätze dazu — dieses Spiel hört danach auf, ein kommerzielles würde es nicht. Das ist kein Versehen und kein Nachschub, es ist der Zweck der Anzeige.',
       'Die Abzeichen selbst heißen übrigens Klingelton, Roter Punkt, Countdown, Autoplay. Du sammelst die Werkzeuge, mit denen dieses Spiel und andere dich halten.'
     ]),
     stats: () => 'Du hast '+badgeCount()+' von '+state.slots+' Plätzen gefüllt. Jedes Abzeichen gibt +0,5 Prozent Produktion, alle zusammen +'
@@ -2743,10 +2800,10 @@ const MECHANICS_3 = [
   zettel:{
     titel:'Der Endspurt ist eingezeichnet',
     text: s => ([
-      'Die Fortschrittsbalken in diesem Spiel zeigen nicht den Fortschritt. Sie zeigen ihn hoch 1,35 — der Balken hinkt in der Mitte hinterher und holt zum Schluss auf. Die letzten Prozent wirken dadurch wie ein Sprint.',
+      'Drei Balken in diesem Spiel — Kalibrierung, Saison und Ausbau — zeigen nicht den Fortschritt. Sie zeigen ihn hoch 1,35: Der Balken hinkt in der Mitte hinterher und holt zum Schluss auf. Die letzten Prozent wirken dadurch wie ein Sprint.',
       'Das nutzt einen Antrieb, den es ohnehin gibt: Je näher ein Ziel, desto stärker die Anstrengung. Nachgewiesen wurde das an Kaffee-Treuekarten — die Kunden kauften umso schneller, je näher der Gratiskaffee rückte, und legten nach der Einlösung eine Pause ein.',
       'Der zweite Teil ist der interessantere. Nach dem Erreichen kommt der Einbruch, und genau dann steht schon das nächste Ziel bereit. Aus dem Auf und Ab wird eine Kette.',
-      'In deinen eigenen Daten sieht das so aus:'
+      'In deinen eigenen Daten sieht das so aus — gemessen am jeweils höchsten Zielstand, auch dem der Stempelkarte; ein Hinweis also, kein sauberes Experiment:'
     ]),
     stats: s => {
       const a = s.goal.secNah  ? 60*s.goal.clicksNah/s.goal.secNah   : 0;
@@ -2778,7 +2835,7 @@ const MECHANICS_3 = [
     text: s => ([
       'Die Saison läuft zwei Wochen. Was du bis dahin nicht abgeholt hast, verfällt, und die Leiter beginnt von vorn. Die Stufen selbst sind klein — zusammen etwa zwanzig Minuten Produktion.',
       'Der Wert liegt nicht in den Stufen, sondern in der Uhr daneben. Ein Fortschritt mit Ablaufdatum verwandelt Spielen in eine Aufgabe, die man rechtzeitig erledigen muss, und je weiter die Leiter gefüllt ist, desto teurer fühlt sich Nichtweiterspielen an.',
-      'Dazu kommt die zweite Spur. Sie kostet Funken und schaltet rückwirkend die bessere Hälfte frei — der Anreiz zu zahlen steigt also mit dem Fortschritt, den du bereits ohne Zahlung gemacht hast.',
+      'Dazu kommt die zweite Spur. Sie kostet Funken und verdoppelt jede Stufe, die du danach noch abholst — der Anreiz zu zahlen steigt also mit den Stufen, die noch vor dir liegen. Sie gilt nur für die laufende Saison: Beim Rücksetzer verfällt sie mit.',
       'Das ist derselbe Bau wie ein kommerzieller Kampfpass, nur ohne Geld.'
     ]),
     stats: s => 'Saison '+s.saison.nr+', Stufe '+saisonStufe()+' von '+SAISON_TIERS
@@ -2787,10 +2844,10 @@ const MECHANICS_3 = [
   },
   glashaus: () => ([
     ['Saison','Nummer / Länge', state.saison.nr+' · '+SAISON_DAYS+' Tage'],
-    ['Endet in','start + 14 Tage - jetzt', hms(saisonEnde()-now())],
+    ['Endet in','start + 14 Tage - jetzt', opt('nosaison')?'angehalten':hms(Math.max(0,saisonEnde()-now()))],
     ['Stufe','Punkte / 100', saisonStufe()+' / '+SAISON_TIERS],
     ['Verfall','nicht abgeholte Stufen', opt('nosaison')?'abgeschaltet':'aktiv'],
-    ['Zweite Spur','500 Funken, verdoppelt', state.saison.premium?'gekauft':'nein']
+    ['Zweite Spur','500 Funken, verdoppelt künftige Stufen, verfällt mit der Saison', state.saison.premium?'gekauft':'nein']
   ])
 },
 {
@@ -2830,7 +2887,7 @@ const MECHANICS_3 = [
   zettel:{
     titel:'Das Konfetti macht dich nicht besser',
     text: s => ([
-      'Jeder Kauf wackelt, jede Auszahlung feiert, jeder Klick wirft eine Zahl nach oben. Nichts davon verändert einen Wert. Es ist reine Rückmeldung — im Fachjargon "Juice".',
+      'Jeder Kauf wackelt, die Verdichtung feiert mit Konfetti, jeder Klick wirft eine Zahl nach oben. Nichts davon verändert einen Wert. Es ist reine Rückmeldung — im Fachjargon "Juice".',
       'Sie wirkt trotzdem, weil sie jede einzelne Handlung belohnt und damit zur Wiederholung einlädt. Eine Handlung mit sattem Feedback wird häufiger ausgeführt als dieselbe Handlung ohne.',
       'Bemerkenswert ist der Nebenbefund: In einem Vergleich zweier mechanisch identischer Spielversionen bewerteten die Testpersonen die "saftige" Fassung besser — und erzielten darin zugleich niedrigere Punktzahlen. Mehr Rückmeldung heißt mehr Wiederholung, nicht mehr Können.',
       'Es gibt allerdings ein Optimum. Eine größere Untersuchung mit vier Abstufungen fand mittlere und hohe Dosierung besser als gar keine — und besser als die übertriebene Variante. Zu viel Konfetti schadet, wie zu wenig.',
@@ -2947,20 +3004,20 @@ const MECHANICS_4 = [
   zettel:{
     titel:'Ein Leerlaufspiel, das Anwesenheit verlangt',
     text: s => ([
-      'Fünf Prozent deiner Produktion laufen in einen Behälter, der 45 Sekunden Produktion fasst. Ist er voll, geht alles Weitere verloren, bis du ihn leerst.',
+      'Zusätzlich zu deiner Produktion tropfen fünf Prozent davon in einen Behälter, der 45 Sekunden Produktion fasst. Ist er voll, verfällt der weitere Zufluss, bis du ihn leerst.',
       'Damit ist die Kernidee dieses Genres ausgehebelt. Ein Leerlaufspiel läuft ohne dich weiter — das ist sein Versprechen und der Grund, warum man es überhaupt zulässt. Ein Behälter, der überläuft, verwandelt es zurück in etwas, das Anwesenheit einfordert.',
-      'Die Mechanik arbeitet dabei nicht mit dem Gewinn, sondern mit dem Verlust: Es geht nicht darum, den Behälter zu leeren, sondern darum, nichts überlaufen zu lassen. Das ist derselbe Hebel wie beim Verlust-Timer, nur im Minutentakt statt im Tagestakt.',
+      'Die Mechanik arbeitet dabei nicht mit dem Gewinn, sondern mit dem Verlust: Es geht nicht darum, den Behälter zu leeren, sondern darum, nichts überlaufen zu lassen. Genau genommen verlierst du nichts, was du je hattest — der Behälter ist ein Bonus obendrauf, und nur der Bonus läuft über. Angezeigt wird er trotzdem als Verlust, denn der wirkt. Das ist derselbe Hebel wie beim Verlust-Timer, nur im Minutentakt statt im Tagestakt.',
       'Was dir bisher entgangen ist, steht unten. Es ist wenig. Es soll auch nicht wehtun — es soll dich nur regelmäßig zurückholen.'
     ]),
-    stats: s => 'Übergelaufen und verloren: '+fmt(s.tank.lost)+' Impulse in '
+    stats: s => 'Übergelaufen und entgangen: '+fmt(s.tank.lost)+' Impulse in '
       + dur(s.tank.overflows)+' übergelaufener Zeit. Geleert hast du '+s.tank.harvests+' Mal.',
     quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games (temporale Muster).'
   },
   glashaus: () => ([
-    ['Zufluss','5 % der Produktion', fmtRate(prodPerSec()*TANK_RATE)+' / s'],
+    ['Zufluss','5 % der Produktion, zusätzlich', fmtRate(prodPerSec()*TANK_RATE)+' / s'],
     ['Fassung','45 Sek. Produktion', opt('nooverflow')?'unbegrenzt':fmt(tankCap())],
     ['Inhalt','', fmt(state.tank.val)],
-    ['Verloren','summiert', fmt(state.tank.lost)]
+    ['Entgangen','summiert', fmt(state.tank.lost)]
   ])
 },
 {
@@ -3022,8 +3079,6 @@ const MECHANICS_4 = [
   tick(dt){
     if(opt('norubber')) return;
     state.rangliste.seenS += dt;
-    const r = myRank();
-    if(r !== state.rangliste.lastRank){ state.rangliste.lastRank = r; state.rangliste.changes++; }
   },
   zettelReady: s => s.rangliste.seenS >= 180,
   klarheit:2, counter:'norubber',
@@ -3031,12 +3086,13 @@ const MECHANICS_4 = [
     titel:'Das Gummiband',
     text: s => ([
       'Die Rangliste zeigt acht Spieler. Sieben davon stehen bei festen Vielfachen deines eigenen Werts — sie steigen also mit dir und bleiben, wo sie sind.',
-      'Der achte ist anders. Wer gerade direkt über dir steht, wird laufend nachgeführt, auf drei bis acht Prozent Vorsprung. Du kannst ihn nicht einholen, und er kann dir nicht davonziehen. Er ist eine Formel, die dich in Reichweite hält.',
+      'Der achte ist anders. Wer gerade direkt über dir steht, wird nachgeführt — alle zehn Minuten neu, auf drei bis acht Prozent Vorsprung. Du kannst ihn nicht einholen, und er kann dir nicht davonziehen. Er ist eine Formel, die dich in Reichweite hält. Auch dein Platz selbst steht damit fest: immer der vierte.',
       'Diese Technik heißt Gummiband und stammt aus dem Rennspiel, wo der Gegner langsamer wird, sobald man zurückfällt. Als Bindungswerkzeug funktioniert sie, weil sie den Zustand herstellt, in dem Aufgeben am unwahrscheinlichsten ist: knapp dahinter.',
       'Was daran unangenehm ist, merkt man erst, wenn man es weiß — und genau deshalb steht es hier.'
     ]),
     stats: s => 'Du stehst auf Platz '+myRank()+' von '+(RANK_NAMES.length+1)
-      +'. Dein Platz hat sich '+s.rangliste.changes+' Mal geändert.',
+      +' — seit Anfang an, denn die Faktoren lassen keinen anderen Platz zu. Der Vorsprung deines Verfolgers wurde etwa '
+      + Math.max(1, Math.floor(s.rangliste.seenS/600))+' Mal neu gesetzt.',
     quelle:'L. Festinger (1954), A theory of social comparison processes; zur dynamischen Schwierigkeitsanpassung als Bindungswerkzeug vgl. R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.'
   },
   glashaus: () => {
@@ -3083,7 +3139,7 @@ const MECHANICS_4 = [
     titel:'Die 30 Prozent waren nie 30 Prozent',
     text: s => ([
       'Der Geschenk-Button trägt 30 Prozent auf sich, und der frühere Beipackzettel hat 30 Prozent genannt. Beides stimmte nur im Mittel.',
-      'Tatsächlich verschiebt das Spiel die Quote nach deinem Verlauf: Nach mehreren leeren Geschenken hintereinander steigt sie, nach einer Glückssträhne sinkt sie, begrenzt auf 20 bis 42 Prozent. Du bist also nie so weit vom Mittelwert entfernt, wie es der Zufall zulassen würde.',
+      'Tatsächlich verschiebt das Spiel die Quote nach deinem Verlauf: Nach mehreren leeren Geschenken hintereinander steigt sie um 3 Punkte, nach einer Glückssträhne sinkt sie um 1,2, begrenzt auf 20 bis 42 Prozent. Die Schritte sind ungleich, weil die Glückssträhne gut doppelt so häufig eintritt — nur so bleibt der Mittelwert bei 30. Du bist also nie so weit vom Mittelwert entfernt, wie es der Zufall zulassen würde.',
       'Der Zweck heißt Flow: weder Langeweile durch zu viel Erfolg noch Frust durch zu wenig. Das Ergebnis ist ein Erleben, das sich nach eigenem Verlauf anfühlt und in Wirklichkeit nachgeregelt wird.',
       'Diese Mechanik ist die einzige hier, die man ohne Offenlegung nicht bemerken kann. Deshalb bekommt sie mehr Klarheit als die anderen — und deshalb ist sie in kommerziellen Spielen so verbreitet und so selten dokumentiert.'
     ]),
@@ -3097,7 +3153,7 @@ const MECHANICS_4 = [
     ['Tatsächlich','nachgeregelt', de((ddaChance()*100).toFixed(1))+' %'],
     ['Korrektur','adj', (state.dda.adj>=0?'+':'−')+de((Math.abs(state.dda.adj)*100).toFixed(1))+' Punkte'],
     ['Grenzen','min / max', Math.round(DDA_MIN*100)+' – '+Math.round(DDA_MAX*100)+' %'],
-    ['Regel','0 Treffer in 6 → leichter, 3+ → schwerer', opt('fixdiff')?'abgeschaltet':'aktiv']
+    ['Regel','0 Treffer in 6 → +3 Punkte, 3+ → −1,2', opt('fixdiff')?'abgeschaltet':'aktiv']
   ])
 },
 {
@@ -3113,19 +3169,28 @@ const MECHANICS_4 = [
       'Alle 45 Minuten fällt einer deiner Generatoren für fünf Minuten aus. Es gibt keinen Verschleiß in diesem Spiel und nichts, was kaputtgehen könnte. Der Ausfall wird erzeugt.',
       'Was er erzeugt, ist ein Gefühl: Deine Anlage tut nicht, was sie soll, und du kannst nichts dafür. Das ist gezielte Frustration des Kompetenz- und Autonomiebedürfnisses — und darauf folgt prompt das Angebot, sie zu beseitigen: zwanzig Klicks oder sechzig Funken.',
       'Untersuchungen zur Selbstbestimmungstheorie in Spielen zeigen, dass die Frustration dieser Bedürfnisse problematisches Spielverhalten deutlich besser vorhersagt als ihre bloße Nichterfüllung. Etwas wegzunehmen bindet stärker, als etwas zu geben.',
-      'Der Verlust ist absichtlich klein: ein Generator von sechs, fünf Minuten. Er muss nicht wehtun. Er muss nur die Lösung wertvoll machen.'
+      'Der Ausfall ist absichtlich kurz: ein Generator von sechs, fünf Minuten. Wie viel Produktion das kostet, hängt davon ab, welchen es trifft — das Glashaus rechnet den Anteil live aus. Wehtun muss er nicht. Er muss nur die Lösung wertvoll machen.'
     ]),
     stats: s => s.wartung.count+' Wartungsfenster bisher, '+s.wartung.repairs
       +' Mal hast du geklickt'+(s.wartung.funk? ', '+s.wartung.funk+' Mal gezahlt.' : ', nie gezahlt.'),
     quelle:'A. K. Przybylski, C. S. Rigby & R. M. Ryan (2010), A Motivational Model of Video Game Engagement, Review of General Psychology 14(2):154–166.'
   },
-  glashaus: () => ([
-    ['Wartungsfenster','alle 45 min, 5 min lang', opt('nomaint')?'abgeschaltet':'aktiv'],
-    ['Gerade betroffen','', wartungAktiv()? genName(state.wartung.gen) : 'keiner'],
-    ['Nächstes in','next - jetzt', opt('nomaint')?'—':hms(Math.max(0,state.wartung.next-now()))],
-    ['Reparatur','Klicks oder Funken', MAINT_CLICKS+' / '+MAINT_FUNK],
-    ['Produktionsverlust','1 von 6 Generatoren','ca. 2 %']
-  ])
+  glashaus: () => {
+    // Der Verlust hängt davon ab, welcher Generator gerade steht — er wird
+    // live ausgerechnet, nicht behauptet.
+    let full = 0;
+    for(let i=0;i<6;i++) full += state.gens[i]*GENS[i].prod*genMult(i);
+    const g = state.wartung.gen;
+    const teil = wartungAktiv() && full>0 ? 100*state.gens[g]*GENS[g].prod*genMult(g)/full : 0;
+    return [
+      ['Wartungsfenster','alle 45 min, 5 min lang', opt('nomaint')?'abgeschaltet':'aktiv'],
+      ['Gerade betroffen','', wartungAktiv()? genName(state.wartung.gen) : 'keiner'],
+      ['Nächstes in','next - jetzt', opt('nomaint')?'—':hms(Math.max(0,state.wartung.next-now()))],
+      ['Reparatur','Klicks oder Funken', MAINT_CLICKS+' / '+MAINT_FUNK],
+      ['Produktionsverlust','Anteil des stehenden Generators, live',
+        wartungAktiv()? de(teil.toFixed(0))+' %' : '0 %']
+    ];
+  }
 }
 ];
 Array.prototype.push.apply(MECHANICS, MECHANICS_4);
@@ -3231,9 +3296,9 @@ funkitems:{
 },
 packs:[
   {label:'Small pack', hint:''},
-  {label:'Popular', hint:'+8 % more per impulse'},
-  {label:'Best value', hint:'+23 % more per impulse'},
-  {label:'Large pack', hint:'+28 % more per impulse'}
+  {label:'Popular', hint:'+16 % more per impulse'},
+  {label:'Best value', hint:'+30 % more per impulse'},
+  {label:'Large pack', hint:'+39 % more per impulse'}
 ]
 };
 
@@ -3298,14 +3363,14 @@ EN.mech.zahlenrausch = {
   name:'Number rush', kurz:'Big numbers with suffixes instead of columns of digits.',
   titel:'Why 1.20 B feels like 1.20 K',
   text:()=>([
-    'You just saw the first suffix change: 999 turned into 1.00 K. From here on this game shows you three digits and a letter, nothing else.',
+    'You just saw the first suffix change: 999 turned into 1.00 K. From here on this game shows you a few digits and a letter, nothing else.',
     'That is convenient, but it also does something else: it makes every increase look the same size. The jump from 1.00 K to 1.20 K looks identical to the one from 1.00 B to 1.20 B — even though the second is a million times more impulses.',
     'Your perception already works in relative terms: a difference is measured against whatever is currently there, not in absolute units. The suffix notation amplifies that instead of correcting for it.',
     'In practice: the feeling of progress stays constant while the actual increase runs away exponentially. You can play this game for weeks and always sense the same pace.'
   ]),
   stats:s=>'You have generated '+fmt(s.totalEarned)+' impulses so far.',
   quelle:'Weber–Fechner law; G. T. Fechner, Elemente der Psychophysik, 1860.',
-  gh:[['Anzeigeformat','Display format','3 significant digits + suffix'],
+  gh:[['Anzeigeformat','Display format','up to 5 significant digits + suffix'],
       ['Erzeugt gesamt','Generated in total','totalEarned']]
 };
 EN.mech.ofen = {
@@ -3337,7 +3402,7 @@ EN.mech.geschenk = {
   stats:s=>'You clicked '+s.gift.clicks+' times, '+s.gift.empty+' of those were empty ('
     +(s.gift.clicks?Math.round(100*s.gift.empty/s.gift.clicks):0)+' percent).',
   quelle:'C. B. Ferster & B. F. Skinner (1957), Schedules of Reinforcement, Appleton-Century-Crofts.',
-  gh:[['Trefferquote','Hit rate','GIFT_CHANCE'],
+  gh:[['Trefferquote','Hit rate','nominal; the adjusted rate once disclosed'],
       ['Intervall','Interval','uniform(45 s, 120 s)'],
       ['Sichtbar','Visible','GIFT_LIFE'],
       ['Treffer-Wert','Hit value','120 × production/sec.'],
@@ -3372,7 +3437,7 @@ EN.mech.verlust = {
     'Since your first rewiring you have a bonus of 25 percent. The game did not simply give it to you — it put a countdown next to it.',
     'The difference is decisive. A bonus you can gain motivates moderately. A bonus you can lose motivates about twice as strongly. Losses are weighted more heavily than equally sized gains.',
     'That is why it does not say "Come back tomorrow for +25 percent" but "Your calibration expires in 23:59:59". The same thing in substance, something entirely different psychologically.',
-    'The penalty on expiry is deliberately mild: minus 10 percent for one hour. It does not have to hurt. It only has to exist.',
+    'The penalty on expiry is deliberately mild: minus 10 percent for one hour. After that, a fresh 24-hour window begins. It does not have to hurt. It only has to exist.',
     'From here on you are working for the game.'
   ]),
   stats:s=>'The timer has been running for '+dur(s.kalib.bannerSince?(now()-s.kalib.bannerSince)/1000:0)
@@ -3381,7 +3446,8 @@ EN.mech.verlust = {
   gh:[['Kalibrierungsbonus','Calibration bonus','+25 % while valid'],
       ['Timer','Timer','switched off (Clarity)'],
       ['Läuft ab in','Expires in','expires - now'],
-      ['Strafe bei Ablauf','Penalty on expiry','×0.9 for 60 min']]
+      ['Strafe bei Ablauf','Penalty on expiry','×0.9 for 60 min'],
+      ['Nach der Strafe','After the penalty','new 24-h window']]
 };
 EN.mech.streak = {
   name:'Streak', kurz:'A number counting how many days in a row you showed up.',
@@ -3436,7 +3502,7 @@ EN.mech.klara = {
   name:'Klara', kurz:'A character who is glad you are here.',
   titel:'Klara is a list of sentences',
   text:s=>([
-    'Klara greets you, remembers your name, is pleased when you return and occasionally gives you something. She consists of about fifteen sentences and a timer.',
+    'Klara greets you, remembers your name, is pleased when you return and occasionally gives you something. She consists of ten sentences and a timer.',
     'What arises is called a parasocial relationship: a one-sided bond with a figure that does not know you. The term comes from 1950s television research, "intimacy at a distance", and today describes the attachment to game characters, streamers or assistants just as well.',
     'On top of that comes reciprocity. A gift creates a sense of debt, and debt gets repaid — here with attention. That is why she gives you small things instead of simply crediting them.',
     'Staying honest also means this: recent research finds that parasocial attachment barely influences spending directly. It works indirectly, through satisfaction and commitment — that is, through the fact that you stay.'
@@ -3456,13 +3522,13 @@ EN.mech.social = {
     'Above the factory it says how many players are currently active. That number is invented. There is no server, no other players and no connection to the outside — nothing about that has changed.',
     'It is produced from a base value of 18,400, a daily curve with 24 sampling points and a random value computed from the date. That is why it is high in the evening and low at five in the morning: because a table says so.',
     'The mechanism behind it is social proof. In unclear situations people orient themselves by what others do. A large number answers the question "is this worthwhile?" without answering it.',
-    'The same goes for the purchase tip. "78 percent buy next: Ritual" is computed from your own save — it is the next generator you could afford.'
+    'The same goes for the purchase tip. "78 percent buy next: Ritual" is computed from your own save — it is simply the highest generator you have already unlocked.'
   ]),
   stats:()=>'Currently displayed: '+fmtInt(crowdNow())+' active players. Actually present: 1.',
   quelle:'S. E. Asch (1951), Effects of group pressure upon the modification and distortion of judgments; R. Cialdini, Influence, 1984 (social proof).',
-  gh:[['Angezeigte Spieler','Players displayed','base × hourly weight × random'],
+  gh:[['Angezeigte Spieler','Players displayed','base × hourly weight × spread'],
       ['Basiswert','Base value','CROWD_BASE'],
-      ['Stundengewicht','Hourly weight','table of 24 values'],
+      ['Stundengewicht','Hourly weight','table, interpolated between hours'],
       ['Streuung','Spread','0.94 + 0.12 × prng(date|hour|5 min)'],
       ['Tatsächlich anwesend','Actually present','']]
 };
@@ -3528,6 +3594,7 @@ EN.mech.funken = {
     'The store does not sell items, it sells sparks. The items then cost sparks. That detour is the whole trick.',
     'It separates paying from buying. Whoever calculates in an artificial currency loses the connection to real value — the unpleasant moment of paying sits with the pack purchase, the moment of buying sits hours later and feels free.',
     'Two further details are no accident. The packs get cheaper per spark the bigger they are — the worst unit price sits at the top and makes everything below look cheap. And the prices are chosen so that a remainder always stays behind, too small for the next purchase and too large to forget.',
+    'A third detail sits in the items themselves: each returns about 17 percent less than it costs — even when bought directly, without the detour. The countermeasure in the Clarity shop makes the price readable, not the trade fair.',
     'Here all of this costs only impulses, never money. The effect is the same, and it can be recalculated in your own numbers:'
   ]),
   stats:s=>'You have exchanged '+fmt(s.funken.paidImp)+' impulses for sparks and received equivalents worth '
@@ -3561,7 +3628,7 @@ EN.mech.sammlung = {
   text:()=>([
     'The catalogue holds your badges — and the empty slots next to them. The counter "17 of 24" is the actual mechanic, not the ownership.',
     'A visible gap pulls harder than a filled slot pleases. Collections work through the need for order and completeness: what is missing stays present, what is there drops out of attention.',
-    'That is also why the number of slots is not finite. As soon as you complete the catalogue, eight new slots appear. This is not an oversight and not a restock — it is the purpose of the display.',
+    'That is also why the catalogue does not stand still. As soon as you complete it, eight new slots appear — once; this game stops there, a commercial one would not. This is not an oversight and not a restock, it is the purpose of the display.',
     'Incidentally the badges are called Ringtone, Red dot, Countdown, Autoplay. You are collecting the tools this game and others use to hold you.'
   ]),
   stats:()=>'You have filled '+badgeCount()+' of '+state.slots+' slots. Each badge gives +0.5 percent production, all of them together +'
@@ -3594,10 +3661,10 @@ EN.mech.goal = {
   name:'Goal gradient', kurz:'Bars that seem to speed up just before the goal.',
   titel:'The final sprint is drawn in',
   text:s=>([
-    'The progress bars in this game do not show progress. They show it to the power of 1.35 — the bar lags behind in the middle and catches up at the end. The last few percent therefore look like a sprint.',
+    'Three bars in this game — calibration, season and expansion — do not show progress. They show it to the power of 1.35: the bar lags behind in the middle and catches up at the end. The last few percent therefore look like a sprint.',
     'This uses a drive that exists anyway: the closer a goal, the greater the effort. It was demonstrated with coffee loyalty cards — customers bought faster the closer the free coffee came, and took a break after redeeming it.',
     'The second part is the more interesting one. After reaching it comes the slump, and precisely then the next goal is already waiting. The up and down becomes a chain.',
-    'In your own data it looks like this:'
+    'In your own data it looks like this — measured against the highest goal state at the time, including the stamp card; a hint, then, not a clean experiment:'
   ]),
   stats:s=>{
     const a=s.goal.secNah?60*s.goal.clicksNah/s.goal.secNah:0, b=s.goal.secFern?60*s.goal.clicksFern/s.goal.secFern:0;
@@ -3615,7 +3682,7 @@ EN.mech.saison = {
   text:s=>([
     'The season runs for two weeks. Whatever you have not claimed by then expires, and the ladder starts again. The tiers themselves are small — together about twenty minutes of production.',
     'The value does not sit in the tiers but in the clock beside them. Progress with an expiry date turns playing into a task to be completed in time, and the further the ladder is filled, the more expensive not playing on feels.',
-    'On top comes the second track. It costs sparks and retroactively unlocks the better half — so the incentive to pay rises with the progress you have already made without paying.',
+    'On top comes the second track. It costs sparks and doubles every tier you claim after buying it — so the incentive to pay rises with the tiers still ahead of you. It holds for the current season only: on the reset it expires with it.',
     'That is the same construction as a commercial battle pass, only without money.'
   ]),
   stats:s=>'Season '+s.saison.nr+', tier '+saisonStufe()+' of '+SAISON_TIERS
@@ -3625,7 +3692,7 @@ EN.mech.saison = {
       ['Endet in','Ends in','start + 14 days - now'],
       ['Stufe','Tier','points / 100'],
       ['Verfall','Expiry','unclaimed tiers'],
-      ['Zweite Spur','Second track','500 sparks, doubles']]
+      ['Zweite Spur','Second track','500 sparks, doubles future tiers, expires with the season']]
 };
 EN.mech.achieve = {
   name:'Achievements', kurz:'A list that is almost complete.',
@@ -3647,7 +3714,7 @@ EN.mech.juice = {
   name:'Feedback', kurz:'Confetti, shaking, big numbers.',
   titel:'The confetti does not make you better',
   text:s=>([
-    'Every purchase shakes, every payout celebrates, every click throws a number upward. None of it changes a value. It is pure feedback — "juice" in the jargon.',
+    'Every purchase shakes, the compressor celebrates with confetti, every click throws a number upward. None of it changes a value. It is pure feedback — "juice" in the jargon.',
     'It works anyway, because it rewards every single action and thereby invites repetition. An action with rich feedback is performed more often than the same action without.',
     'The side finding is remarkable: in a comparison of two mechanically identical versions of a game, participants rated the juicy one better — and at the same time achieved lower scores in it. More feedback means more repetition, not more skill.',
     'There is an optimum, though. A larger study with four gradations found medium and high dosage better than none — and better than the exaggerated version. Too much confetti hurts, as does too little.',
@@ -3720,18 +3787,18 @@ EN.mech.overflow = {
   name:'Buffer', kurz:'A tank that overflows while you are away.',
   titel:'An idle game that demands attendance',
   text:s=>([
-    'Five percent of your production flows into a tank that holds 45 seconds of production. Once it is full, everything beyond that is lost until you empty it.',
+    'On top of your production, five percent of it drips into a tank that holds 45 seconds of production. Once it is full, the further inflow lapses until you empty it.',
     'That undoes the core idea of the genre. An idle game runs on without you — that is its promise and the reason you allow it at all. A tank that overflows turns it back into something that demands your presence.',
-    'The mechanic does not work with the gain but with the loss: it is not about emptying the tank, it is about not letting anything overflow. That is the same lever as the loss timer, only by the minute instead of by the day.',
+    'The mechanic does not work with the gain but with the loss: it is not about emptying the tank, it is about not letting anything overflow. Strictly speaking you lose nothing you ever had — the tank is a bonus on top, and only the bonus overflows. It is displayed as a loss anyway, because that is what works. That is the same lever as the loss timer, only by the minute instead of by the day.',
     'What you have missed so far is below. It is not much. It is not meant to hurt either — it is only meant to bring you back regularly.'
   ]),
-  stats:s=>'Overflowed and lost: '+fmt(s.tank.lost)+' impulses across '+dur(s.tank.overflows)
+  stats:s=>'Overflowed and forgone: '+fmt(s.tank.lost)+' impulses across '+dur(s.tank.overflows)
     +' of overflowing time. You have emptied it '+s.tank.harvests+' times.',
   quelle:'J. P. Zagal, S. Björk & C. Lewis (2013), Dark Patterns in the Design of Games (temporal patterns).',
-  gh:[['Zufluss','Inflow','5 % of production'],
+  gh:[['Zufluss','Inflow','5 % of production, on top'],
       ['Fassung','Capacity','45 s of production'],
       ['Inhalt','Contents',''],
-      ['Verloren','Lost','summed']]
+      ['Entgangen','Forgone','summed']]
 };
 EN.mech.ikea = {
   name:'Your plant', kurz:'What you named and built yourself.',
@@ -3773,12 +3840,13 @@ EN.mech.rank = {
   titel:'The rubber band',
   text:s=>([
     'The leaderboard shows eight players. Seven of them sit at fixed multiples of your own value — so they rise with you and stay where they are.',
-    'The eighth is different. Whoever currently sits directly above you is continually adjusted, to a lead of three to eight percent. You cannot catch him, and he cannot pull away. He is a formula that keeps you within reach.',
+    'The eighth is different. Whoever currently sits directly above you is adjusted — redrawn every ten minutes, to a lead of three to eight percent. You cannot catch him, and he cannot pull away. He is a formula that keeps you within reach. Your own position is thereby fixed too: always fourth.',
     'This technique is called rubber-banding and comes from racing games, where the opponent slows down as soon as you fall behind. As a retention tool it works because it produces the state in which giving up is least likely: just behind.',
     'What is unpleasant about it only becomes apparent once you know — and that is exactly why it is written here.'
   ]),
   stats:s=>'You are in position '+myRank()+' of '+(RANK_NAMES.length+1)
-    +'. Your position has changed '+s.rangliste.changes+' times.',
+    +' — from the start, because the factors permit no other position. Your pursuer’s lead has been re-drawn about '
+    +Math.max(1, Math.floor(s.rangliste.seenS/600))+' times.',
   quelle:'L. Festinger (1954), A theory of social comparison processes; on dynamic difficulty adjustment as a retention tool see R. Hunicke (2005), The case for dynamic difficulty adjustment in games, ACE 05.',
   gh:[['Dein Platz','Your position','of 9'],
       ['Gummiband','Rubber band','lead of the next one up']]
@@ -3807,7 +3875,7 @@ EN.mech.dda = {
   titel:'The 30 percent were never 30 percent',
   text:s=>([
     'The gift button carries 30 percent on its face, and the earlier leaflet said 30 percent. Both were only true on average.',
-    'In fact the game shifts the rate according to your history: after several empty gifts in a row it rises, after a lucky streak it falls, bounded between 20 and 42 percent. So you are never as far from the mean as chance would allow.',
+    'In fact the game shifts the rate according to your history: after several empty gifts in a row it rises by 3 points, after a lucky streak it falls by 1.2, bounded between 20 and 42 percent. The steps are unequal because the lucky streak occurs a good two times as often — only that keeps the mean at 30. So you are never as far from the mean as chance would allow.',
     'The purpose is called flow: neither boredom from too much success nor frustration from too little. The result is an experience that feels like it follows your own course and is in reality being regulated.',
     'This is the only mechanic here that you cannot notice without disclosure. That is why it grants more Clarity than the others — and why it is so widespread and so rarely documented in commercial games.'
   ]),
@@ -3819,7 +3887,7 @@ EN.mech.dda = {
       ['Tatsächlich','Actual','regulated'],
       ['Korrektur','Correction','adj'],
       ['Grenzen','Bounds','min / max'],
-      ['Regel','Rule','0 hits in 6 → easier, 3+ → harder']]
+      ['Regel','Rule','0 hits in 6 → +3 points, 3+ → −1.2']]
 };
 EN.mech.maint = {
   name:'Maintenance', kurz:'Something breaks, and the repair is for sale.',
@@ -3828,7 +3896,7 @@ EN.mech.maint = {
     'Every 45 minutes one of your generators fails for five minutes. There is no wear in this game and nothing that could break. The failure is manufactured.',
     'What it manufactures is a feeling: your plant is not doing what it should, and you cannot help it. That is targeted frustration of the need for competence and autonomy — and it is promptly followed by the offer to remove it: twenty clicks or sixty sparks.',
     'Research on self-determination theory in games shows that frustration of these needs predicts problematic play considerably better than their mere non-fulfilment. Taking something away binds more strongly than giving something.',
-    'The loss is deliberately small: one generator of six, five minutes. It does not have to hurt. It only has to make the solution valuable.'
+    'The outage is deliberately short: one generator of six, five minutes. How much production it costs depends on which one it hits — the glass house computes the share live. It does not have to hurt. It only has to make the solution valuable.'
   ]),
   stats:s=>s.wartung.count+' maintenance windows so far, you clicked through '+s.wartung.repairs
     +' of them'+(s.wartung.funk?', paid '+s.wartung.funk+' times.':', never paid.'),
@@ -3837,7 +3905,7 @@ EN.mech.maint = {
       ['Gerade betroffen','Currently affected',''],
       ['Nächstes in','Next in','next - now'],
       ['Reparatur','Repair','clicks or sparks'],
-      ['Produktionsverlust','Production loss','1 of 6 generators']]
+      ['Produktionsverlust','Production loss','share of the halted generator, live']]
 };
 
 /* --- Mechanik-Motor --- */
@@ -3890,8 +3958,12 @@ function clickGift(){
   state.gift.clicks++;
   state.tele.giftClicks++;
   saisonPunkte(5);
-  const hit = Math.random() < ddaChance();
-  ddaUpdate(hit);
+  // Die heimliche Anpassung greift erst, wenn ihre Mechanik freigeschaltet
+  // ist — vorher gilt der Nennwert wirklich, und das Glashaus sagt zu Recht
+  // "inaktiv".
+  const dda = mech('dda').active;
+  const hit = Math.random() < (dda ? ddaChance() : GIFT_CHANCE);
+  if(dda) ddaUpdate(hit);
   if(hit){
     const r = prodPerSec()*GIFT_REWARD_S;
     earn(r);
@@ -3907,9 +3979,11 @@ function clickGift(){
     const nah = mech('nearmiss').active && Math.random() < share;
     state.nm.windowUntil = now()+NEARMISS_WINDOW;
     state.nm.windowMode = nah ? 'nah' : 'plain';
+    // Jeder Fehlschlag steht im Verlauf, nicht nur der "Fast."-Anteil — sonst
+    // wäre die Rohaufzeichnung selbst schon gewichtet.
+    logEvent(T('Geschenk angeklickt: nichts','Gift clicked: nothing'));
     if(nah){
       state.nm.nah++;
-      logEvent(T('Geschenk angeklickt: nichts','Gift clicked: nothing'));
       toast('● ● ○   '+T('Fast.','Almost.')+(showProbs()? '  ('+Math.round(share*100)+T(' % der Fehlschläge)',' % of failures)'):''));
     } else {
       state.nm.plain++;
@@ -3934,7 +4008,10 @@ let fomoCheckAcc = 0;
 function tryStartFomo(first){
   if(state.fomo.endsAt) return;
   const t = now(), d = new Date(t);
-  const wk = weekKey(t);
+  // Sonntage gehören zur auslaufenden ISO-Woche; fürs Event zählt der Sonntag
+  // aber als Auftakt der nächsten. Sonst fiele der erste Sonntag nach dem
+  // Startevent stillschweigend aus.
+  const wk = d.getDay()===0 ? weekKey(t+86400000) : weekKey(t);
   if(state.fomo.lastWeek === wk) return;
   // Das erste Event startet sofort beim Erreichen der Schwelle, jedes weitere sonntags.
   if(!first && d.getDay()!==0) return;
@@ -4145,7 +4222,10 @@ function renderHUD(){
   $('#synapsen').textContent = state.synapsen;
   $('#klarheit').textContent = state.klarheit;
   $('#mult').textContent = '×'+de(globalMult().toFixed(2));
-  $('#clickVal').textContent = '+'+fmt(clickValue())+T(' pro Klick',' per click');
+  $('#clickVal').textContent = '+'+fmt(clickValue())+T(' pro Klick',' per click')
+    + (opt('ratio') && mech('ratio').active
+        ? T(' · Ausschüttung in '+Math.max(1,state.vr.left)+' Klicks',' · payout in '+Math.max(1,state.vr.left)+' clicks')
+        : '');
   $('#brandSub').textContent = state.namen.anlage
     || T('Fabrik für Aufmerksamkeit','A factory for attention');
   renderShutdown();
@@ -4215,11 +4295,15 @@ function renderBanners(){
       time:hms(state.fomo.endsAt-now())});
   }
   if(wartungAktiv()){
-    want.push({key:'maint', cls:'warnb', timePos:'desc',
+    const wm = {key:'maint', cls:'warnb', timePos:'desc',
       t:genName(state.wartung.gen)+T(' ist in Wartung',' is under maintenance'),
       d:T('Noch '+(MAINT_CLICKS-state.wartung.clicks)+' Klicks zur Reparatur · endet in ',
           (MAINT_CLICKS-state.wartung.clicks)+' more clicks to repair · ends in '),
-      time:hms(state.wartung.until-now())});
+      time:hms(state.wartung.until-now())};
+    // Die käufliche Reparatur ist die zweite Hälfte der Mechanik — sie braucht
+    // einen echten Knopf, nicht nur eine Erwähnung im Beipackzettel.
+    if(mech('funken').active) wm.btn = {label:T('Freikaufen: '+MAINT_FUNK+' Funken','Buy free: '+MAINT_FUNK+' sparks'), fn:wartungFunken};
+    want.push(wm);
   }
   if(boostActive()){
     want.push({key:'boost', cls:'calmb', timePos:'desc',
@@ -4233,10 +4317,10 @@ function renderBanners(){
   }
   if(showTimers && mech('geschenk').active && !state.gift.hideAt && state.gift.nextAt){
     want.push({key:'giftnext', cls:'calmb',
-      t:T('Nächstes Geschenk','Next gift'), d:T('Trefferquote 30 %','Hit rate 30 %'), time:hms(state.gift.nextAt-now())});
+      t:T('Nächstes Geschenk','Next gift'), d:T('Trefferquote ','Hit rate ')+giftPctText(), time:hms(state.gift.nextAt-now())});
   }
 
-  const sig = want.map(w=>w.key+'|'+w.t+'|'+w.d).join('#');
+  const sig = want.map(w=>w.key+'|'+w.t+'|'+w.d+'|'+(w.btn?w.btn.label:'')).join('#');
   if(host.dataset.sig !== sig){
     host.innerHTML=''; host.dataset.sig = sig;
     want.forEach(w => {
@@ -4247,6 +4331,7 @@ function renderBanners(){
       const tm = el('span','time','');
       (w.timePos==='desc' ? bd : tt).appendChild(tm);
       d.appendChild(tt); d.appendChild(bd);
+      if(w.btn){ const b=el('button','sec',w.btn.label); b.onclick=w.btn.fn; d.appendChild(b); }
       if(w.bar!==undefined){ const bar=el('div','bar'); bar.appendChild(el('i')); d.appendChild(bar); }
       host.appendChild(d);
     });
@@ -4305,6 +4390,13 @@ function buyShop(id){
   if(s.req && !mech(s.req).active) return;
   state.klarheit -= s.cost;
   state.shop[id] = true;
+  // Wer die Gegenmaßnahme kauft, bevor der Beipackzettel erschienen ist,
+  // bekommt ihn jetzt: Viele Zettel-Zähler stehen still, sobald die Mechanik
+  // abgeschaltet ist, und der Zettel bliebe sonst für immer unerreichbar.
+  if(s.req){
+    const st = mech(s.req);
+    if(st.active && !st.read && !st.queued){ st.queued = true; queueModal(s.req); }
+  }
   if(id==='normalize'){
     state.namen.gen = ['','','','','',''];
     state.namen.anlage = '';
@@ -4395,7 +4487,7 @@ function setVerdText(txt, feiern){
   e.className = 'verdresult'+(feiern?' win':'');
   void e.offsetWidth;
   e.classList.add('pop');
-  if(feiern && !opt('calm')) confetti($('#energieCard'));
+  if(feiern && !opt('calm') && !opt('nojuice')) confetti($('#energieCard'));
 }
 function confetti(host){
   const farben = ['#ffc23d','#ff941f','#3ddc84','#ffffff'];
@@ -4570,8 +4662,8 @@ function renderSaison(){
   const s = state.saison, stufe = saisonStufe(), offen = stufe - s.claimed;
   card.classList.toggle('compact', offen<=0);
   $('#saisonText').textContent = T('Saison ','Season ')+s.nr+T(' · Stufe ',' · tier ')+stufe+T(' von ',' of ')+SAISON_TIERS
-    + T(' · endet in ',' · ends in ')+hms(saisonEnde()-now())
-    + (opt('nosaison') ? T(' (kein Verfall)',' (no expiry)') : '');
+    + (opt('nosaison') ? T(' · Uhr angehalten (kein Verfall)',' · clock stopped (no expiry)')
+                       : T(' · endet in ',' · ends in ')+hms(Math.max(0,saisonEnde()-now())));
   const p = (s.points % SAISON_PER)/SAISON_PER;
   $('#saisonBar').style.width = (barShown(stufe>=SAISON_TIERS?1:p)*100).toFixed(1)+'%';
   const t = $('#saisonTiers');
@@ -4590,8 +4682,8 @@ function renderSaison(){
     : T('Nichts abzuholen','Nothing to claim');
   const pb = $('#saisonPrem');
   pb.style.display = s.premium ? 'none' : (mech('funken').active ? '' : 'none');
-  pb.textContent = T('Zweite Spur freischalten · '+SAISON_PREM+' Funken (verdoppelt alle Stufen)',
-    'Unlock the second track · '+SAISON_PREM+' sparks (doubles every tier)');
+  pb.textContent = T('Zweite Spur freischalten · '+SAISON_PREM+' Funken (verdoppelt künftige Stufen, nur diese Saison)',
+    'Unlock the second track · '+SAISON_PREM+' sparks (doubles future tiers, this season only)');
 }
 function renderGacha(){
   const box = $('#gachaBox'), on = mech('gacha').active;
@@ -4611,12 +4703,18 @@ function renderGacha(){
   if(!offen) return;
   pool.appendChild(el('p','hint tight', T('Wunschabzeichen direkt nehmen, '+GACHA_DIRECT+' Funken:',
     'Take the badge you want directly, '+GACHA_DIRECT+' sparks:')));
+  // Die Chance je Abzeichen ist die Trefferchance geteilt durch die Zahl der
+  // seltenen Plätze im Beutel — "1 %" gilt für irgendein seltenes, nicht jedes.
+  const rares = BADGE_RARE.filter(i => i < state.slots).length || 1;
+  const jeRare = de((100*GACHA_BASE/rares).toFixed(2));
   BADGES.forEach((nm,i) => {
-    if(state.badges[i]) return;
+    if(i >= state.slots || state.badges[i]) return;
     const b = el('button','item'+(state.funken.val>=GACHA_DIRECT?'':' locked'));
     const mid = el('div','mid');
     mid.appendChild(el('div','nm', badgeName(i)));
-    mid.appendChild(el('div','ds', BADGE_RARE.indexOf(i)>=0 ? T('selten · 1 % im Beutel','rare · 1 % in the bag') : T('häufig','common')));
+    mid.appendChild(el('div','ds', BADGE_RARE.indexOf(i)>=0
+      ? T('selten · '+jeRare+' % je Zug für genau dieses','rare · '+jeRare+' % per draw for this one')
+      : T('häufig','common')));
     b.appendChild(mid);
     b.appendChild(el('div','pr', GACHA_DIRECT+' F'));
     b.onclick = () => { gachaDirect(i); renderGacha(); renderKatalog(); };
@@ -4706,7 +4804,7 @@ function renderTank(){
   $('#tankBar').style.width = (Math.min(1, opt('nooverflow')?0.5:t.val/cap)*100).toFixed(1)+'%';
   $('#tankText').textContent = fmt(t.val)+(opt('nooverflow') ? T(' · unbegrenzt',' · unlimited')
     : T(' von ',' of ')+fmt(cap)+(voll ? T(' · läuft über',' · overflowing') : ''))
-    + (t.lost>0 ? T(' · verloren: ',' · lost: ')+fmt(t.lost) : '');
+    + (t.lost>0 ? T(' · entgangen: ',' · forgone: ')+fmt(t.lost) : '');
   const btn = $('#tankBtn');
   btn.disabled = t.val<=0;
   btn.textContent = T('Leeren · +','Empty · +')+fmt(t.val);
@@ -4742,11 +4840,12 @@ function renderNamen(){
     e.placeholder = GENS[i].name;
     e.value = state.namen.gen[i] || '';
     e.oninput = ((k)=>function(){
-      const v = this.value.trim().slice(0,20);
-      if(v !== state.namen.gen[k] && v) state.namen.renames++;
-      state.namen.gen[k] = v;
+      state.namen.gen[k] = this.value.trim().slice(0,20);
       lastVisible = -1; renderGens();
     })(i);
+    // Gezählt wird beim Abschließen der Eingabe, nicht je Tastendruck — sonst
+    // zählt "Reiz" als vier Umbenennungen und die offengelegte Zahl stimmt nicht.
+    e.onchange = function(){ if(this.value.trim()) state.namen.renames++; };
     list.appendChild(e);
   }
 }
@@ -4758,6 +4857,7 @@ function renderVerlauf(){
   if(!state.verlauf.pages) state.verlauf.pages = 1;
   const n = opt('stopcue') ? state.log.length : state.verlauf.pages*SCROLL_PAGE;
   const eintraege = verlaufEintraege(n);
+  const keep = host.scrollTop;         // die Leseposition übersteht den Neuaufbau
   host.innerHTML = '';
   eintraege.forEach(e => {
     const d = el('div');
@@ -4774,6 +4874,7 @@ function renderVerlauf(){
   } else {
     $('#verlaufEnde').textContent = T('Scrolle weiter, es geht noch.','Keep scrolling, there is more.');
   }
+  host.scrollTop = keep;
 }
 function verlaufScroll(){
   if(opt('stopcue')) return;
@@ -5104,6 +5205,7 @@ function tick(){
     dot.style.display = (calClaimable() && mech('kalender').active)
       || (mech('saison').active && saisonStufe()>state.saison.claimed)
       || (mech('overflow').active && state.tank.val >= tankCap()*0.9)
+      || (mech('energie').active && !opt('nolimit') && state.energie.val >= EN_MAX)
       ? 'inline-block' : 'none';
     $('#tabAnlage').style.display = ANLAGE_MECHS.some(id => mech(id).active) ? '' : 'none';
     if(state.tab==='klarheit') renderShop();
@@ -5216,6 +5318,7 @@ document.addEventListener('keydown', ev => {
 $('#clicker').addEventListener('click', function(ev){
   const before = clickValue();
   doClick(false);
+  if(opt('nojuice')) return;           // keine fliegenden Zahlen, wie zugesagt
   const f = el('div','floaty','+'+fmt(before));
   const r = this.getBoundingClientRect();
   f.style.left = (ev.clientX - r.left)+'px';
@@ -5310,7 +5413,20 @@ function wipe(){
 }
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState==='hidden'){ save(); titleStart(); }
-  else { lastPerf = performance.now(); titleStop(); }
+  else {
+    // Ein eingeschlafener Rechner oder gedrosselter Tab lässt die Ticks
+    // ausfallen; der Takt selbst deckelt jeden Schritt auf 60 Sekunden. Die
+    // fehlende Zeit wird hier wie eine Offline-Phase gutgeschrieben — sonst
+    // wäre Schließen besser als Offenlassen, und das wäre für ein
+    // Leerlaufspiel die falsche Lektion.
+    const gap = now() - state.lastSave;
+    if(gap > 60000){
+      applyOffline();
+      checkGlaskasten(gap);
+      save();
+    }
+    lastPerf = performance.now(); titleStop();
+  }
 });
 window.addEventListener('beforeunload', save);
 window.addEventListener('pagehide', save);
@@ -5336,13 +5452,10 @@ function boot(){
     setTimeout(()=>toast(T('Deine Kalibrierung ist in deiner Abwesenheit verfallen. −10 % für eine Stunde.','Your calibration expired while you were away. −10 % for one hour.')), 900);
   }
 
-  // Verlust-Timer: scharfgestellt bei der ersten Neuverdrahtung, aktiviert sich
-  // beim nächsten Sitzungsstart. Danach bei jedem Start neu auf 24 Stunden.
-  if(state.kalib.armed && !opt('noloss')){
-    state.kalib.active = true;
-    state.kalib.expires = now()+KALIB_MS;
-    state.kalib.bannerSince = now();
-  }
+  // Verlust-Timer: Ein laufender Countdown wird fortgesetzt, nicht neu
+  // aufgezogen — sonst gäbe es nie etwas zu verlieren. Neu gestartet wird er
+  // nur nach einem Verfall (im Tick der Mechanik, nach der Strafstunde).
+  if(state.kalib.active && !opt('noloss')) state.kalib.bannerSince = now();
   // Ein noch laufender Kalibrierungsbalken wird beim Laden fortgesetzt; ein
   // während der Abwesenheit abgelaufener wird beim nächsten Tick abgerechnet.
   // Ein Geschenk, das während der Abwesenheit erschienen ist, wird neu geplant.

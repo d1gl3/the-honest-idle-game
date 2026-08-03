@@ -70,7 +70,7 @@ löschen“ entfernt sie vollständig.
 ## Entwicklung und Test
 
 `index.html?debug=1` blendet ein Dev-Panel ein: Zeitraffer ×60, Sprung um einen Tag,
-Ressourcen-Cheats und ein manueller Auslöser für jede der sieben Mechaniken. Ohne den
+Ressourcen-Cheats und ein manueller Auslöser für jede der 31 Mechaniken. Ohne den
 Parameter ist davon nichts sichtbar.
 
 ## Impressum

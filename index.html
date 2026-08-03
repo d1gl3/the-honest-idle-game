@@ -222,6 +222,19 @@ section.tab.on{display:block;animation:fadein .18s ease-out}
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
   animation:sheen 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes sheen{0%{left:-50%}55%,100%{left:120%}}
+/* Die Ablage für den Impuls-Knopf. Sie klebt unter der Kopfzeile, damit man
+   beim Blättern durch die Generatoren weitertippen kann, ohne zurückzu-
+   scrollen. Sie ist randlos breit und deckend, sonst blitzt scrollender Text
+   in der Fuge auf. Der Versatz --stick wird gemessen, weil die Kopfzeile mal
+   oben sitzt und mal als linke Spalte, und weil ihre Höhe sich mit
+   Abschaltgrad, umbrechenden Kennzahlen und Glaskasten-Band ändert. */
+#clickdock{
+  position:sticky;top:var(--stick,0px);z-index:30;
+  margin:0 -16px;padding:11px 16px 13px;
+  background:linear-gradient(180deg,#150e33,#110c28);
+  box-shadow:0 14px 22px -12px rgba(0,0,0,.7)
+}
+body.glas #clickdock{background:var(--m-bg);box-shadow:none}
 .floaty{position:absolute;pointer-events:none;font-size:16px;font-weight:800;color:#fff;
   text-shadow:0 2px 6px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;
   animation:floatup .9s ease-out forwards}
@@ -686,6 +699,7 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
 @media (min-width:720px){
   :root{--maxw:740px}
   .wrap{padding:0 20px}
+  #clickdock{margin:0 -20px;padding-left:20px;padding-right:20px}
   .counter .big{font-size:54px}
   main{padding-top:20px}
 
@@ -819,8 +833,7 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
   <section class="tab on" id="tab-fabrik" role="tabpanel">
     <div id="crowd" class="crowdline"></div>
     <div id="nachbar" class="crowdline"></div>
-    <button id="clicker"><span data-i18n="click">Impuls erzeugen</span><span class="cval" id="clickVal">+1</span></button>
-    <div style="height:12px"></div>
+    <div id="clickdock"><button id="clicker"><span data-i18n="click">Impuls erzeugen</span><span class="cval" id="clickVal">+1</span></button></div>
 
     <div class="buyrow" id="buyrow">
       <button data-amt="1" class="on" data-i18n="buy1">Kaufen ×1</button>
@@ -1331,7 +1344,14 @@ function freshState(){
 }
 let state = freshState();
 
+/* Ab dem Löschen darf nichts mehr schreiben. Der Riegel steht hier und nicht
+   nur im Löschen selbst, weil mehrere Wege zu save() führen: der Zehn-
+   Sekunden-Takt, beforeunload, pagehide und der Wechsel in den Hintergrund.
+   Ohne ihn legt ausgerechnet das Neuladen den gelöschten Stand wieder an. */
+let wiped = false;
+
 function save(){
+  if(wiped) return;
   state.lastSave = now();
   const L = state.tele.log;
   if(L.length) L[L.length-1].e = now();        // Sitzungsende laufend mitschreiben
@@ -4289,6 +4309,28 @@ function buyShop(id){
   renderAll();
   save();
 }
+/* Wie viel Platz die Kopfzeile oben wegnimmt. Im Pult-Layout (breites Fenster)
+   steht sie links und liegt fest, nimmt oben also nichts weg - dann ist der
+   Versatz null. Gemessen statt geraten, weil Abschaltgrad, umbrechende
+   Kennzahlen und das Glaskasten-Band die Höhe verändern. */
+function updateStick(){
+  const tb = $('#topbar');
+  if(!tb) return;
+  const cs = getComputedStyle(tb);
+  const oben = cs.position === 'fixed' ? 0 : tb.offsetHeight + (parseFloat(cs.top) || 0);
+  document.documentElement.style.setProperty('--stick', oben + 'px');
+}
+// Der Beobachter deckt alles ab, was die Höhe ändert: Fensterbreite, Umbruch
+// der Kennzahlen, auftauchender Abschaltgrad, Glaskasten-Band. Er muss in
+// einer Variablen liegen: ein ResizeObserver ohne Referenz wird eingesammelt,
+// und dann bleibt der Versatz auf dem ersten gemessenen Wert stehen.
+let stickObserver = null;
+if(window.ResizeObserver){
+  stickObserver = new ResizeObserver(updateStick);
+  stickObserver.observe(document.getElementById('topbar'));
+}
+window.addEventListener('resize', updateStick);
+
 function applyOptions(){
   document.body.classList.toggle('calm', opt('calm'));
   document.body.classList.toggle('glas', glasOn());
@@ -5226,10 +5268,11 @@ $('#wipeLink').addEventListener('click', () => {
 // Aus dem Abspann heraus wird nicht neu geladen: löschen heißt hier gehen.
 $('#abWipe').addEventListener('click', () => {
   if(!confirm(T('Spielstand und alle lokalen Daten wirklich löschen?','Really delete the save and all local data?'))) return;
-  try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
+  wiped = true;
   clearInterval(loopTimer); clearInterval(saveTimer);
   window.removeEventListener('beforeunload', save);
   window.removeEventListener('pagehide', save);
+  try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
   const inner = $('#abspann .inner');
   inner.innerHTML = '';
   inner.appendChild(el('h2','', T('Gelöscht.','Deleted.')));
@@ -5243,6 +5286,13 @@ $('#abStay').addEventListener('click', () => {
   save();
 });
 function wipe(){
+  // Reihenfolge ist wesentlich: erst alles stilllegen, was schreiben könnte,
+  // dann löschen, dann neu laden. Andersherum speichert das Entladen den
+  // Stand aus dem Arbeitsspeicher zurück, und das Löschen war umsonst.
+  wiped = true;
+  clearInterval(loopTimer); clearInterval(saveTimer);
+  window.removeEventListener('beforeunload', save);
+  window.removeEventListener('pagehide', save);
   try{ localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_ALT); }catch(e){}
   location.reload();
 }
@@ -5297,12 +5347,14 @@ function boot(){
   achTick();
 
   applyOptions();
+  updateStick();
   snapshotDE();
   applyLang();
   setTab(state.tab||'fabrik');
   $$('#buyrow button').forEach(x=>x.classList.toggle('on', x.dataset.amt===state.buyAmt));
   lastVisible = -1;
   renderAll();
+  updateStick();
   checkGlaskasten(gap);
 
   lastPerf = performance.now();

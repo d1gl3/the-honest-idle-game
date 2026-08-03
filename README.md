@@ -161,7 +161,13 @@ Secrets gelten je Repository:
 | Secret / Variable | Wert                                                    |
 | ----------------- | ------------------------------------------------------- |
 | `DEPLOY_SSH_KEY`  | **privater** SSH-Schlüssel des Benutzers `deploy`        |
-| `DEPLOY_PORT`     | *(optionale Repository-Variable)* SSH-Port, falls nicht 22 |
+| `DEPLOY_PORT`     | *(optional, als Variable oder Secret)* SSH-Port, falls nicht 22 |
+
+Beides gilt **je Repository**. Läuft sshd auf dem Host nicht auf 22, muss
+`DEPLOY_PORT` hier eigens gesetzt werden, auch wenn ein anderes Repository
+denselben Host schon erfolgreich beliefert — sonst bricht `scp` mit
+`dial tcp …:22: i/o timeout` ab. Der Workflow prüft die Erreichbarkeit deshalb
+vorab und sagt es deutlich, statt in einen Zeitablauf zu laufen.
 
 Host, Benutzer, Pfad und Abbildname stehen als `env:` im Workflow und sind nicht
 geheim.

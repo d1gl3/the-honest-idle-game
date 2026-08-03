@@ -71,6 +71,21 @@ jobs:
         id: guard
         run: echo "ready=${{ secrets.DEPLOY_SSH_KEY != '' }}" >> "$GITHUB_OUTPUT"
 
+      # Erst nachsehen, ob der Port überhaupt offen ist. Sonst scheitert scp
+      # nach 30 Sekunden mit einem nackten "i/o timeout", aus dem niemand
+      # ablesen kann, woran es lag.
+      - name: Check SSH reachability
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          PORT: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
+        run: |
+          if timeout 10 bash -c "cat < /dev/null > /dev/tcp/$DEPLOY_HOST/$PORT" 2>/dev/null; then
+            echo "SSH-Port erreichbar."
+          else
+            echo "::error::$DEPLOY_HOST ist auf dem gewählten SSH-Port von GitHub-Runnern nicht erreichbar (Zeitüberschreitung). Läuft sshd auf einem anderen Port, dann DEPLOY_PORT als Repository-Variable oder -Secret setzen; sonst die Firewall des Hosts prüfen."
+            exit 1
+          fi
+
       - name: Copy compose file to host
         if: steps.guard.outputs.ready == 'true'
         uses: appleboy/scp-action@v0.1.7
@@ -78,7 +93,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ vars.DEPLOY_PORT || 22 }}
+          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
           source: docker-compose.yml
           target: ${{ env.DEPLOY_PATH }}
 
@@ -92,7 +107,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ vars.DEPLOY_PORT || 22 }}
+          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
           envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
@@ -111,7 +126,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ vars.DEPLOY_PORT || 22 }}
+          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
           script: |
             set -e
             for i in $(seq 1 20); do

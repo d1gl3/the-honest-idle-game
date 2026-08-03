@@ -21,21 +21,51 @@ läuft ohnehin nur auf `main`.
 
 *Settings → Secrets and variables → Actions*
 
-`deploy.yml` liest Host, Benutzer und Pfad jetzt aus Repository-**Variablen**
-statt aus der Datei. Sie müssen einmal gesetzt werden, sonst überspringt der
-Workflow den Deploy (mit einer Notiz, die den fehlenden Namen nennt):
+`deploy.yml` liest Host, Benutzer, Pfad und Port nicht mehr aus der Datei,
+sondern aus den Repository-Einstellungen. Sie müssen einmal gesetzt werden,
+sonst überspringt der Workflow den Deploy (mit einer Notiz, die den fehlenden
+Namen nennt):
 
-| Name             | Reiter    | Wert                                 |
-| ---------------- | --------- | ------------------------------------ |
-| `DEPLOY_HOST`    | Variables | `217.154.81.233`                     |
-| `DEPLOY_USER`    | Variables | `deploy`                             |
-| `DEPLOY_PATH`    | Variables | `/home/deploy/the-honnest-idle-game` |
-| `DEPLOY_PORT`    | Variables | *(nur falls sshd nicht auf 22 läuft)* |
-| `DEPLOY_SSH_KEY` | Secrets   | privater SSH-Schlüssel von `deploy`  |
+| Name             | Reiter                    | Wert                                  |
+| ---------------- | ------------------------- | ------------------------------------- |
+| `DEPLOY_HOST`    | Secrets **oder** Variables | `217.154.81.233`                      |
+| `DEPLOY_USER`    | Secrets **oder** Variables | `deploy`                              |
+| `DEPLOY_PATH`    | Secrets **oder** Variables | `/home/deploy/the-honnest-idle-game`  |
+| `DEPLOY_PORT`    | Secrets **oder** Variables | *(nur falls sshd nicht auf 22 läuft)* |
+| `DEPLOY_SSH_KEY` | Secrets                   | privater SSH-Schlüssel von `deploy`   |
 
-Secrets sind auch in einem öffentlichen Repository nicht lesbar und werden in
-Logs maskiert. Sie werden Pull Requests **aus Forks** nicht mitgegeben — das ist
-der Schutz, auf dem der nächste Punkt aufbaut.
+### Secret oder Variable?
+
+Der Workflow nimmt für die ersten vier beides: `${{ secrets.X || vars.X }}`,
+ein gesetztes Secret gewinnt. Der Unterschied ist nicht, wer die Einstellungen
+sehen darf — in *Settings* kommt ohnehin nur, wer Schreibrechte hat, ein
+Beitragender aus dem Netz also nie. Der Unterschied liegt im **Protokoll**:
+
+* **Variablen** erscheinen in den Actions-Logs im Klartext. Die Logs eines
+  öffentlichen Repositories kann jeder lesen, auch ohne Konto.
+* **Secrets** werden dort zu `***` maskiert.
+
+Daraus folgt die Empfehlung je Wert:
+
+| Wert            | Empfehlung | Warum                                                     |
+| --------------- | ---------- | --------------------------------------------------------- |
+| `DEPLOY_PORT`   | **Secret** | Ein abweichender SSH-Port ist von außen nur durch Scannen zu finden. Genau das, was man nicht verschenkt. |
+| `DEPLOY_HOST`   | Variable   | Die A-Records von `honest-idle-game.de` nennen den Server ohnehin. Als Secret schadet er aber auch nicht. |
+| `DEPLOY_PATH`   | Variable   | Ein Pfad auf einer Maschine, auf die man ohne Schlüssel nicht kommt. |
+| `DEPLOY_USER`   | Variable   | **Nicht als Secret**, siehe unten.                         |
+
+> **Kurze, alltägliche Werte gehören nicht in Secrets.** Die Maskierung ersetzt
+> jedes Vorkommen der Zeichenkette im Protokoll. Wäre `deploy` ein Secret,
+> würde GitHub das Wort überall schwärzen — in Schrittnamen, in Pfaden, in der
+> Ausgabe von `docker compose`. Aus dem Protokoll würde ein Sternenfeld, in dem
+> kein Fehler mehr zu finden ist. Dasselbe gilt für einen Port wie `22`: eine
+> zweistellige Zahl kommt in Logs überall vor. Ein *abweichender* Port wie
+> `2222` ist unauffällig genug, um als Secret zu taugen — `22` selbst ist es
+> nicht, und muss es auch nicht sein, weil er die Vorgabe ist und ohnehin nicht
+> gesetzt wird.
+
+Secrets werden Pull Requests **aus Forks** nicht mitgegeben — das ist der
+Schutz, auf dem der nächste Punkt aufbaut.
 
 ### 3. Token-Rechte auf Lesen beschränken
 

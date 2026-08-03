@@ -159,13 +159,13 @@ Actions*. Der vorhandene Deploy-Schlüssel kann weiterverwendet werden; er muss
 nur in diesem Repository noch einmal hinterlegt werden, denn Secrets gelten je
 Repository:
 
-| Name              | Art      | Wert                                              |
-| ----------------- | -------- | ------------------------------------------------- |
-| `DEPLOY_SSH_KEY`  | Secret   | **privater** SSH-Schlüssel des Benutzers `deploy`  |
-| `DEPLOY_HOST`     | Variable | Adresse des Zielhosts                             |
-| `DEPLOY_USER`     | Variable | `deploy`                                          |
-| `DEPLOY_PATH`     | Variable | `/home/deploy/the-honnest-idle-game`              |
-| `DEPLOY_PORT`     | Variable *(oder Secret)* | *(optional)* SSH-Port, falls nicht 22 |
+| Name              | Art                        | Wert                                              |
+| ----------------- | -------------------------- | ------------------------------------------------- |
+| `DEPLOY_SSH_KEY`  | Secret                     | **privater** SSH-Schlüssel des Benutzers `deploy`  |
+| `DEPLOY_HOST`     | Secret oder Variable       | Adresse des Zielhosts                             |
+| `DEPLOY_USER`     | Secret oder Variable       | `deploy`                                          |
+| `DEPLOY_PATH`     | Secret oder Variable       | `/home/deploy/the-honnest-idle-game`              |
+| `DEPLOY_PORT`     | Secret oder Variable       | *(optional)* SSH-Port, falls nicht 22             |
 
 Alles gilt **je Repository**. Fehlt eines der vier Pflichtfelder, überspringt der
 Workflow den Deploy mit einer Notiz, die den fehlenden Namen nennt — das Abbild
@@ -175,10 +175,15 @@ erfolgreich beliefert — sonst bricht `scp` mit `dial tcp …:22: i/o timeout` 
 Der Workflow prüft die Erreichbarkeit deshalb vorab und sagt es deutlich, statt in
 einen Zeitablauf zu laufen.
 
-Host, Benutzer und Pfad sind keine Geheimnisse — die A-Records der Domains
-verraten den Server ohnehin. Sie stehen trotzdem in Variablen und nicht in der
-Datei, damit ein öffentliches Repository keine fertige Landkarte des Servers
-mitliefert und ein Fork nicht versehentlich gegen fremde Infrastruktur läuft.
+Die vier lesen sich als `${{ secrets.X || vars.X }}`; ein gesetztes Secret
+gewinnt. Als Secret werden sie in den Actions-Logs maskiert, als Variable stehen
+sie dort im Klartext — und Logs eines öffentlichen Repositories kann jeder lesen.
+Welcher Wert wohin gehört und warum ausgerechnet `DEPLOY_USER` **kein** Secret
+sein sollte, steht in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md).
+
+Aus der Datei sind sie in jedem Fall verschwunden, damit ein öffentliches
+Repository keine fertige Landkarte des Servers mitliefert und ein Fork nicht
+versehentlich gegen fremde Infrastruktur läuft.
 
 > Das GHCR-Paket wird beim Deploy mit dem `GITHUB_TOKEN` des Laufs gezogen und
 > funktioniert deshalb auch, solange es privat ist.

@@ -6,7 +6,7 @@ FROM nginx:1.27-alpine
 LABEL org.opencontainers.image.title="The Honest Idle Game" \
       org.opencontainers.image.description="Ein Idle-Game, das seine eigenen Manipulationsmechaniken offenlegt, während sie wirken." \
       org.opencontainers.image.source="https://github.com/d1gl3/the-honnest-idle-game" \
-      org.opencontainers.image.licenses="NOASSERTION"
+      org.opencontainers.image.licenses="MIT"
 
 # Die mitgelieferte Beispielkonfiguration wird nicht eingebunden und entfällt.
 RUN rm -f /etc/nginx/conf.d/default.conf

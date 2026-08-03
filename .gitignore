@@ -1,0 +1,15 @@
+# Lokale Einstellungen und Zugangsdaten gehören nie ins Repository.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Betriebssystem- und Editor-Reste
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

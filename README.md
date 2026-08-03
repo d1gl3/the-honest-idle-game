@@ -154,23 +154,31 @@ Netz `traefik` existieren bereits von lichtenberger.dev:
 sudo -u deploy mkdir -p /home/deploy/the-honnest-idle-game
 ```
 
-**3. GitHub-Secret** — der vorhandene Deploy-Schlüssel kann weiterverwendet
-werden; er muss nur in diesem Repository noch einmal hinterlegt werden, denn
-Secrets gelten je Repository:
+**3. Secrets und Variablen** — unter *Settings → Secrets and variables →
+Actions*. Der vorhandene Deploy-Schlüssel kann weiterverwendet werden; er muss
+nur in diesem Repository noch einmal hinterlegt werden, denn Secrets gelten je
+Repository:
 
-| Secret / Variable | Wert                                                    |
-| ----------------- | ------------------------------------------------------- |
-| `DEPLOY_SSH_KEY`  | **privater** SSH-Schlüssel des Benutzers `deploy`        |
-| `DEPLOY_PORT`     | *(optional, als Variable oder Secret)* SSH-Port, falls nicht 22 |
+| Name              | Art      | Wert                                              |
+| ----------------- | -------- | ------------------------------------------------- |
+| `DEPLOY_SSH_KEY`  | Secret   | **privater** SSH-Schlüssel des Benutzers `deploy`  |
+| `DEPLOY_HOST`     | Variable | Adresse des Zielhosts                             |
+| `DEPLOY_USER`     | Variable | `deploy`                                          |
+| `DEPLOY_PATH`     | Variable | `/home/deploy/the-honnest-idle-game`              |
+| `DEPLOY_PORT`     | Variable *(oder Secret)* | *(optional)* SSH-Port, falls nicht 22 |
 
-Beides gilt **je Repository**. Läuft sshd auf dem Host nicht auf 22, muss
-`DEPLOY_PORT` hier eigens gesetzt werden, auch wenn ein anderes Repository
-denselben Host schon erfolgreich beliefert — sonst bricht `scp` mit
-`dial tcp …:22: i/o timeout` ab. Der Workflow prüft die Erreichbarkeit deshalb
-vorab und sagt es deutlich, statt in einen Zeitablauf zu laufen.
+Alles gilt **je Repository**. Fehlt eines der vier Pflichtfelder, überspringt der
+Workflow den Deploy mit einer Notiz, die den fehlenden Namen nennt — das Abbild
+landet trotzdem in GHCR. Läuft sshd auf dem Host nicht auf 22, muss `DEPLOY_PORT`
+hier eigens gesetzt werden, auch wenn ein anderes Repository denselben Host schon
+erfolgreich beliefert — sonst bricht `scp` mit `dial tcp …:22: i/o timeout` ab.
+Der Workflow prüft die Erreichbarkeit deshalb vorab und sagt es deutlich, statt in
+einen Zeitablauf zu laufen.
 
-Host, Benutzer, Pfad und Abbildname stehen als `env:` im Workflow und sind nicht
-geheim.
+Host, Benutzer und Pfad sind keine Geheimnisse — die A-Records der Domains
+verraten den Server ohnehin. Sie stehen trotzdem in Variablen und nicht in der
+Datei, damit ein öffentliches Repository keine fertige Landkarte des Servers
+mitliefert und ein Fork nicht versehentlich gegen fremde Infrastruktur läuft.
 
 > Das GHCR-Paket wird beim Deploy mit dem `GITHUB_TOKEN` des Laufs gezogen und
 > funktioniert deshalb auch, solange es privat ist.
@@ -180,3 +188,28 @@ geheim.
 `blog/the-honest-idle-game.html` beschreibt das Projekt aus
 medienpsychologischer Sicht: alle 31 Effekte kurz erklärt, der Faktencheck der
 Quellen und eine geprüfte Literaturliste.
+
+## Unterstützen
+
+<https://buymeacoffee.com/d1gl3>
+
+Freiwillig und folgenlos. Es gibt dafür keine Währung im Spiel, keinen Vorteil,
+kein Abzeichen und keine Erwähnung im Abspann — ein Spiel, das Monetarisierung
+seziert, sollte sie nicht durch die Hintertür einführen. Der Link im Spiel-Footer
+ist der einzige, der nach außen führt, und er ist bewusst leise gehalten: keine
+Grafik, kein Blinken, kein Einblenden nach der zehnten Minute.
+
+Er ändert auch nichts an der Zusage des Spiels. Ein Link sendet nichts; erst der
+Klick öffnet eine neue Seite. `Referrer-Policy: no-referrer` sorgt dafür, dass
+buymeacoffee.com dabei nicht erfährt, woher der Besuch kam, und die CSP bleibt
+unangetastet — `connect-src 'none'` gilt weiterhin, es wird kein Abzeichen und
+kein Skript von dort nachgeladen.
+
+## Open Source
+
+Lizenz: [MIT](LICENSE). Regeln für Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md).
+Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
+
+Was im Repository eingestellt sein muss, damit die Öffnung gefahrlos ist, steht
+in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) — Sichtbarkeit, Standardzweig,
+Token-Rechte, Fork-Pull-Requests, Secret Scanning.

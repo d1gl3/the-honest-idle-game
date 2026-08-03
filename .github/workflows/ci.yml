@@ -13,6 +13,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Die CI liest nur. Ausdrücklich hingeschrieben, damit sie auch dann mit den
+# geringstmöglichen Rechten läuft, wenn die Vorgabe des Repositories später
+# einmal großzügiger eingestellt wird. Wichtig, sobald Pull Requests aus Forks
+# kommen können.
+permissions:
+  contents: read
+
 jobs:
   container:
     runs-on: ubuntu-latest

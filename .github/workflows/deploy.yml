@@ -11,11 +11,16 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
+# Der Zielhost steht nicht mehr in der Datei, sondern in den Repository-Variablen
+# (Settings -> Secrets and variables -> Actions -> Variables). Geheim ist er
+# nicht — die A-Records der Domains verraten ihn ohnehin —, aber ein
+# öffentliches Repository muss keine fertige Landkarte des Servers mitliefern.
+# Fehlt eine der Variablen, wird der Deploy sauber übersprungen.
 env:
   IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/d1gl3/the-honnest-idle-game
-  DEPLOY_HOST: 217.154.81.233
-  DEPLOY_USER: deploy
-  DEPLOY_PATH: /home/deploy/the-honnest-idle-game
+  DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+  DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
 
 jobs:
   # ---- Abbild bauen und nach GHCR veröffentlichen --------------------------
@@ -65,11 +70,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Solange der SSH-Schlüssel fehlt, wird sauber übersprungen statt rot zu
-      # scheitern: Das Abbild liegt dann trotzdem in GHCR.
+      # Solange der SSH-Schlüssel oder eine der Host-Variablen fehlt, wird sauber
+      # übersprungen statt rot zu scheitern: Das Abbild liegt dann trotzdem in
+      # GHCR. Wer das Repository forkt, bekommt hier keinen roten Lauf.
       - name: Check deploy is configured
         id: guard
-        run: echo "ready=${{ secrets.DEPLOY_SSH_KEY != '' }}" >> "$GITHUB_OUTPUT"
+        env:
+          # Nur das Ergebnis des Vergleichs, nie der Schlüssel selbst: Ein
+          # mehrzeiliger privater Schlüssel im Skripttext wäre beides — kaputt
+          # und gefährlich.
+          HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+        run: |
+          missing=""
+          [ "$HAS_KEY" = "true" ] || missing="$missing DEPLOY_SSH_KEY(secret)"
+          [ -n "$DEPLOY_HOST" ] || missing="$missing DEPLOY_HOST(variable)"
+          [ -n "$DEPLOY_USER" ] || missing="$missing DEPLOY_USER(variable)"
+          [ -n "$DEPLOY_PATH" ] || missing="$missing DEPLOY_PATH(variable)"
+          if [ -n "$missing" ]; then
+            echo "missing=$missing" >> "$GITHUB_OUTPUT"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Erst nachsehen, ob der Port überhaupt offen ist. Sonst scheitert scp
       # nach 30 Sekunden mit einem nackten "i/o timeout", aus dem niemand
@@ -139,8 +161,8 @@ jobs:
             docker logs --tail 50 honest-idle-game || true
             exit 1
 
-      - name: Deploy skipped (secret not set)
+      - name: Deploy skipped (not configured)
         if: steps.guard.outputs.ready != 'true'
         run: |
-          echo "::notice::DEPLOY_SSH_KEY ist nicht gesetzt — das Abbild liegt in GHCR, es wurde aber nicht ausgeliefert."
-          echo "Secret setzen und Host einrichten (siehe README), dann läuft der Deploy automatisch."
+          echo "::notice::Nicht gesetzt:${{ steps.guard.outputs.missing }} — das Abbild liegt in GHCR, es wurde aber nicht ausgeliefert."
+          echo "Werte hinterlegen und Host einrichten (siehe README), dann läuft der Deploy automatisch."

@@ -73,6 +73,13 @@ löschen“ entfernt sie vollständig.
 Ressourcen-Cheats und ein manueller Auslöser für jede der sieben Mechaniken. Ohne den
 Parameter ist davon nichts sichtbar.
 
+## Impressum
+
+`impressum.html` enthält die Angaben nach § 5 ECG / § 25 MedienG, im Aufbau wie auf
+lichtenberger.dev. Verlinkt ist die Seite aus dem Spiel-Footer und aus dem Artikel;
+im Container ist sie zusätzlich ohne Endung unter `/impressum` erreichbar. Der Link
+im Spiel ist relativ, damit er auch beim Öffnen per Doppelklick funktioniert.
+
 ## Container und Deployment
 
 Für den Betrieb auf einem Server liegt ein Container bei: nginx auf Alpine,

@@ -13,6 +13,7 @@ RUN rm -f /etc/nginx/conf.d/default.conf
 
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY index.html        /usr/share/nginx/html/index.html
+COPY impressum.html    /usr/share/nginx/html/impressum.html
 COPY blog/             /usr/share/nginx/html/blog/
 
 # Ohne root und mit schreibgeschütztem Dateisystem lauffähig machen:

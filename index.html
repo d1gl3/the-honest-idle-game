@@ -609,6 +609,10 @@ footer a{display:inline-block;padding:7px 0;color:var(--m-cyan);text-decoration:
   border-bottom:1px dotted rgba(79,216,255,.5)}
 footer a:hover{color:#fff;border-bottom-color:#fff}
 footer p{margin:0 0 4px}
+/* Der Hinweis zum einzigen Link, der nach außen führt. Bewusst leise: eine
+   Spendenbitte, die um Aufmerksamkeit kämpft, wäre genau das, was dieses Spiel
+   auseinandernimmt. */
+footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:2px 0 10px}
 
 /* ---------- Meldungen ---------- */
 #toasts{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:90;
@@ -1022,7 +1026,12 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
     </div>
     <p data-i18n="nodata">Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
     <p><a id="wipeLink" data-i18n="wipe">Spielstand löschen</a></p>
-    <p><a href="impressum.html">Impressum</a></p>
+    <p><a href="impressum.html">Impressum</a> &middot;
+       <a href="https://github.com/d1gl3/the-honnest-idle-game" target="_blank" rel="noopener noreferrer external" data-i18n="src">Quelltext</a></p>
+    <p><a href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external" data-i18n="bmc">Einen Kaffee spendieren</a></p>
+    <p class="ext" data-i18n="bmc.note">Freiwillig und ohne Wirkung im Spiel: Es gibt dafür keine Währung, keinen
+    Vorteil und kein Abzeichen. Der Link führt nach außen — erst wenn du ihn anklickst, geht eine Anfrage
+    an buymeacoffee.com. Bis dahin bleibt es dabei, dass nichts dein Gerät verlässt.</p>
   </footer>
 
 </div></main>
@@ -3155,6 +3164,9 @@ ui:{
   'gh.hint':'Everything currently deciding things about you. Live from the game state.',
   'nodata':'All data stays in your browser. There is no server.',
   'wipe':'Delete save',
+  'src':'Source code',
+  'bmc':'Buy me a coffee',
+  'bmc.note':'Voluntary, and with no effect in the game: there is no currency for it, no advantage and no badge. The link leads outside — only when you click it does a request go to buymeacoffee.com. Until then it remains true that nothing leaves your device.',
   'ab.h':'You won by leaving.', 'ab.list':'Leaflets you read',
   'ab.wipe':'Delete the save and go', 'ab.stay':'Keep playing anyway',
   'dev.h':'Debug', 'dev.trigger':'Trigger mechanic'

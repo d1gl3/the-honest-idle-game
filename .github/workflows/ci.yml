@@ -1,0 +1,85 @@
+name: CI
+
+# Auf Zweigen und in Pull Requests wird das Abbild gebaut und ausprobiert,
+# damit Fehler nicht erst beim Deploy auf main auffallen. Nichts wird
+# veröffentlicht.
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t hig:ci .
+
+      - name: Start container
+        run: |
+          docker run -d --name hig -p 8080:8080 \
+            --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges:true hig:ci
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8080/healthz >/dev/null && break
+            sleep 1
+          done
+
+      - name: Check routes
+        run: |
+          set -e
+          check() {  # Pfad, erwarteter Status, erwarteter Textausschnitt
+            code=$(curl -s -o /tmp/body -w '%{http_code}' "http://127.0.0.1:8080$1")
+            [ "$code" = "$2" ] || { echo "FEHLER $1: $code statt $2"; exit 1; }
+            if [ -n "${3:-}" ] && ! grep -q "$3" /tmp/body; then
+              echo "FEHLER $1: '$3' nicht im Inhalt"; exit 1
+            fi
+            echo "ok  $1 -> $code"
+          }
+          check /                                 200 'The Honest Idle Game'
+          check /impressum                        200 'Impressum'
+          check /impressum.html                   200 'Lichtenberger'
+          check /blog/the-honest-idle-game.html   200 'Beipackzettel'
+          check /blog/img/a1-start.jpg            200
+          check /healthz                          200 ok
+          check /gibtsnicht                       404
+
+      - name: Check security headers
+        run: |
+          set -e
+          h=$(curl -sI http://127.0.0.1:8080/)
+          for k in "content-security-policy" "x-content-type-options" "referrer-policy"; do
+            echo "$h" | grep -qi "^$k:" || { echo "FEHLER: $k fehlt"; exit 1; }
+          done
+          # Das Spiel behauptet, nichts zu senden. connect-src 'none' macht das
+          # zur Regel; verschwindet die Zeile, ist die Behauptung wieder bloß Text.
+          echo "$h" | grep -qi "connect-src 'none'" || { echo "FEHLER: connect-src 'none' fehlt"; exit 1; }
+          echo "$h" | grep -i "content-security-policy"
+
+      - name: Container runs unprivileged
+        run: |
+          u=$(docker exec hig id -un)
+          [ "$u" = "nginx" ] || { echo "FEHLER: läuft als $u"; exit 1; }
+          echo "ok  läuft als $u"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker logs hig || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f hig || true
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate compose file
+        run: docker compose -f docker-compose.yml config >/dev/null && echo "ok"

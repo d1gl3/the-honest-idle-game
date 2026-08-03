@@ -83,7 +83,8 @@ im Spiel ist relativ, damit er auch beim Öffnen per Doppelklick funktioniert.
 ## Container und Deployment
 
 Für den Betrieb auf einem Server liegt ein Container bei: nginx auf Alpine,
-darin nur `index.html` und der Artikel. Der Prozess läuft als Benutzer `nginx`
+darin nur `index.html`, das Impressum und der Artikel. Der Prozess läuft als
+Benutzer `nginx`
 auf Port 8080, das Dateisystem ist schreibgeschützt (`read_only`), nur `/tmp`
 ist beschreibbar, alle Capabilities sind entzogen.
 
@@ -95,16 +96,9 @@ das Gerät verlässt, nicht mehr nur eine Zusage im Footer, sondern eine Regel,
 die der Browser durchsetzt.
 
 **Routing über Traefik.** `docker-compose.yml` veröffentlicht keinen Port,
-sondern hängt sich in ein bestehendes Traefik-Netz und beschreibt sich über
-Labels: HTTPS-Router auf `honest-idle-game.org`, Weiterleitung von HTTP auf
-HTTPS, Weiterleitung von `www.` auf die nackte Domain, HSTS am TLS-Abschluss.
-Beide Namen müssen per DNS auf den Server zeigen.
-
-```sh
-cp .env.example .env          # Domain, Netzname, Certresolver anpassen
-docker network create traefik # nur falls das Netz noch nicht existiert
-docker compose up -d --build
-```
+sondern hängt sich in das bestehende Traefik-Netz des Hosts und beschreibt sich
+über Labels. Ein Router bedient beide Domains gleichberechtigt, `www.` wird je
+Domain auf die nackte Adresse weitergeleitet, HSTS sitzt am TLS-Abschluss.
 
 Zum Ausprobieren ohne Traefik genügt der nackte Container:
 
@@ -116,6 +110,64 @@ docker run --rm -p 8080:8080 honest-idle-game
 
 `/healthz` antwortet mit `ok` und wird auch vom `HEALTHCHECK` des Images
 benutzt.
+
+## Auslieferung über GitHub Actions
+
+Derselbe Host und dasselbe Traefik wie bei lichtenberger.dev.
+
+`.github/workflows/deploy.yml` läuft bei jedem Push auf `main` und bei manuellem
+Auslösen:
+
+1. **build** — baut das Abbild und legt es in GHCR ab
+   (`ghcr.io/d1gl3/the-honnest-idle-game`, Marken `latest` und `sha-<commit>`).
+   Dafür genügt der eingebaute `GITHUB_TOKEN`.
+2. **deploy** — kopiert `docker-compose.yml` per SSH auf den Host, meldet sich
+   dort an GHCR an, `docker compose pull`, `up -d`. Anschließend wird gewartet,
+   bis der Container den Zustand `healthy` meldet; bleibt er aus, schlägt der
+   Lauf fehl und zeigt die letzten Logzeilen.
+
+Solange `DEPLOY_SSH_KEY` fehlt, wird der zweite Schritt sauber übersprungen
+statt rot zu scheitern — das Abbild landet trotzdem in GHCR.
+
+`.github/workflows/ci.yml` läuft auf allen anderen Zweigen und in Pull Requests:
+Abbild bauen, Container starten, alle Pfade abklopfen (Spiel, Impressum, Artikel,
+Bilder, `/healthz`, 404), die Sicherheitskopfzeilen prüfen — darunter
+ausdrücklich `connect-src 'none'`, damit die Zusage des Spiels nicht
+unbemerkt aus der Auslieferung fällt — und nachsehen, dass der Prozess nicht als
+root läuft.
+
+### Einmalige Einrichtung
+
+**1. DNS** — alle vier Namen auf den Host zeigen lassen:
+
+```
+honest-idle-game.de.       A   217.154.81.233
+www.honest-idle-game.de.   A   217.154.81.233
+honest-idle-game.com.      A   217.154.81.233
+www.honest-idle-game.com.  A   217.154.81.233
+```
+
+**2. Host** — Verzeichnis für den Dienst anlegen, der Benutzer `deploy` und das
+Netz `traefik` existieren bereits von lichtenberger.dev:
+
+```sh
+sudo -u deploy mkdir -p /home/deploy/the-honnest-idle-game
+```
+
+**3. GitHub-Secret** — der vorhandene Deploy-Schlüssel kann weiterverwendet
+werden; er muss nur in diesem Repository noch einmal hinterlegt werden, denn
+Secrets gelten je Repository:
+
+| Secret / Variable | Wert                                                    |
+| ----------------- | ------------------------------------------------------- |
+| `DEPLOY_SSH_KEY`  | **privater** SSH-Schlüssel des Benutzers `deploy`        |
+| `DEPLOY_PORT`     | *(optionale Repository-Variable)* SSH-Port, falls nicht 22 |
+
+Host, Benutzer, Pfad und Abbildname stehen als `env:` im Workflow und sind nicht
+geheim.
+
+> Das GHCR-Paket wird beim Deploy mit dem `GITHUB_TOKEN` des Laufs gezogen und
+> funktioniert deshalb auch, solange es privat ist.
 
 ## Artikel
 

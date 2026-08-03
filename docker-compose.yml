@@ -1,12 +1,17 @@
+# Produktionsbereitstellung für honest-idle-game.de und honest-idle-game.com.
+# Der Workflow .github/workflows/deploy.yml kopiert diese Datei auf den Host und
+# ruft dort `docker compose pull && up -d`. Traefik läuft auf dem Host bereits im
+# externen Netz `traefik` und findet den Container über die Labels.
+#
+# Lokal bauen und ausprobieren geht ohne diese Datei, siehe README.
 services:
   honest-idle-game:
-    build: .
-    image: honest-idle-game:latest
+    image: ghcr.io/d1gl3/the-honnest-idle-game:latest
     container_name: honest-idle-game
     restart: unless-stopped
 
     # Kein veröffentlichter Port: Traefik erreicht den Container über das
-    # gemeinsame Netz. Für einen lokalen Test ohne Traefik siehe README.
+    # gemeinsame Netz.
     networks:
       - traefik
 
@@ -30,40 +35,38 @@ services:
 
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=${TRAEFIK_NETWORK:-traefik}"
+      - "traefik.docker.network=traefik"
+
+      # --- Dienst: der Container hört auf 8080 ---
       - "traefik.http.services.hig.loadbalancer.server.port=8080"
 
-      # --- HTTPS ---
-      - "traefik.http.routers.hig.rule=Host(`${DOMAIN:-honest-idle-game.org}`) || Host(`www.${DOMAIN:-honest-idle-game.org}`)"
-      - "traefik.http.routers.hig.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}"
+      # --- Router: beide Domains gleichberechtigt, jeweils mit und ohne www ---
+      - "traefik.http.routers.hig.rule=Host(`honest-idle-game.de`) || Host(`www.honest-idle-game.de`) || Host(`honest-idle-game.com`) || Host(`www.honest-idle-game.com`)"
+      - "traefik.http.routers.hig.entrypoints=https"
       - "traefik.http.routers.hig.tls=true"
-      - "traefik.http.routers.hig.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
-      - "traefik.http.routers.hig.tls.domains[0].main=${DOMAIN:-honest-idle-game.org}"
-      - "traefik.http.routers.hig.tls.domains[0].sans=www.${DOMAIN:-honest-idle-game.org}"
-      - "traefik.http.routers.hig.middlewares=hig-www,hig-hsts"
+      - "traefik.http.routers.hig.tls.certresolver=le"
+      - "traefik.http.routers.hig.tls.domains[0].main=honest-idle-game.de"
+      - "traefik.http.routers.hig.tls.domains[0].sans=www.honest-idle-game.de"
+      - "traefik.http.routers.hig.tls.domains[1].main=honest-idle-game.com"
+      - "traefik.http.routers.hig.tls.domains[1].sans=www.honest-idle-game.com"
+      - "traefik.http.routers.hig.middlewares=hig-www,hig-secure"
 
-      # --- HTTP: nur Weiterleitung auf HTTPS ---
-      - "traefik.http.routers.hig-http.rule=Host(`${DOMAIN:-honest-idle-game.org}`) || Host(`www.${DOMAIN:-honest-idle-game.org}`)"
-      - "traefik.http.routers.hig-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}"
-      - "traefik.http.routers.hig-http.middlewares=hig-tohttps"
-
-      # --- Middlewares ---
-      # www auf die nackte Domain. Das doppelte Dollarzeichen ist nötig, weil
-      # Compose $1 sonst selbst zu ersetzen versuchte.
-      - "traefik.http.middlewares.hig-www.redirectregex.regex=^https?://www\\.(.*)"
-      - "traefik.http.middlewares.hig-www.redirectregex.replacement=https://$${1}"
+      # --- www auf die nackte Domain, für beide Domains in einer Regel ---
+      # Das doppelte Dollarzeichen schützt $1 vor der Ersetzung durch Compose.
+      - "traefik.http.middlewares.hig-www.redirectregex.regex=^https?://www\\.(honest-idle-game\\.(?:de|com))/(.*)"
+      - "traefik.http.middlewares.hig-www.redirectregex.replacement=https://$${1}/$${2}"
       - "traefik.http.middlewares.hig-www.redirectregex.permanent=true"
 
-      - "traefik.http.middlewares.hig-tohttps.redirectscheme.scheme=https"
-      - "traefik.http.middlewares.hig-tohttps.redirectscheme.permanent=true"
+      # --- Kopfzeilen, die an den TLS-Abschluss gehören ---
+      # HSTS kann nginx nicht selbst setzen: es weiß nicht, ob die Verbindung
+      # verschlüsselt ankam. Die übrigen Kopfzeilen und die CSP kommen aus
+      # docker/nginx.conf.
+      - "traefik.http.middlewares.hig-secure.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.hig-secure.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.hig-secure.headers.stsPreload=true"
 
-      # HSTS gehört an den TLS-Abschluss, nicht in den Container: nginx weiß
-      # nicht, ob die Verbindung verschlüsselt ankam.
-      - "traefik.http.middlewares.hig-hsts.headers.stsSeconds=31536000"
-      - "traefik.http.middlewares.hig-hsts.headers.stsIncludeSubdomains=true"
-      - "traefik.http.middlewares.hig-hsts.headers.stsPreload=true"
-
+# Das Traefik-Netz existiert auf dem Host bereits.
 networks:
   traefik:
     external: true
-    name: ${TRAEFIK_NETWORK:-traefik}
+    name: traefik

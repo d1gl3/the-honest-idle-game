@@ -91,8 +91,18 @@ body{
   font-size:15px;line-height:1.55;
   -webkit-font-smoothing:antialiased;
   padding-bottom:env(safe-area-inset-bottom);
+  /* Wer schnell tippt, meint zwei Klicks und nicht "heranzoomen".
+     "manipulation" nimmt genau die Doppeltipp-Geste heraus; Wischen und
+     Aufziehen bleiben erhalten. Deshalb steht hier auch kein
+     user-scalable=no im Viewport - die Seite muss vergroesserbar bleiben. */
+  touch-action:manipulation;
 }
-button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer;
+  touch-action:manipulation}
+/* Beim Trommeln auf den Knopf soll sich weder Text markieren noch die
+   iOS-Lupe melden. Lesbare Flaechen bleiben ausdruecklich markierbar. */
+#clicker,#gift,.genrow,.buyrow button,nav#tabs button,.btn{
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1,h2,h3{font-weight:700;margin:0}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
 
@@ -350,7 +360,7 @@ button.item:hover{filter:brightness(1.12);border-color:var(--edge-hart)}
 .klaraline:empty::before{content:attr(data-empty);color:var(--fg-dim);font-style:normal}
 .namerow{display:flex;gap:8px;margin-top:10px}
 .namerow input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--edge);
-  border-radius:var(--radius-klein);padding:11px;color:var(--fg);font-size:15px;font-family:inherit}
+  border-radius:var(--radius-klein);padding:11px;color:var(--fg);font-size:16px;font-family:inherit}
 .namerow input:focus{outline:none;border-color:var(--m-gold)}
 .enrow{display:flex;align-items:center;gap:12px;margin-bottom:11px}
 .pips{display:flex;gap:6px;flex:0 0 auto}
@@ -425,7 +435,7 @@ body.shake{animation:shakeit .3s ease-out}
 .ranks div .nm{flex:1;text-align:left}
 .namenlist{margin-top:10px;display:flex;flex-direction:column;gap:7px}
 .namenlist input{background:rgba(0,0,0,.3);border:1px solid var(--edge);
-  border-radius:var(--radius-klein);padding:10px 12px;color:var(--fg);font-size:14px;
+  border-radius:var(--radius-klein);padding:10px 12px;color:var(--fg);font-size:16px;
   width:100%;font-family:inherit}
 .namenlist input:focus{outline:none;border-color:var(--m-gold)}
 

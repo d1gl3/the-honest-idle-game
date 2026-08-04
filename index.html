@@ -653,7 +653,7 @@ footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:
 #linkbar a{display:inline-block;padding:6px 4px;color:var(--m-dim);text-decoration:none;
   border-bottom:1px dotted transparent;white-space:nowrap}
 #linkbar a:hover{color:var(--m-fg);border-bottom-color:var(--m-fg)}
-#linkbar span{color:var(--m-edge-hell);user-select:none}
+#linkbar>span{color:var(--m-edge-hell);user-select:none}
 
 /* Der Buy-Me-a-Coffee-Knopf, nachgebaut statt eingebunden. Das offizielle
    Skript liegt auf cdnjs.buymeacoffee.com und wird von der eigenen CSP
@@ -675,9 +675,19 @@ footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:
    Farbfleck im ganzen Bild — ausgerechnet die Stelle, an der es um Geld geht. */
 body.glas #linkbar a#bmc{background:var(--d-paper);border-color:var(--d-ink);color:var(--d-ink)}
 body.glas #bmc .tasse{fill:#fff}
-@media (max-width:359px){
-  #linkbar{font-size:11px;gap:3px}
+/* Vier Links plus Knopf brauchen auf Telefonen weniger Platz, als sie von sich
+   aus einnehmen. Zwei Stufen: erst schrumpfen, dann fallen die Trennpunkte weg
+   — der Abstand trennt dann allein. */
+@media (max-width:430px){
+  #linkbar{font-size:11px;gap:4px;padding-left:8px;padding-right:8px}
+  #linkbar a{padding:6px 2px}
   #linkbar a#bmc{font-size:15px;height:27px;padding:0 8px;gap:4px}
+}
+@media (max-width:360px){
+  #linkbar{font-size:10.5px;gap:7px}
+  #linkbar>span{display:none}   /* nur die Trennpunkte, nicht die Knopfschrift */
+  #linkbar a#bmc{font-size:14px;height:25px;padding:0 7px;gap:3px}
+  #linkbar a#bmc svg{width:15px;height:15px}
 }
 
 /* ---------- Meldungen ---------- */
@@ -1108,10 +1118,10 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
     </div>
     <p data-i18n="nodata">Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
     <p><a id="wipeLink" data-i18n="wipe">Spielstand löschen</a></p>
-    <p class="ext" data-i18n="bmc.note">Unten stehen drei Links, die aus dem Spiel hinausführen: Impressum,
-    Quelltext und Kaffeekasse. Die Kaffeekasse ist freiwillig und ohne Wirkung im Spiel — es gibt dafür keine
-    Währung, keinen Vorteil und kein Abzeichen. Ein Link sendet nichts; erst wenn du ihn anklickst, geht eine
-    Anfrage nach draußen. Bis dahin bleibt es dabei, dass nichts dein Gerät verlässt.</p>
+    <p class="ext" data-i18n="bmc.note">Unten stehen vier Links, die aus dem Spiel hinausführen: Impressum,
+    Quelltext, der Artikel zum Projekt und die Kaffeekasse. Die Kaffeekasse ist freiwillig und ohne Wirkung im
+    Spiel — es gibt dafür keine Währung, keinen Vorteil und kein Abzeichen. Ein Link sendet nichts; erst wenn du
+    ihn anklickst, geht eine Anfrage nach draußen. Bis dahin bleibt es dabei, dass nichts dein Gerät verlässt.</p>
   </footer>
 
 </div></main>
@@ -1121,6 +1131,8 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
   <a href="impressum.html" data-i18n="bar.imp">Impressum</a>
   <span aria-hidden="true">&middot;</span>
   <a href="https://github.com/d1gl3/the-honest-idle-game" target="_blank" rel="noopener noreferrer external" data-i18n="bar.src">Quelltext</a>
+  <span aria-hidden="true">&middot;</span>
+  <a href="https://lichtenberger.dev/writing/honest-idle-game/" target="_blank" rel="noopener noreferrer external" data-i18n="bar.art">Artikel</a>
   <span aria-hidden="true">&middot;</span>
   <a id="bmc" href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external">
     <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
@@ -3262,10 +3274,10 @@ ui:{
   'gh.hint':'Everything currently deciding things about you. Live from the game state.',
   'nodata':'All data stays in your browser. There is no server.',
   'wipe':'Delete save',
-  'bar.imp':'Legal notice', 'bar.src':'Source',
+  'bar.imp':'Legal notice', 'bar.src':'Source', 'bar.art':'Article',
   // Markenname, bleibt in beiden Sprachen stehen.
   'bar.bmc':'Buy me a coffee',
-  'bmc.note':'Three links at the bottom lead out of the game: legal notice, source code and the coffee tin. The coffee tin is voluntary and has no effect in the game — there is no currency for it, no advantage and no badge. A link sends nothing; only when you click it does a request go out. Until then it remains true that nothing leaves your device.',
+  'bmc.note':'Four links at the bottom lead out of the game: legal notice, source code, the article about the project and the coffee tin. The coffee tin is voluntary and has no effect in the game — there is no currency for it, no advantage and no badge. A link sends nothing; only when you click it does a request go out. Until then it remains true that nothing leaves your device.',
   'ab.h':'You won by leaving.', 'ab.list':'Leaflets you read',
   'ab.wipe':'Delete the save and go', 'ab.stay':'Keep playing anyway',
   'dev.h':'Debug', 'dev.trigger':'Trigger mechanic'

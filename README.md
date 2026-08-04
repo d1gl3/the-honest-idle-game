@@ -119,7 +119,7 @@ Derselbe Host und dasselbe Traefik wie bei lichtenberger.dev.
 Auslösen:
 
 1. **build** — baut das Abbild und legt es in GHCR ab
-   (`ghcr.io/d1gl3/the-honnest-idle-game`, Marken `latest` und `sha-<commit>`).
+   (`ghcr.io/d1gl3/the-honest-idle-game`, Marken `latest` und `sha-<commit>`).
    Dafür genügt der eingebaute `GITHUB_TOKEN`.
 2. **deploy** — kopiert `docker-compose.yml` per SSH auf den Host, meldet sich
    dort an GHCR an, `docker compose pull`, `up -d`. Anschließend wird gewartet,
@@ -151,8 +151,14 @@ www.honest-idle-game.com.  A   217.154.81.233
 Netz `traefik` existieren bereits von lichtenberger.dev:
 
 ```sh
-sudo -u deploy mkdir -p /home/deploy/the-honnest-idle-game
+sudo -u deploy mkdir -p /home/deploy/the-honest-idle-game
 ```
+
+Der Verzeichnisname muss zu nichts passen — er landet in `DEPLOY_PATH` und wird
+sonst nirgends gebraucht. Auf dem bestehenden Host heißt er noch
+`the-honnest-idle-game`, aus der Zeit vor der Umbenennung des Repositories;
+[docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) sagt, wie man ihn gefahrlos mitzieht
+oder warum man es lassen kann.
 
 **3. Secrets und Variablen** — unter *Settings → Secrets and variables →
 Actions*. Der vorhandene Deploy-Schlüssel kann weiterverwendet werden; er muss
@@ -164,7 +170,7 @@ Repository:
 | `DEPLOY_SSH_KEY`  | Secret                     | **privater** SSH-Schlüssel des Benutzers `deploy`  |
 | `DEPLOY_HOST`     | Secret oder Variable       | Adresse des Zielhosts                             |
 | `DEPLOY_USER`     | Secret oder Variable       | `deploy`                                          |
-| `DEPLOY_PATH`     | Secret oder Variable       | `/home/deploy/the-honnest-idle-game`              |
+| `DEPLOY_PATH`     | Secret oder Variable       | `/home/deploy/the-honest-idle-game`              |
 | `DEPLOY_PORT`     | Secret oder Variable       | *(optional)* SSH-Port, falls nicht 22             |
 
 Alles gilt **je Repository**. Fehlt eines der vier Pflichtfelder, überspringt der

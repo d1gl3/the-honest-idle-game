@@ -30,9 +30,37 @@ Namen nennt):
 | ---------------- | ------------------------- | ------------------------------------- |
 | `DEPLOY_HOST`    | Secrets **oder** Variables | `217.154.81.233`                      |
 | `DEPLOY_USER`    | Secrets **oder** Variables | `deploy`                              |
-| `DEPLOY_PATH`    | Secrets **oder** Variables | `/home/deploy/the-honnest-idle-game`  |
+| `DEPLOY_PATH`    | Secrets **oder** Variables | `/home/deploy/the-honest-idle-game`  |
 | `DEPLOY_PORT`    | Secrets **oder** Variables | *(nur falls sshd nicht auf 22 läuft)* |
 | `DEPLOY_SSH_KEY` | Secrets                   | privater SSH-Schlüssel von `deploy`   |
+
+> **Achtung nach der Umbenennung des Repositories.** `DEPLOY_PATH` ist ein
+> Verzeichnis auf dem Server, kein Verweis auf GitHub — es wird nicht
+> mitumbenannt. Auf dem Host liegt weiterhin
+> `/home/deploy/the-honnest-idle-game`, mit dem alten Doppel-n. Zwei Wege:
+>
+> * **Nichts tun** und `DEPLOY_PATH` auf den alten Pfad setzen. Der
+>   Verzeichnisname muss zu nichts passen; der Deploy läuft unverändert weiter.
+> * **Mitziehen**, dann aber in dieser Reihenfolge:
+>
+>   ```sh
+>   cd /home/deploy/the-honnest-idle-game
+>   docker compose down                     # zuerst! siehe unten
+>   cd /home/deploy
+>   mv the-honnest-idle-game the-honest-idle-game
+>   ```
+>
+>   Das `down` ist nicht optional. Compose leitet den Projektnamen aus dem
+>   Verzeichnisnamen ab. Wird nur umbenannt, hält Compose den laufenden Stapel
+>   für ein fremdes Projekt und scheitert beim nächsten `up -d` daran, dass der
+>   Name `honest-idle-game` schon vergeben ist — der Container selbst heißt
+>   wegen `container_name` unverändert so.
+
+> **Das GHCR-Abbild braucht kein Zutun.** `deploy.yml` bildet den Namen aus
+> `${{ github.repository }}`, folgt der Umbenennung also von selbst. Existiert
+> das Paket unter dem neuen Namen noch nicht, legt der `build`-Auftrag es beim
+> nächsten Push auf `main` an — und er läuft vor dem `deploy`-Auftrag, der es
+> zieht. Das alte Paket bleibt daneben liegen, bis es jemand löscht.
 
 ### Secret oder Variable?
 
@@ -166,7 +194,7 @@ Für öffentliche Repositories ist das alles kostenlos.
 
 *Paketseite → Package settings → Change visibility → Public*
 
-Das Abbild `ghcr.io/d1gl3/the-honnest-idle-game` ist privat. Der Deploy zieht es
+Das Abbild `ghcr.io/d1gl3/the-honest-idle-game` ist privat. Der Deploy zieht es
 mit dem `GITHUB_TOKEN` des Laufs und funktioniert deshalb weiter — aber niemand
 sonst kann es ziehen. Wer nur spielen will, soll `docker run` benutzen können,
 ohne sich anzumelden.

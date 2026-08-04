@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/d1gl3/the-honnest-idle-game
+  IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/d1gl3/the-honest-idle-game
 
 jobs:
   # ---- Abbild bauen und nach GHCR veröffentlichen --------------------------

@@ -6,7 +6,7 @@
 # Lokal bauen und ausprobieren geht ohne diese Datei, siehe README.
 services:
   honest-idle-game:
-    image: ghcr.io/d1gl3/the-honnest-idle-game:latest
+    image: ghcr.io/d1gl3/the-honest-idle-game:latest
     container_name: honest-idle-game
     restart: unless-stopped
 

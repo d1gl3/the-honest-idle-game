@@ -11,16 +11,8 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
-# Der Zielhost steht nicht mehr in der Datei, sondern in den Repository-Variablen
-# (Settings -> Secrets and variables -> Actions -> Variables). Geheim ist er
-# nicht — die A-Records der Domains verraten ihn ohnehin —, aber ein
-# öffentliches Repository muss keine fertige Landkarte des Servers mitliefern.
-# Fehlt eine der Variablen, wird der Deploy sauber übersprungen.
 env:
-  IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/d1gl3/the-honnest-idle-game
-  DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-  DEPLOY_USER: ${{ vars.DEPLOY_USER }}
-  DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+  IMAGE: ghcr.io/${{ github.repository }}   # -> ghcr.io/d1gl3/the-honest-idle-game
 
 jobs:
   # ---- Abbild bauen und nach GHCR veröffentlichen --------------------------
@@ -67,6 +59,22 @@ jobs:
     permissions:
       contents: read
       packages: read
+
+    # Jeder dieser Werte darf als Secret oder als Variable hinterlegt sein; ein
+    # gesetztes Secret gewinnt. Der Unterschied liegt nicht darin, wer die
+    # Einstellungen sehen darf — dorthin kommt ohnehin nur, wer Schreibrechte
+    # hat —, sondern im Protokoll: Variablen stehen dort im Klartext, Secrets
+    # erscheinen als ***. Und die Protokolle eines öffentlichen Repositories
+    # kann jeder lesen. Was verborgen bleiben soll, gehört also zu den Secrets.
+    #
+    # Absichtlich hier im Auftrag und nicht in der Datei ganz oben: Der
+    # secrets-Kontext ist auf Auftragsebene sicher verfügbar.
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST || vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER || vars.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
+
     steps:
       - uses: actions/checkout@v7
 
@@ -82,10 +90,10 @@ jobs:
           HAS_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
         run: |
           missing=""
-          [ "$HAS_KEY" = "true" ] || missing="$missing DEPLOY_SSH_KEY(secret)"
-          [ -n "$DEPLOY_HOST" ] || missing="$missing DEPLOY_HOST(variable)"
-          [ -n "$DEPLOY_USER" ] || missing="$missing DEPLOY_USER(variable)"
-          [ -n "$DEPLOY_PATH" ] || missing="$missing DEPLOY_PATH(variable)"
+          [ "$HAS_KEY" = "true" ] || missing="$missing DEPLOY_SSH_KEY"
+          [ -n "$DEPLOY_HOST" ] || missing="$missing DEPLOY_HOST"
+          [ -n "$DEPLOY_USER" ] || missing="$missing DEPLOY_USER"
+          [ -n "$DEPLOY_PATH" ] || missing="$missing DEPLOY_PATH"
           if [ -n "$missing" ]; then
             echo "missing=$missing" >> "$GITHUB_OUTPUT"
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -98,13 +106,14 @@ jobs:
       # ablesen kann, woran es lag.
       - name: Check SSH reachability
         if: steps.guard.outputs.ready == 'true'
-        env:
-          PORT: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
         run: |
-          if timeout 10 bash -c "cat < /dev/null > /dev/tcp/$DEPLOY_HOST/$PORT" 2>/dev/null; then
+          if timeout 10 bash -c "cat < /dev/null > /dev/tcp/$DEPLOY_HOST/$DEPLOY_PORT" 2>/dev/null; then
             echo "SSH-Port erreichbar."
           else
-            echo "::error::$DEPLOY_HOST ist auf dem gewählten SSH-Port von GitHub-Runnern nicht erreichbar (Zeitüberschreitung). Läuft sshd auf einem anderen Port, dann DEPLOY_PORT als Repository-Variable oder -Secret setzen; sonst die Firewall des Hosts prüfen."
+            # Weder Host noch Port stehen in dieser Meldung. Sind sie als
+            # Secrets hinterlegt, würde die Maskierung ohnehin nur *** zeigen,
+            # und ein Satz voller Sterne hilft niemandem.
+            echo "::error::Der Zielhost ist auf dem gewählten SSH-Port von GitHub-Runnern nicht erreichbar (Zeitüberschreitung). Läuft sshd nicht auf 22, dann DEPLOY_PORT setzen; sonst die Firewall des Hosts prüfen."
             exit 1
           fi
 
@@ -115,7 +124,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
+          port: ${{ env.DEPLOY_PORT }}
           source: docker-compose.yml
           target: ${{ env.DEPLOY_PATH }}
 
@@ -129,7 +138,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
+          port: ${{ env.DEPLOY_PORT }}
           envs: GHCR_TOKEN,GHCR_USER
           script: |
             set -e
@@ -148,7 +157,7 @@ jobs:
           host: ${{ env.DEPLOY_HOST }}
           username: ${{ env.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT || 22 }}
+          port: ${{ env.DEPLOY_PORT }}
           script: |
             set -e
             for i in $(seq 1 20); do

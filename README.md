@@ -1,144 +1,151 @@
 # The Honest Idle Game
 
-Ein Idle-Game, das seine eigenen Manipulationsmechaniken offenlegt, während sie wirken.
+An idle game that dissects its own manipulation mechanics while they are working
+on you.
 
-Das ganze Spiel steckt in `index.html` — eingebettetes CSS, Vanilla-JavaScript, keine
-Frameworks, keine Build-Tools, keine externen Abhängigkeiten, keine Netzwerk-Requests.
-Doppelklick auf die Datei genügt, ein Server ist nicht nötig.
+*Auf Deutsch: [README.de.md](README.de.md) — das Spiel selbst ist zweisprachig.*
 
-## Was drin ist
+The whole game sits in `index.html` — embedded CSS, vanilla JavaScript, no
+frameworks, no build tools, no external dependencies, no network requests.
+Double-click the file and it runs; a server is not required.
 
-**Schicht 1 — das Idle-Game.** Eine Fabrik für Aufmerksamkeit, Ressource: Impulse.
-Klick-Button, sechs Generatoren (Reiz, Gewohnheit, Schleife, Trigger, Ritual, System),
-Prestige über Synapsen, Offline-Progression bis acht Stunden.
+## What is in it
 
-**Schicht 2 — der Beipackzettel.** Einunddreißig Mechaniken wirken zuerst und werden
-danach seziert.
+**Layer 1 — the idle game.** A factory for attention, resource: impulses.
+A click button, six generators (Stimulus, Habit, Loop, Trigger, Ritual, System),
+prestige via synapses, offline progress up to eight hours.
 
-*Grundlagen:* Zahlenrausch, Ofenblick (Zeigarnik), variable Belohnung (Skinner),
-Verlust-Timer (Kahneman/Tversky), Streak (Commitment), FOMO-Event (Knappheit), Sunk Cost.
+**Layer 2 — the leaflet.** Thirty-one mechanics work on you first and get
+dissected afterwards.
 
-*Belohnung und Zufall:* Beinahe-Treffer mit gefälschter Quote, als Gewinn getarnter
-Verlust, Automat mit Mitleidszähler, Verhältnisplan statt Zeitplan, heimlich
-nachgeregelte Trefferquote.
+*Fundamentals:* number rush, oven-glance (Zeigarnik), variable reward (Skinner),
+loss timer (Kahneman/Tversky), streak (commitment), FOMO event (scarcity),
+sunk cost.
 
-*Zeit und Rhythmus:* Energie mit Rückkehrterminen, Login-Kalender mit Rücksetzer,
-Saison mit Ablaufdatum, künstliche Wartezeit mit Beschleunigen-Knopf, überlaufender
-Zwischenspeicher.
+*Reward and chance:* near-misses with a faked rate, a loss dressed up as a win,
+a machine with a pity counter, ratio schedule instead of interval schedule, a
+hit rate quietly adjusted behind your back.
 
-*Fortschritt und Besitz:* vorgefüllte Stempelkarte, Zielgradient in den Balken, Katalog
-mit Lücken, Erfolgsliste, selbst benannte Anlage (IKEA-Effekt).
+*Time and rhythm:* energy with return appointments, login calendar with a reset,
+season with an expiry date, artificial waiting with a speed-up button,
+overflowing buffer.
 
-*Sozial:* erfundene Mitspieler, parasoziale Figur, ein Nachbar mit konstantem Vorsprung,
-Rangliste mit Gummiband.
+*Progress and ownership:* pre-stamped loyalty card, goal gradient in the bars,
+a catalogue with gaps, achievement list, a plant you name yourself (IKEA
+effect).
 
-*Aufmerksamkeit und Geld:* Premiumwährung, übertriebene Rückmeldung, blinkender
-Fenstertitel, endloser Verlauf ohne Stopp-Signal, künstliche Wartungsausfälle
-(Need-Frustration).
+*Social:* invented fellow players, a parasocial character, a neighbour with a
+constant lead, leaderboard on a rubber band.
 
-Jeder Zettel nennt seine Quelle, zeigt die echte Statistik des Spielers und bleibt im
-Archiv nachlesbar. Wo die Forschungslage schwach ist — Zeigarnik-Gedächtnisvorteil,
-66-Tage-Regel, Phantomvibrieren, parasozialer Kaufeffekt, Bildschirmzeit und
-Wohlbefinden — sagt der Zettel das ausdrücklich dazu.
+*Attention and money:* premium currency, exaggerated feedback, blinking window
+title, endless history with no stopping cue, artificial maintenance outages
+(need frustration).
 
-Erfundene Zahlen entstehen aus einem deterministischen Pseudozufall, damit das
-Glashaus-Panel sie nachrechnen statt nur behaupten kann — es sagt sogar vorher, was der
-nächste Zug am Automaten bringt, und nennt die tatsächliche Trefferquote, während der
-Geschenk-Button noch den Nennwert zeigt.
+Every leaflet names its source, shows the player's real statistics and stays
+readable in the archive. Where the evidence is thin — the Zeigarnik memory
+advantage, the 66-day rule, phantom vibration, the parasocial purchase effect,
+screen time and wellbeing — the leaflet says so explicitly.
 
-**Klarheit** ist die Meta-Währung fürs Verstehen. Man kauft damit keine Produktion,
-sondern schaltet Teile des Spiels ab — bis hin zum Glaskasten-Modus und zum Abspann.
+Invented numbers come from a deterministic pseudo-random generator, so the glass
+house panel can recompute them instead of merely asserting them. It even
+predicts what the next pull on the machine will yield, and names the actual hit
+rate while the gift button still displays the nominal one.
 
-## Sprache
+**Clarity** is the meta-currency for understanding. You do not buy production
+with it; you switch parts of the game off — up to glass-box mode and the closing
+credits.
 
-Das Spiel liegt vollständig auf Deutsch und Englisch vor — Oberfläche, alle 31
-Beipackzettel samt Quellen, Shop, Spiegel-Bericht, Meldungen und Fenstertitel.
-Die Startsprache richtet sich nach der Browsersprache, der Umschalter sitzt oben
-rechts, und die Wahl wird im Spielstand gespeichert. Zahlen- und Datumsformate
-wechseln mit (Dezimalkomma gegen Dezimalpunkt).
+## Language
 
-Technisch bleibt das deutsche Original die Vorlage: Das Objekt `EN` legt sich als
-Auflage darüber. Fehlt dort ein Eintrag, erscheint weiterhin der deutsche Text,
-statt dass eine Lücke entsteht.
+The game exists in full in German and English — interface, all 31 leaflets
+including sources, store, mirror report, messages and window title. The starting
+language follows the browser language, the switch sits at the top right, and the
+choice is stored in the save. Number and date formats change with it (decimal
+comma against decimal point).
 
-## Daten
+Technically the German original remains the template: the `EN` object is laid
+over it. Where an entry is missing there, the German text still appears instead
+of leaving a gap.
 
-Alles liegt ausschließlich im `localStorage` des Browsers. Es gibt keinen Server und
-keine Anfrage nach außen. Der Spiegel-Tab wertet diese lokalen Daten aus; „Spielstand
-löschen“ entfernt sie vollständig.
+## Data
 
-## Entwicklung und Test
+Everything lives exclusively in the browser's `localStorage`. There is no server
+and no request to the outside. The Mirror tab evaluates this local data;
+"delete save" removes it completely.
 
 `index.html?debug=1` blendet ein Dev-Panel ein: Zeitraffer ×60, Sprung um einen Tag,
 Ressourcen-Cheats und ein manueller Auslöser für jede der 31 Mechaniken. Ohne den
 Parameter ist davon nichts sichtbar.
 
-## Impressum
+## Development and testing
 
-`impressum.html` enthält die Angaben nach § 5 ECG / § 25 MedienG, im Aufbau wie auf
-lichtenberger.dev. Verlinkt ist die Seite aus dem Spiel-Footer und aus dem Artikel;
-im Container ist sie zusätzlich ohne Endung unter `/impressum` erreichbar. Der Link
-im Spiel ist relativ, damit er auch beim Öffnen per Doppelklick funktioniert.
+`index.html?debug=1` reveals a dev panel: time-lapse ×60, jump one day forward,
+resource cheats and a manual trigger for each of the seven mechanics. Without
+the parameter none of it is visible.
 
-## Container und Deployment
+## Legal notice
 
-Für den Betrieb auf einem Server liegt ein Container bei: nginx auf Alpine,
-darin nur `index.html`, das Impressum und der Artikel. Der Prozess läuft als
-Benutzer `nginx`
-auf Port 8080, das Dateisystem ist schreibgeschützt (`read_only`), nur `/tmp`
-ist beschreibbar, alle Capabilities sind entzogen.
+`impressum.html` carries the details required under § 5 ECG / § 25 MedienG, laid
+out as on lichtenberger.dev. It is linked from the game's bottom bar and from the
+article; in the container it is additionally reachable without an extension at
+`/impressum`. The link in the game is relative so that it also works when the
+file is opened by double-click.
 
-Die ausgelieferte Content-Security-Policy erlaubt `'unsafe-inline'` für Skript
-und Stil — beides steht ja in der Datei — sowie `data:` für das per Canvas
-gezeichnete Favicon, und sonst nichts. `connect-src 'none'` heißt: Kein `fetch`,
-kein XHR, kein WebSocket. Damit ist die Behauptung des Spiels, dass kein Byte
-das Gerät verlässt, nicht mehr nur eine Zusage im Footer, sondern eine Regel,
-die der Browser durchsetzt.
+## Container and deployment
 
-**Routing über Traefik.** `docker-compose.yml` veröffentlicht keinen Port,
-sondern hängt sich in das bestehende Traefik-Netz des Hosts und beschreibt sich
-über Labels. Ein Router bedient beide Domains gleichberechtigt, `www.` wird je
-Domain auf die nackte Adresse weitergeleitet, HSTS sitzt am TLS-Abschluss.
+For running on a server a container is included: nginx on Alpine, containing
+only `index.html`, the legal notice and the article. The process runs as user
+`nginx` on port 8080, the filesystem is read-only (`read_only`), only `/tmp` is
+writable, all capabilities are dropped.
 
-Zum Ausprobieren ohne Traefik genügt der nackte Container:
+The delivered Content-Security-Policy allows `'unsafe-inline'` for script and
+style — both are in the file, after all — plus `data:` for the favicon drawn via
+canvas, and nothing else. `connect-src 'none'` means: no `fetch`, no XHR, no
+WebSocket. That turns the game's claim that no byte leaves the device from a
+promise in the footer into a rule the browser enforces.
+
+**Routing via Traefik.** `docker-compose.yml` publishes no port; it joins the
+host's existing Traefik network and describes itself through labels. One router
+serves both domains equally, `www.` is redirected per domain to the bare
+address, HSTS sits at the TLS termination.
+
+To try it without Traefik the bare container is enough:
 
 ```sh
 docker build -t honest-idle-game .
 docker run --rm -p 8080:8080 honest-idle-game
-# http://localhost:8080  und  http://localhost:8080/healthz
+# http://localhost:8080  and  http://localhost:8080/healthz
 ```
 
-`/healthz` antwortet mit `ok` und wird auch vom `HEALTHCHECK` des Images
-benutzt.
+`/healthz` answers with `ok` and is also used by the image's `HEALTHCHECK`.
 
-## Auslieferung über GitHub Actions
+## Delivery via GitHub Actions
 
-Derselbe Host und dasselbe Traefik wie bei lichtenberger.dev.
+The same host and the same Traefik as lichtenberger.dev.
 
-`.github/workflows/deploy.yml` läuft bei jedem Push auf `main` und bei manuellem
-Auslösen:
+`.github/workflows/deploy.yml` runs on every push to `main` and on manual
+dispatch:
 
-1. **build** — baut das Abbild und legt es in GHCR ab
-   (`ghcr.io/d1gl3/the-honnest-idle-game`, Marken `latest` und `sha-<commit>`).
-   Dafür genügt der eingebaute `GITHUB_TOKEN`.
-2. **deploy** — kopiert `docker-compose.yml` per SSH auf den Host, meldet sich
-   dort an GHCR an, `docker compose pull`, `up -d`. Anschließend wird gewartet,
-   bis der Container den Zustand `healthy` meldet; bleibt er aus, schlägt der
-   Lauf fehl und zeigt die letzten Logzeilen.
+1. **build** — builds the image and puts it in GHCR
+   (`ghcr.io/d1gl3/the-honest-idle-game`, tags `latest` and `sha-<commit>`).
+   The built-in `GITHUB_TOKEN` is enough for that.
+2. **deploy** — copies `docker-compose.yml` to the host over SSH, logs in to
+   GHCR there, `docker compose pull`, `up -d`. It then waits until the container
+   reports `healthy`; if that does not happen the run fails and shows the last
+   log lines.
 
-Solange `DEPLOY_SSH_KEY` fehlt, wird der zweite Schritt sauber übersprungen
-statt rot zu scheitern — das Abbild landet trotzdem in GHCR.
+As long as `DEPLOY_SSH_KEY` is missing the second step is skipped cleanly
+instead of failing red — the image still lands in GHCR.
 
-`.github/workflows/ci.yml` läuft auf allen anderen Zweigen und in Pull Requests:
-Abbild bauen, Container starten, alle Pfade abklopfen (Spiel, Impressum, Artikel,
-Bilder, `/healthz`, 404), die Sicherheitskopfzeilen prüfen — darunter
-ausdrücklich `connect-src 'none'`, damit die Zusage des Spiels nicht
-unbemerkt aus der Auslieferung fällt — und nachsehen, dass der Prozess nicht als
-root läuft.
+`.github/workflows/ci.yml` runs on all other branches and in pull requests:
+build the image, start the container, check every path (game, legal notice,
+article, images, `/healthz`, 404), verify the security headers — explicitly
+including `connect-src 'none'`, so the game's promise cannot fall out of the
+delivery unnoticed — and confirm the process is not running as root.
 
-### Einmalige Einrichtung
+### One-time setup
 
-**1. DNS** — alle vier Namen auf den Host zeigen lassen:
+**1. DNS** — point all four names at the host:
 
 ```
 honest-idle-game.de.       A   217.154.81.233
@@ -147,69 +154,79 @@ honest-idle-game.com.      A   217.154.81.233
 www.honest-idle-game.com.  A   217.154.81.233
 ```
 
-**2. Host** — Verzeichnis für den Dienst anlegen, der Benutzer `deploy` und das
-Netz `traefik` existieren bereits von lichtenberger.dev:
+**2. Host** — create the directory for the service; the user `deploy` and the
+network `traefik` already exist from lichtenberger.dev:
 
 ```sh
-sudo -u deploy mkdir -p /home/deploy/the-honnest-idle-game
+sudo -u deploy mkdir -p /home/deploy/the-honest-idle-game
 ```
 
-**3. Secrets und Variablen** — unter *Settings → Secrets and variables →
-Actions*. Der vorhandene Deploy-Schlüssel kann weiterverwendet werden; er muss
-nur in diesem Repository noch einmal hinterlegt werden, denn Secrets gelten je
-Repository:
+The directory name has to match nothing — it ends up in `DEPLOY_PATH` and is
+needed nowhere else. On the existing host it is still called
+`the-honnest-idle-game`, from before the repository was renamed;
+[docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) explains how to move it safely, or
+why you can leave it alone.
 
-| Name              | Art      | Wert                                              |
-| ----------------- | -------- | ------------------------------------------------- |
-| `DEPLOY_SSH_KEY`  | Secret   | **privater** SSH-Schlüssel des Benutzers `deploy`  |
-| `DEPLOY_HOST`     | Variable | Adresse des Zielhosts                             |
-| `DEPLOY_USER`     | Variable | `deploy`                                          |
-| `DEPLOY_PATH`     | Variable | `/home/deploy/the-honnest-idle-game`              |
-| `DEPLOY_PORT`     | Variable *(oder Secret)* | *(optional)* SSH-Port, falls nicht 22 |
+**3. Secrets and variables** — under *Settings → Secrets and variables →
+Actions*. The existing deploy key can be reused; it merely has to be stored once
+more in this repository, because secrets apply per repository:
 
-Alles gilt **je Repository**. Fehlt eines der vier Pflichtfelder, überspringt der
-Workflow den Deploy mit einer Notiz, die den fehlenden Namen nennt — das Abbild
-landet trotzdem in GHCR. Läuft sshd auf dem Host nicht auf 22, muss `DEPLOY_PORT`
-hier eigens gesetzt werden, auch wenn ein anderes Repository denselben Host schon
-erfolgreich beliefert — sonst bricht `scp` mit `dial tcp …:22: i/o timeout` ab.
-Der Workflow prüft die Erreichbarkeit deshalb vorab und sagt es deutlich, statt in
-einen Zeitablauf zu laufen.
+| Name              | Kind                  | Value                                       |
+| ----------------- | --------------------- | ------------------------------------------- |
+| `DEPLOY_SSH_KEY`  | Secret                | **private** SSH key of the user `deploy`     |
+| `DEPLOY_HOST`     | Secret or variable    | address of the target host                  |
+| `DEPLOY_USER`     | Secret or variable    | `deploy`                                    |
+| `DEPLOY_PATH`     | Secret or variable    | `/home/deploy/the-honest-idle-game`         |
+| `DEPLOY_PORT`     | Secret or variable    | *(optional)* SSH port, if not 22            |
 
-Host, Benutzer und Pfad sind keine Geheimnisse — die A-Records der Domains
-verraten den Server ohnehin. Sie stehen trotzdem in Variablen und nicht in der
-Datei, damit ein öffentliches Repository keine fertige Landkarte des Servers
-mitliefert und ein Fork nicht versehentlich gegen fremde Infrastruktur läuft.
+All of it applies **per repository**. If one of the four mandatory fields is
+missing, the workflow skips the deploy with a notice naming the missing one —
+the image still lands in GHCR. If sshd on the host is not on 22, `DEPLOY_PORT`
+has to be set here specifically, even if another repository already delivers to
+the same host successfully — otherwise `scp` aborts with
+`dial tcp …:22: i/o timeout`. The workflow therefore checks reachability up
+front and says so clearly instead of running into a timeout.
 
-> Das GHCR-Paket wird beim Deploy mit dem `GITHUB_TOKEN` des Laufs gezogen und
-> funktioniert deshalb auch, solange es privat ist.
+The four are read as `${{ secrets.X || vars.X }}`; a secret that is set wins. As
+a secret they are masked in the Actions logs, as a variable they stand there in
+clear text — and the logs of a public repository can be read by anyone. Which
+value belongs where, and why `DEPLOY_USER` should specifically **not** be a
+secret, is in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md).
 
-## Artikel
+Either way they are gone from the file, so that a public repository does not
+ship a finished map of the server and a fork does not accidentally run against
+someone else's infrastructure.
 
-`blog/the-honest-idle-game.html` beschreibt das Projekt aus
-medienpsychologischer Sicht: alle 31 Effekte kurz erklärt, der Faktencheck der
-Quellen und eine geprüfte Literaturliste.
+> The GHCR package is pulled during deploy with the run's `GITHUB_TOKEN` and
+> therefore works even while it is private.
 
-## Unterstützen
+## Article
+
+`blog/the-honest-idle-game.html` describes the project from a media-psychology
+perspective: all 31 effects explained briefly, the fact-check of the sources and
+a verified bibliography. It is in German.
+
+## Support
 
 <https://buymeacoffee.com/d1gl3>
 
-Freiwillig und folgenlos. Es gibt dafür keine Währung im Spiel, keinen Vorteil,
-kein Abzeichen und keine Erwähnung im Abspann — ein Spiel, das Monetarisierung
-seziert, sollte sie nicht durch die Hintertür einführen. Der Link im Spiel-Footer
-ist der einzige, der nach außen führt, und er ist bewusst leise gehalten: keine
-Grafik, kein Blinken, kein Einblenden nach der zehnten Minute.
+Voluntary and without consequence. There is no currency for it in the game, no
+advantage, no badge and no mention in the credits — a game that dissects
+monetisation should not introduce it through the back door. The link sits in the
+bottom bar next to the legal notice and the source code, deliberately quiet: no
+graphic, no blinking, no appearance after the tenth minute.
 
-Er ändert auch nichts an der Zusage des Spiels. Ein Link sendet nichts; erst der
-Klick öffnet eine neue Seite. `Referrer-Policy: no-referrer` sorgt dafür, dass
-buymeacoffee.com dabei nicht erfährt, woher der Besuch kam, und die CSP bleibt
-unangetastet — `connect-src 'none'` gilt weiterhin, es wird kein Abzeichen und
-kein Skript von dort nachgeladen.
+It also changes nothing about the game's promise. A link sends nothing; only the
+click opens a new page. `Referrer-Policy: no-referrer` ensures buymeacoffee.com
+does not learn where the visit came from, and the CSP stays untouched —
+`connect-src 'none'` still applies, no badge and no script is loaded from there.
 
-## Open Source
+## Open source
 
-Lizenz: [MIT](LICENSE). Regeln für Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md).
-Sicherheitsmeldungen: [SECURITY.md](SECURITY.md).
+Licence: [MIT](LICENSE). Rules for contributions:
+[CONTRIBUTING.md](CONTRIBUTING.md). Security reports:
+[SECURITY.md](SECURITY.md).
 
-Was im Repository eingestellt sein muss, damit die Öffnung gefahrlos ist, steht
-in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) — Sichtbarkeit, Standardzweig,
-Token-Rechte, Fork-Pull-Requests, Secret Scanning.
+What has to be configured in the repository for opening it to be safe is in
+[docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) — visibility, default branch, token
+permissions, fork pull requests, secret scanning. That document is in German.

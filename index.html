@@ -77,6 +77,10 @@
 
   --maxw:560px;
   --rail:268px;
+  /* Höhe der festen Linkleiste am unteren Rand. Alles, was sonst unten klebt
+     — Geschenk-Knopf, Meldungen, Dev-Schalter —, rechnet damit, statt eigene
+     Zahlen zu raten. */
+  --barh:34px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -185,7 +189,7 @@ nav#tabs button .dot{display:inline-block;width:7px;height:7px;border-radius:50%
   background:var(--m-rot);margin-left:5px;vertical-align:middle;
   box-shadow:0 0 8px rgba(255,90,103,.9)}
 
-main{padding-top:16px;padding-bottom:132px}
+main{padding-top:16px;padding-bottom:calc(132px + var(--barh))}
 section.tab{display:none}
 section.tab.on{display:block;animation:fadein .18s ease-out}
 @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -325,7 +329,7 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
 /* ---------- Das Geschenk ----------
    Der lauteste Gegenstand im Haus, und der unehrlichste. */
 #gift{
-  position:fixed;right:16px;bottom:22px;z-index:60;
+  position:fixed;right:16px;bottom:calc(22px + var(--barh));z-index:60;
   width:96px;height:96px;border-radius:50%;
   border:2px solid #ffe09a;
   background:radial-gradient(circle at 50% 32%,#ffe28f,var(--m-gold) 45%,#e07d10);
@@ -614,8 +618,26 @@ footer p{margin:0 0 4px}
    auseinandernimmt. */
 footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:2px 0 10px}
 
+/* ---------- Feste Linkleiste ganz unten ---------- */
+/* Impressum muss von jeder Seite aus erreichbar sein; Quelltext und Kaffeekasse
+   sitzen daneben. Bewusst schmal und in Dim-Farbe: Die Leiste soll dastehen,
+   nicht rufen. Über dem Geschenk-Knopf (60), unter Meldungen (90), Dialog (150)
+   und Abspann (200) — die dürfen sie verdecken. */
+#linkbar{position:fixed;left:0;right:0;bottom:0;z-index:70;
+  height:calc(var(--barh) + env(safe-area-inset-bottom));
+  padding:0 12px env(safe-area-inset-bottom);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:11.5px;line-height:1;
+  background:rgba(15,10,36,.92);border-top:1px solid var(--m-edge);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#linkbar a{display:inline-block;padding:6px 4px;color:var(--m-dim);text-decoration:none;
+  border-bottom:1px dotted transparent;white-space:nowrap}
+#linkbar a:hover{color:var(--m-fg);border-bottom-color:var(--m-fg)}
+#linkbar span{color:var(--m-edge-hell);user-select:none}
+@media (max-width:359px){ #linkbar{font-size:11px;gap:3px} }
+
 /* ---------- Meldungen ---------- */
-#toasts{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:90;
+#toasts{position:fixed;left:0;right:0;bottom:calc(22px + var(--barh) + env(safe-area-inset-bottom));z-index:90;
   display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;
   padding:0 124px 0 16px}
 .toast{background:linear-gradient(180deg,var(--m-panel-2),var(--m-panel));
@@ -645,13 +667,13 @@ footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:
 #abspann .btn.ghost{border-color:var(--d-rule);color:var(--d-dim)}
 
 /* ---------- Dev ---------- */
-#dev{display:none;position:fixed;left:8px;bottom:8px;z-index:120;background:#0a0812;
+#dev{display:none;position:fixed;left:8px;bottom:calc(8px + var(--barh));z-index:120;background:#0a0812;
   border:1px solid var(--m-gold);border-radius:10px;padding:9px;font-size:11px;max-width:230px}
 #dev.on{display:block}
 #dev button{border:1px solid var(--m-edge);border-radius:7px;padding:5px 7px;margin:2px 2px 0 0;
   font-size:11px;background:var(--m-panel)}
 #dev .hd{color:var(--m-gold);letter-spacing:.14em;text-transform:uppercase;font-size:10px;margin-bottom:4px}
-#devToggle{display:none;position:fixed;left:8px;bottom:8px;z-index:119;background:#0a0812;
+#devToggle{display:none;position:fixed;left:8px;bottom:calc(8px + var(--barh));z-index:119;background:#0a0812;
   border:1px solid var(--m-gold);color:var(--m-gold);border-radius:10px;padding:6px 10px;font-size:11px}
 #devToggle.on{display:block}
 
@@ -746,8 +768,9 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
     border-bottom-color:transparent;box-shadow:var(--glanz)}
   nav#tabs button .dot{float:right;margin:8px 0 0}
 
-  main{padding-top:32px;padding-bottom:60px}
-  #toasts{left:var(--rail);bottom:22px}
+  main{padding-top:32px;padding-bottom:calc(60px + var(--barh))}
+  #toasts{left:var(--rail);bottom:calc(22px + var(--barh))}
+  #linkbar{left:var(--rail)}
   body.glas{padding-top:0}
   body.glas #topbar{top:24px}
   body.glas main{padding-top:56px}
@@ -1026,15 +1049,22 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
     </div>
     <p data-i18n="nodata">Alle Daten bleiben in deinem Browser. Es gibt keinen Server.</p>
     <p><a id="wipeLink" data-i18n="wipe">Spielstand löschen</a></p>
-    <p><a href="impressum.html">Impressum</a> &middot;
-       <a href="https://github.com/d1gl3/the-honnest-idle-game" target="_blank" rel="noopener noreferrer external" data-i18n="src">Quelltext</a></p>
-    <p><a href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external" data-i18n="bmc">Einen Kaffee spendieren</a></p>
-    <p class="ext" data-i18n="bmc.note">Freiwillig und ohne Wirkung im Spiel: Es gibt dafür keine Währung, keinen
-    Vorteil und kein Abzeichen. Der Link führt nach außen — erst wenn du ihn anklickst, geht eine Anfrage
-    an buymeacoffee.com. Bis dahin bleibt es dabei, dass nichts dein Gerät verlässt.</p>
+    <p class="ext" data-i18n="bmc.note">Unten stehen drei Links, die aus dem Spiel hinausführen: Impressum,
+    Quelltext und Kaffeekasse. Die Kaffeekasse ist freiwillig und ohne Wirkung im Spiel — es gibt dafür keine
+    Währung, keinen Vorteil und kein Abzeichen. Ein Link sendet nichts; erst wenn du ihn anklickst, geht eine
+    Anfrage nach draußen. Bis dahin bleibt es dabei, dass nichts dein Gerät verlässt.</p>
   </footer>
 
 </div></main>
+
+<!-- Immer sichtbar, damit das Impressum von jeder Seite aus erreichbar ist. -->
+<nav id="linkbar" aria-label="Rechtliches und Quellen">
+  <a href="impressum.html" data-i18n="bar.imp">Impressum</a>
+  <span aria-hidden="true">&middot;</span>
+  <a href="https://github.com/d1gl3/the-honest-idle-game" target="_blank" rel="noopener noreferrer external" data-i18n="bar.src">Quelltext</a>
+  <span aria-hidden="true">&middot;</span>
+  <a href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external" data-i18n="bar.bmc">Kaffeekasse</a>
+</nav>
 
 <button id="gift"></button>
 <div id="toasts"></div>
@@ -3164,9 +3194,8 @@ ui:{
   'gh.hint':'Everything currently deciding things about you. Live from the game state.',
   'nodata':'All data stays in your browser. There is no server.',
   'wipe':'Delete save',
-  'src':'Source code',
-  'bmc':'Buy me a coffee',
-  'bmc.note':'Voluntary, and with no effect in the game: there is no currency for it, no advantage and no badge. The link leads outside — only when you click it does a request go to buymeacoffee.com. Until then it remains true that nothing leaves your device.',
+  'bar.imp':'Legal notice', 'bar.src':'Source', 'bar.bmc':'Coffee',
+  'bmc.note':'Three links at the bottom lead out of the game: legal notice, source code and the coffee tin. The coffee tin is voluntary and has no effect in the game — there is no currency for it, no advantage and no badge. A link sends nothing; only when you click it does a request go out. Until then it remains true that nothing leaves your device.',
   'ab.h':'You won by leaving.', 'ab.list':'Leaflets you read',
   'ab.wipe':'Delete the save and go', 'ab.stay':'Keep playing anyway',
   'dev.h':'Debug', 'dev.trigger':'Trigger mechanic'

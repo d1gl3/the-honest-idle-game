@@ -73,6 +73,10 @@ Everything lives exclusively in the browser's `localStorage`. There is no server
 and no request to the outside. The Mirror tab evaluates this local data;
 "delete save" removes it completely.
 
+`index.html?debug=1` blendet ein Dev-Panel ein: Zeitraffer ×60, Sprung um einen Tag,
+Ressourcen-Cheats und ein manueller Auslöser für jede der 31 Mechaniken. Ohne den
+Parameter ist davon nichts sichtbar.
+
 ## Development and testing
 
 `index.html?debug=1` reveals a dev panel: time-lapse ×60, jump one day forward,

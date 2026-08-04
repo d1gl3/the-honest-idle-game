@@ -45,6 +45,24 @@
   --m-gruen:#3ddc84;
   --m-rot:#ff5a67;
   --m-cyan:#4fd8ff;
+  /* Diese Töne standen bis eben als feste Hex-Werte in den Regeln und waren
+     damit für den Glaskasten unerreichbar — er schreibt Namen um, keine
+     Literale. Die Werte sind unverändert, nur benannt. */
+  --m-label:#9c8bd8;      /* Einheiten, Kosten, Kleinschrift */
+  --m-sub:#8d7cc9;        /* Unterzeile, ruhende Reiter */
+  --m-brand:#a394de;      /* Wortmarke, Pillen */
+  --m-zahl:#c9bbff;       /* hervorgehobene Zahlen */
+  --m-chip:#e4dcff;       /* Text auf dem Kopfzeilen-Chip */
+  --m-gold-hell:#ffe09a;  /* Kante auf goldenen Flächen */
+  --m-auf-gold:#4a2c00;   /* Schrift auf goldenen Flächen */
+  --m-tint:rgba(61,45,132,.5);
+  --m-tint-2:rgba(61,45,132,.45);
+  --m-cyan-lin:rgba(79,216,255,.5);
+  --m-kopf-a:#1d1348;     /* Kopfzeilen-Verlauf oben */
+  --m-kopf-b:#150e33;     /* Kopfzeilen-Verlauf unten */
+  --m-kopf-c:#120c2e;     /* Seitenleiste auf breiten Schirmen */
+  --m-idx-a:#4a3596;      /* Ziffernplakette am Generator */
+  --m-idx-b:#2e2168;
 
   /* --- Schicht 2: der Befund --- */
   --d-paper:#e9e7e1;
@@ -80,7 +98,7 @@
   /* Höhe der festen Linkleiste am unteren Rand. Alles, was sonst unten klebt
      — Geschenk-Knopf, Meldungen, Dev-Schalter —, rechnet damit, statt eigene
      Zahlen zu raten. */
-  --barh:34px;
+  --barh:46px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -122,7 +140,7 @@ nav#tabs button:focus-visible{outline-offset:-4px}
 /* ---------- Kopfzeile ---------- */
 #topbar{position:sticky;top:0;z-index:40;background:var(--m-bg)}
 header#hud{
-  background:linear-gradient(180deg,#1d1348,#150e33);
+  background:linear-gradient(180deg,var(--m-kopf-a),var(--m-kopf-b));
   border-bottom:1px solid var(--m-edge);
   box-shadow:0 4px 20px rgba(0,0,0,.45)
 }
@@ -130,10 +148,10 @@ header#hud{
 .brandtext{min-width:0}
 .lang{flex:0 0 auto;min-height:40px;padding:0 14px;border:1px solid var(--m-edge-hell);
   border-radius:999px;background:linear-gradient(180deg,var(--m-panel-2),var(--m-panel));
-  box-shadow:var(--glanz);color:#e4dcff;font-size:11.5px;letter-spacing:.14em;font-weight:800}
+  box-shadow:var(--glanz);color:var(--m-chip);font-size:11.5px;letter-spacing:.14em;font-weight:800}
 .lang:hover{border-color:var(--m-gold);color:#fff}
-.brand h1{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#a394de;font-weight:800}
-.brand .sub{font-size:12px;color:#8d7cc9;margin-top:3px}
+.brand h1{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--m-brand);font-weight:800}
+.brand .sub{font-size:12px;color:var(--m-sub);margin-top:3px}
 
 /* Der Zähler ist das größte Objekt der Seite. Nicht weil die Zahl wichtig
    wäre, sondern weil das Genre es so macht. */
@@ -145,7 +163,7 @@ header#hud{
   -webkit-background-clip:text;background-clip:text;color:transparent;
   text-shadow:0 2px 14px rgba(140,110,255,.35)
 }
-.counter .unit{font-size:11px;color:#9c8bd8;margin-left:9px;font-weight:800;
+.counter .unit{font-size:11px;color:var(--m-label);margin-left:9px;font-weight:800;
   letter-spacing:.18em;text-transform:uppercase}
 .counter .rate{font-size:13.5px;color:var(--m-cyan);font-weight:700;
   font-variant-numeric:tabular-nums;margin-top:5px}
@@ -153,8 +171,8 @@ header#hud{
 .counter .ratesub:empty{display:none}
 
 .metaline{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;padding:12px 0 0;
-  letter-spacing:.12em;text-transform:uppercase;color:#9c8bd8;font-weight:700}
-.metaline>div{background:rgba(61,45,132,.5);border:1px solid var(--m-edge);
+  letter-spacing:.12em;text-transform:uppercase;color:var(--m-label);font-weight:700}
+.metaline>div{background:var(--m-tint);border:1px solid var(--m-edge);
   border-radius:999px;padding:5px 11px;display:flex;align-items:baseline;gap:6px}
 .metaline b{color:var(--m-gold);font-weight:800;font-variant-numeric:tabular-nums;
   letter-spacing:0;text-transform:none;font-size:12.5px}
@@ -167,7 +185,7 @@ header#hud{
    Ist die Leiste voll, besteht die Anzeige nur noch aus Papier. */
 .shutdown{padding:12px 0 13px}
 .sdhead{display:flex;justify-content:space-between;align-items:baseline;
-  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9c8bd8;
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--m-label);
   font-weight:700;margin-bottom:7px}
 .sdhead span:last-child{font-family:var(--f-mono);letter-spacing:.04em;color:var(--d-paper);font-size:11.5px}
 .sdbar{display:flex;gap:2px;height:9px}
@@ -179,12 +197,12 @@ header#hud{
 nav#tabs{background:var(--m-bg);border-bottom:1px solid var(--m-edge)}
 nav#tabs .wrap{display:flex;gap:3px;padding:0 10px}
 nav#tabs button{
-  flex:1;min-height:46px;padding:12px 3px;font-size:12px;font-weight:700;color:#8d7cc9;
+  flex:1;min-height:46px;padding:12px 3px;font-size:12px;font-weight:700;color:var(--m-sub);
   white-space:nowrap;border-radius:11px 11px 0 0;
   border-bottom:3px solid transparent;transition:color .15s,border-color .15s,background .15s
 }
 nav#tabs button:hover{color:#d9cfff}
-nav#tabs button.on{color:#fff;border-bottom-color:var(--m-gold);background:rgba(61,45,132,.45)}
+nav#tabs button.on{color:#fff;border-bottom-color:var(--m-gold);background:var(--m-tint-2)}
 nav#tabs button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;
   background:var(--m-rot);margin-left:5px;vertical-align:middle;
   box-shadow:0 0 8px rgba(255,90,103,.9)}
@@ -208,7 +226,7 @@ section.tab.on{display:block;animation:fadein .18s ease-out}
 #clicker{
   width:100%;padding:23px 12px;border-radius:20px;
   background:linear-gradient(180deg,#ffd469,var(--m-gold) 42%,var(--m-gold-2));
-  border:1px solid #ffe09a;color:#3d2400;
+  border:1px solid var(--m-gold-hell);color:#3d2400;
   font-size:18px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
   text-shadow:0 1px 0 rgba(255,255,255,.45);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(122,77,6,.4),
@@ -219,7 +237,7 @@ section.tab.on{display:block;animation:fadein .18s ease-out}
 #clicker:active{transform:translateY(5px);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(122,77,6,.4),
              0 3px 0 #a35f08, 0 6px 14px rgba(0,0,0,.5)}
-#clicker .cval{display:block;font-size:12.5px;color:#4a2c00;font-weight:800;margin-top:5px;
+#clicker .cval{display:block;font-size:12.5px;color:var(--m-auf-gold);font-weight:800;margin-top:5px;
   letter-spacing:.02em;text-transform:none;font-variant-numeric:tabular-nums}
 /* Der Schimmer, der über Angebote wandert. */
 #clicker::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:-50%;
@@ -262,18 +280,18 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
 .genrow.poor{opacity:.62}
 .genrow.locked{opacity:.4;filter:grayscale(.7)}
 .genrow .idx{width:34px;height:34px;flex:0 0 34px;border-radius:11px;
-  background:linear-gradient(180deg,#4a3596,#2e2168);border:1px solid var(--m-edge-hell);
+  background:linear-gradient(180deg,var(--m-idx-a),var(--m-idx-b));border:1px solid var(--m-edge-hell);
   box-shadow:var(--glanz);display:flex;align-items:center;justify-content:center;
-  font-size:14px;font-weight:800;color:#c9bbff;font-variant-numeric:tabular-nums}
+  font-size:14px;font-weight:800;color:var(--m-zahl);font-variant-numeric:tabular-nums}
 .genrow.afford .idx{background:linear-gradient(180deg,#ffd469,var(--m-gold-2));
-  border-color:#ffe09a;color:#4a2c00}
+  border-color:var(--m-gold-hell);color:var(--m-auf-gold)}
 .genrow .mid{flex:1;min-width:0}
 .genrow .nm{font-size:15.5px;font-weight:700}
 .genrow .ds{font-size:12px;color:var(--m-dim)}
 .genrow .rt{display:block;font-size:11.5px;color:var(--m-cyan);font-weight:700;
   font-variant-numeric:tabular-nums;margin-top:2px}
 .genrow .right{text-align:right;flex:0 0 auto}
-.genrow .cost{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:#9c8bd8}
+.genrow .cost{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--m-label)}
 .genrow.afford .cost{color:var(--m-gold)}
 .genrow .own{font-size:11.5px;color:var(--m-dim);font-variant-numeric:tabular-nums;margin-top:2px}
 .genrow.bought::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -282,10 +300,10 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
 @keyframes flash{to{opacity:0}}
 .buyrow{display:flex;gap:7px;margin-bottom:11px}
 .buyrow button{flex:1;min-height:42px;padding:9px;font-size:12.5px;font-weight:700;
-  border:1px solid var(--m-edge);border-radius:999px;color:#a394de;
+  border:1px solid var(--m-edge);border-radius:999px;color:var(--m-brand);
   background:linear-gradient(180deg,var(--m-panel-2),var(--m-panel));box-shadow:var(--glanz)}
 .buyrow button:hover{color:#d9cfff}
-.buyrow button.on{color:#4a2c00;border-color:#ffe09a;
+.buyrow button.on{color:var(--m-auf-gold);border-color:var(--m-gold-hell);
   background:linear-gradient(180deg,#ffd469,var(--m-gold-2));text-shadow:0 1px 0 rgba(255,255,255,.4)}
 
 /* ---------- Knöpfe ---------- */
@@ -294,7 +312,7 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
   box-shadow:var(--glanz);font-size:14px;font-weight:700;text-align:center;color:var(--fg);
   transition:border-color .15s,filter .15s}
 .btn:hover:not(:disabled){filter:brightness(1.14)}
-.btn.primary{border-color:#ffe09a;color:#3d2400;text-shadow:0 1px 0 rgba(255,255,255,.4);
+.btn.primary{border-color:var(--m-gold-hell);color:#3d2400;text-shadow:0 1px 0 rgba(255,255,255,.4);
   background:linear-gradient(180deg,#ffd469,var(--m-gold) 45%,var(--m-gold-2));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 0 #a35f08,0 10px 20px rgba(0,0,0,.4)}
 .btn.primary:active:not(:disabled){transform:translateY(3px);
@@ -331,9 +349,9 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
 #gift{
   position:fixed;right:16px;bottom:calc(22px + var(--barh));z-index:60;
   width:96px;height:96px;border-radius:50%;
-  border:2px solid #ffe09a;
+  border:2px solid var(--m-gold-hell);
   background:radial-gradient(circle at 50% 32%,#ffe28f,var(--m-gold) 45%,#e07d10);
-  color:#4a2c00;font-size:12.5px;font-weight:800;line-height:1.2;text-transform:uppercase;
+  color:var(--m-auf-gold);font-size:12.5px;font-weight:800;line-height:1.2;text-transform:uppercase;
   letter-spacing:.04em;text-shadow:0 1px 0 rgba(255,255,255,.45);
   display:none;align-items:center;justify-content:center;text-align:center;flex-direction:column;
   box-shadow:0 10px 30px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.55);
@@ -344,7 +362,7 @@ body.glas #clickdock{background:var(--m-bg);box-shadow:none}
     inset 0 3px 0 rgba(255,255,255,.55),0 0 0 0 rgba(255,194,61,.55)}
   50%{transform:scale(1.08);box-shadow:0 10px 30px rgba(0,0,0,.55),
     inset 0 3px 0 rgba(255,255,255,.55),0 0 0 18px rgba(255,194,61,0)}}
-#gift .pct{display:block;font-size:11px;font-weight:700;color:#4a2c00;margin-top:3px;
+#gift .pct{display:block;font-size:11px;font-weight:700;color:var(--m-auf-gold);margin-top:3px;
   text-transform:none;letter-spacing:0}
 
 /* ---------- Zeilen (Laden) ---------- */
@@ -415,7 +433,7 @@ button.item:hover{filter:brightness(1.12);border-color:var(--edge-hart)}
 .stamps i{aspect-ratio:1;border:1px solid var(--m-edge);border-radius:50%;display:block;
   background:rgba(0,0,0,.25)}
 .stamps i.on{background:radial-gradient(circle at 50% 35%,#6ff0a8,var(--m-gruen));border-color:#6ff0a8}
-.stamps i.free{background:radial-gradient(circle at 50% 35%,#ffd469,var(--m-gold-2));border-color:#ffe09a}
+.stamps i.free{background:radial-gradient(circle at 50% 35%,#ffd469,var(--m-gold-2));border-color:var(--m-gold-hell)}
 .tiers{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:11px 0}
 .tiers span{height:9px;border-radius:999px;background:rgba(0,0,0,.4);display:block}
 .tiers span.done{background:linear-gradient(180deg,#6ff0a8,var(--m-gruen))}
@@ -428,7 +446,7 @@ button.item:hover{filter:brightness(1.12);border-color:var(--edge-hart)}
   background:rgba(0,0,0,.22)}
 .badges .bg.has{border-color:var(--m-edge-hell);color:#fff;
   background:linear-gradient(180deg,var(--m-panel-2),var(--m-panel));box-shadow:var(--glanz)}
-.badges .bg.rare{border-color:#ffe09a;color:#3d2400;
+.badges .bg.rare{border-color:var(--m-gold-hell);color:#3d2400;
   background:linear-gradient(180deg,#ffd469,var(--m-gold-2));font-weight:800}
 .badges .bg.empty{opacity:.4}
 .badges .bg .n{display:block;font-size:11px;font-weight:800;margin-top:2px;opacity:.8}
@@ -610,7 +628,7 @@ table.gh tr.grp td{color:#fff;font-weight:800;background:rgba(0,0,0,.3);text-ali
 footer{border-top:1px solid var(--m-edge);margin-top:28px;padding:18px 0 30px;
   font-size:12.5px;color:var(--m-dim)}
 footer a{display:inline-block;padding:7px 0;color:var(--m-cyan);text-decoration:none;cursor:pointer;
-  border-bottom:1px dotted rgba(79,216,255,.5)}
+  border-bottom:1px dotted var(--m-cyan-lin)}
 footer a:hover{color:#fff;border-bottom-color:#fff}
 footer p{margin:0 0 4px}
 /* Der Hinweis zum einzigen Link, der nach außen führt. Bewusst leise: eine
@@ -628,13 +646,39 @@ footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:
   padding:0 12px env(safe-area-inset-bottom);
   display:flex;align-items:center;justify-content:center;gap:6px;
   font-size:11.5px;line-height:1;
-  background:rgba(15,10,36,.92);border-top:1px solid var(--m-edge);
+  background:var(--m-bg);
+  background:color-mix(in srgb, var(--m-bg) 92%, transparent);
+  border-top:1px solid var(--m-edge);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #linkbar a{display:inline-block;padding:6px 4px;color:var(--m-dim);text-decoration:none;
   border-bottom:1px dotted transparent;white-space:nowrap}
 #linkbar a:hover{color:var(--m-fg);border-bottom-color:var(--m-fg)}
 #linkbar span{color:var(--m-edge-hell);user-select:none}
-@media (max-width:359px){ #linkbar{font-size:11px;gap:3px} }
+
+/* Der Buy-Me-a-Coffee-Knopf, nachgebaut statt eingebunden. Das offizielle
+   Skript liegt auf cdnjs.buymeacoffee.com und wird von der eigenen CSP
+   erschossen (script-src erlaubt nur 'unsafe-inline'); es lüde außerdem bei
+   jedem Seitenaufruf, also lange vor jedem Klick. Dieselben Werte wie im
+   Einbettungscode: #FFDD00, schwarze Schrift und Kontur, weiße Tasse.
+   „Cookie“ ist eine Google-Schrift und wird deshalb nur genommen, wenn sie
+   ohnehin auf dem Gerät liegt; sonst eine Schreibschrift des Systems. */
+#linkbar a#bmc{display:inline-flex;align-items:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:6px;
+  background:#FFDD00;color:#000;border:1px solid #000;
+  font-family:"Cookie","Segoe Script","Brush Script MT",cursive;
+  font-size:17px;line-height:1;white-space:nowrap;text-decoration:none}
+#linkbar a#bmc{border-bottom:none;padding:0 11px}
+#linkbar a#bmc:hover{filter:brightness(1.06);border-bottom:none}
+#bmc svg{flex:0 0 auto;display:block}
+#bmc span{line-height:1;display:block}
+/* Im Glaskasten wird auch die Spendenbitte unbunt. Sie wäre sonst der einzige
+   Farbfleck im ganzen Bild — ausgerechnet die Stelle, an der es um Geld geht. */
+body.glas #linkbar a#bmc{background:var(--d-paper);border-color:var(--d-ink);color:var(--d-ink)}
+body.glas #bmc .tasse{fill:#fff}
+@media (max-width:359px){
+  #linkbar{font-size:11px;gap:3px}
+  #linkbar a#bmc{font-size:15px;height:27px;padding:0 8px;gap:4px}
+}
 
 /* ---------- Meldungen ---------- */
 #toasts{position:fixed;left:0;right:0;bottom:calc(22px + var(--barh) + env(safe-area-inset-bottom));z-index:90;
@@ -691,12 +735,27 @@ footer p.ext{max-width:56ch;font-size:11.5px;line-height:1.55;opacity:.7;margin:
 body.glas #ribbon{display:block}
 body.glas{padding-top:24px}
 body.glas #topbar{top:24px}
+/* Der Glaskasten nimmt die Farbe heraus, nicht nur das Leuchten. Die Grautöne
+   sind neutral gemischt — kein Blau- und kein Lilastich mehr, der sich als
+   „unbunt“ ausgibt. Cyan und Grün gehen ganz, Rot behält einen Hauch Wärme:
+   Eine Warnung, die aussieht wie eine Beschriftung, ist keine mehr. */
 body.glas{
-  --m-bg:#12111a;--m-bg-2:#1a1922;--m-panel:#1e1d28;--m-panel-2:#25242f;
-  --m-edge:#3a3947;--m-edge-hell:#4d4c5c;--m-dim:#9d9cae;
-  --m-gold:var(--d-paper);--m-gold-2:var(--d-paper-2);--m-cyan:#a9c9d4;--m-gruen:#a4bfa8;
+  --m-bg:#131313;--m-bg-2:#191919;--m-panel:#1e1e1e;--m-panel-2:#242424;
+  --m-edge:#383838;--m-edge-hell:#4a4a4a;--m-dim:#a0a0a0;
+  --m-gold:var(--d-paper);--m-gold-2:var(--d-paper-2);
+  --m-cyan:#c4c4c4;--m-gruen:#b6b6b6;--m-rot:#c9bcbc;
+  --m-label:#8f8f8f;--m-sub:#828282;--m-brand:#9a9a9a;
+  --m-zahl:#d6d6d6;--m-chip:#e0e0e0;
+  --m-gold-hell:var(--d-paper);--m-auf-gold:var(--d-ink);
+  --m-tint:rgba(56,56,56,.5);--m-tint-2:rgba(56,56,56,.45);
+  --m-cyan-lin:rgba(196,196,196,.5);
+  --m-kopf-a:#1a1a1a;--m-kopf-b:#151515;--m-kopf-c:#131313;
+  --m-idx-a:#3a3a3a;--m-idx-b:#2a2a2a;
+  --d-rot:#4a4142;
   background-image:none
 }
+/* Auch das Dev-Panel, damit der Glaskasten im Test aussieht wie im Spiel. */
+body.glas #dev,body.glas #devToggle{background:#141414;border-color:var(--m-edge)}
 body.glas .card,body.glas .genrow,body.glas .item,body.glas .banner,body.glas .toast,
 body.glas #clicker,body.glas .btn,body.glas .buyrow button,body.glas #gift,
 body.glas .badges .bg,body.glas .calgrid .cell{
@@ -750,7 +809,7 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
   body{padding-left:var(--rail)}
   #topbar{position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:40;
     display:flex;flex-direction:column;overflow-y:auto;
-    background:linear-gradient(180deg,#1d1348,#120c2e);border-right:1px solid var(--m-edge)}
+    background:linear-gradient(180deg,var(--m-kopf-a),var(--m-kopf-c));border-right:1px solid var(--m-edge)}
   #topbar .wrap{max-width:none;padding:0 20px}
   header#hud{background:none;border-bottom:1px solid var(--m-edge);padding-bottom:4px;box-shadow:none}
   .brand{padding-top:20px;flex-direction:column;align-items:flex-start;gap:14px}
@@ -1063,7 +1122,16 @@ body.calm .verdresult.win,body.calm .funkbal b,body.calm .counter .big{text-shad
   <span aria-hidden="true">&middot;</span>
   <a href="https://github.com/d1gl3/the-honest-idle-game" target="_blank" rel="noopener noreferrer external" data-i18n="bar.src">Quelltext</a>
   <span aria-hidden="true">&middot;</span>
-  <a href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external" data-i18n="bar.bmc">Kaffeekasse</a>
+  <a id="bmc" href="https://buymeacoffee.com/d1gl3" target="_blank" rel="noopener noreferrer external">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path class="tasse" d="M4.2 8.4h11.1v6.4a4.2 4.2 0 0 1-4.2 4.2H8.4a4.2 4.2 0 0 1-4.2-4.2V8.4Z"
+            fill="#ffffff" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M15.3 10.1h1.9a2.4 2.4 0 0 1 0 4.8h-1.9"
+            fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M3.1 21.3h13.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M8 5.4V3.2M11.8 5.4V2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg><span data-i18n="bar.bmc">Buy me a coffee</span>
+  </a>
 </nav>
 
 <button id="gift"></button>
@@ -3194,7 +3262,9 @@ ui:{
   'gh.hint':'Everything currently deciding things about you. Live from the game state.',
   'nodata':'All data stays in your browser. There is no server.',
   'wipe':'Delete save',
-  'bar.imp':'Legal notice', 'bar.src':'Source', 'bar.bmc':'Coffee',
+  'bar.imp':'Legal notice', 'bar.src':'Source',
+  // Markenname, bleibt in beiden Sprachen stehen.
+  'bar.bmc':'Buy me a coffee',
   'bmc.note':'Three links at the bottom lead out of the game: legal notice, source code and the coffee tin. The coffee tin is voluntary and has no effect in the game — there is no currency for it, no advantage and no badge. A link sends nothing; only when you click it does a request go out. Until then it remains true that nothing leaves your device.',
   'ab.h':'You won by leaving.', 'ab.list':'Leaflets you read',
   'ab.wipe':'Delete the save and go', 'ab.stay':'Keep playing anyway',

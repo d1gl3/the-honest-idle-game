@@ -1,15 +1,25 @@
 # The Honest Idle Game — statische Auslieferung, kein Build-Schritt.
 # Das Spiel ist eine einzelne HTML-Datei ohne Abhängigkeiten; das Abbild
 # enthält deshalb nichts außer nginx und den Dateien.
-FROM nginx:1.30-alpine
+#
+# Die -slim-Variante: nginx ohne die Zusatzmodule (XSLT, Bildfilter, njs …), die
+# ein statisches Spiel nie lädt. Weniger Pakete heißt weniger Scanner-Funde;
+# libxml2 etwa kommt nur mit dem XSLT-Modul ins Abbild.
+FROM nginx:1.30-alpine-slim
 
 LABEL org.opencontainers.image.title="The Honest Idle Game" \
       org.opencontainers.image.description="Ein Idle-Game, das seine eigenen Manipulationsmechaniken offenlegt, während sie wirken." \
       org.opencontainers.image.source="https://github.com/d1gl3/the-honest-idle-game" \
       org.opencontainers.image.licenses="MIT"
 
+# Alpine-Sicherheitsupdates einspielen, die schon veröffentlicht sind, aber noch
+# nicht im Basisabbild stecken: Das nginx-Abbild wird seltener neu gebaut als
+# Alpine Fixes ausliefert, und ohne diese Zeile schlägt der Trivy-Scan wegen
+# längst behobener Lücken Alarm. Der wöchentliche Neubau zieht so jedes Mal den
+# aktuellen Stand.
 # Die mitgelieferte Beispielkonfiguration wird nicht eingebunden und entfällt.
-RUN rm -f /etc/nginx/conf.d/default.conf
+RUN apk upgrade --no-cache \
+ && rm -f /etc/nginx/conf.d/default.conf
 
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY index.html        /usr/share/nginx/html/index.html

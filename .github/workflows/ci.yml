@@ -1,7 +1,7 @@
 name: CI
 
 # Auf Zweigen und in Pull Requests wird das Abbild gebaut und ausprobiert,
-# damit Fehler nicht erst beim Deploy auf main auffallen. Nichts wird
+# damit Fehler nicht erst beim Veröffentlichen auf main auffallen. Nichts wird
 # veröffentlicht.
 on:
   pull_request:

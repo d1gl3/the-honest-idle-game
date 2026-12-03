@@ -17,8 +17,14 @@ LABEL org.opencontainers.image.title="The Honest Idle Game" \
 # Alpine Fixes ausliefert, und ohne diese Zeile schlägt der Trivy-Scan wegen
 # längst behobener Lücken Alarm. Der wöchentliche Neubau zieht so jedes Mal den
 # aktuellen Stand.
+#
+# --ignore nginx ist tragend: Ein bloßes `apk upgrade` tauscht den nginx-Build von
+# nginx.org gegen Alpines eigenes nginx-Paket — anderes Präfix (/var/lib/nginx),
+# andere Einbindung von conf.d. Die Prüfung danach lässt dann den Build
+# scheitern statt den Betrieb.
 # Die mitgelieferte Beispielkonfiguration wird nicht eingebunden und entfällt.
-RUN apk upgrade --no-cache \
+RUN apk upgrade --no-cache --ignore nginx \
+ && nginx -V 2>&1 | grep -q -- '--prefix=/etc/nginx ' \
  && rm -f /etc/nginx/conf.d/default.conf
 
 COPY docker/nginx.conf /etc/nginx/nginx.conf

@@ -18,7 +18,7 @@ on:
     branches: [main]
   workflow_dispatch:
   # Wöchentlich neu bauen, auch wenn sich am Spiel nichts geändert hat. Die
-  # Laufzeitbasis ist ein wandernder Tag (nginx:1.30-alpine); nur durch einen
+  # Laufzeitbasis ist ein wandernder Tag (nginx:1.30-alpine-slim); nur durch einen
   # Neubau kommen Alpine-Sicherheitsupdates überhaupt ins Abbild. Seit August
   # 2026 unangetastet auf nginx:1.27-alpine, hatte es 3 CRITICAL- und 77
   # HIGH-Meldungen gesammelt.

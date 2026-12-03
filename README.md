@@ -121,84 +121,33 @@ docker run --rm -p 8080:8080 honest-idle-game
 
 ## Delivery via GitHub Actions
 
-The same host and the same Traefik as lichtenberger.dev.
+`.github/workflows/publish.yml` runs on every push to `main`, on manual dispatch
+and weekly on a schedule. It only builds the image, publishes it to GHCR
+(`ghcr.io/d1gl3/the-honest-idle-game`) and scans it with Trivy for fixable
+CRITICAL/HIGH vulnerabilities. Every run gets a tag of its own that is never
+overwritten:
 
-`.github/workflows/deploy.yml` runs on every push to `main` and on manual
-dispatch:
+| Trigger              | Tag                          |
+| -------------------- | ---------------------------- |
+| push to `main`       | `sha-<commit>`               |
+| schedule or manual   | `rebuild-<UTC timestamp>`    |
 
-1. **build** — builds the image and puts it in GHCR
-   (`ghcr.io/d1gl3/the-honest-idle-game`, tags `latest` and `sha-<commit>`).
-   The built-in `GITHUB_TOKEN` is enough for that.
-2. **deploy** — copies `docker-compose.yml` to the host over SSH, logs in to
-   GHCR there, `docker compose pull`, `up -d`. It then waits until the container
-   reports `healthy`; if that does not happen the run fails and shows the last
-   log lines.
+The weekly rebuild is how Alpine security patches reach the image even when
+the game itself has not changed. `latest` is still pushed for convenience, but
+nothing in production uses it.
 
-As long as `DEPLOY_SSH_KEY` is missing the second step is skipped cleanly
-instead of failing red — the image still lands in GHCR.
+**Deployment is not in this repository.** Which tag runs on the server is
+pinned in a separate Ansible repository; going live means changing that pin.
+There is no SSH key, no host address and no `DEPLOY_*` secret here any more,
+so a fork cannot accidentally run against someone else's infrastructure and
+the public logs reveal nothing about the server. `docker-compose.yml` stays as
+an example of how to run the container behind Traefik.
 
 `.github/workflows/ci.yml` runs on all other branches and in pull requests:
 build the image, start the container, check every path (game, legal notice,
 article, images, `/healthz`, 404), verify the security headers — explicitly
 including `connect-src 'none'`, so the game's promise cannot fall out of the
 delivery unnoticed — and confirm the process is not running as root.
-
-### One-time setup
-
-**1. DNS** — point all four names at the host:
-
-```
-honest-idle-game.de.       A   217.154.81.233
-www.honest-idle-game.de.   A   217.154.81.233
-honest-idle-game.com.      A   217.154.81.233
-www.honest-idle-game.com.  A   217.154.81.233
-```
-
-**2. Host** — create the directory for the service; the user `deploy` and the
-network `traefik` already exist from lichtenberger.dev:
-
-```sh
-sudo -u deploy mkdir -p /home/deploy/the-honest-idle-game
-```
-
-The directory name has to match nothing — it ends up in `DEPLOY_PATH` and is
-needed nowhere else. On the existing host it is still called
-`the-honnest-idle-game`, from before the repository was renamed;
-[docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) explains how to move it safely, or
-why you can leave it alone.
-
-**3. Secrets and variables** — under *Settings → Secrets and variables →
-Actions*. The existing deploy key can be reused; it merely has to be stored once
-more in this repository, because secrets apply per repository:
-
-| Name              | Kind                  | Value                                       |
-| ----------------- | --------------------- | ------------------------------------------- |
-| `DEPLOY_SSH_KEY`  | Secret                | **private** SSH key of the user `deploy`     |
-| `DEPLOY_HOST`     | Secret or variable    | address of the target host                  |
-| `DEPLOY_USER`     | Secret or variable    | `deploy`                                    |
-| `DEPLOY_PATH`     | Secret or variable    | `/home/deploy/the-honest-idle-game`         |
-| `DEPLOY_PORT`     | Secret or variable    | *(optional)* SSH port, if not 22            |
-
-All of it applies **per repository**. If one of the four mandatory fields is
-missing, the workflow skips the deploy with a notice naming the missing one —
-the image still lands in GHCR. If sshd on the host is not on 22, `DEPLOY_PORT`
-has to be set here specifically, even if another repository already delivers to
-the same host successfully — otherwise `scp` aborts with
-`dial tcp …:22: i/o timeout`. The workflow therefore checks reachability up
-front and says so clearly instead of running into a timeout.
-
-The four are read as `${{ secrets.X || vars.X }}`; a secret that is set wins. As
-a secret they are masked in the Actions logs, as a variable they stand there in
-clear text — and the logs of a public repository can be read by anyone. Which
-value belongs where, and why `DEPLOY_USER` should specifically **not** be a
-secret, is in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md).
-
-Either way they are gone from the file, so that a public repository does not
-ship a finished map of the server and a fork does not accidentally run against
-someone else's infrastructure.
-
-> The GHCR package is pulled during deploy with the run's `GITHUB_TOKEN` and
-> therefore works even while it is private.
 
 ## Article
 

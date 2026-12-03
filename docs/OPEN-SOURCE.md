@@ -14,83 +14,17 @@ Sichtbarkeit, alles ab 5 danach oder direkt im Anschluss.
 Der Standardzweig steht derzeit auf `claude/skinner-idle-game-0f1kej`. Das ist
 der Zweig, den GitHub jedem Besucher zuerst zeigt, gegen den Pull Requests
 standardmäßig gehen und den `git clone` auscheckt. Solange er falsch steht,
-sieht ein Fremder nicht den Stand, der auch ausgeliefert wird — und `deploy.yml`
+sieht ein Fremder nicht den Stand, der auch ausgeliefert wird — und `publish.yml`
 läuft ohnehin nur auf `main`.
 
-### 2. Deploy-Werte hinterlegen
+### 2. Deploy-Werte hinterlegen — entfällt
 
-*Settings → Secrets and variables → Actions*
-
-`deploy.yml` liest Host, Benutzer, Pfad und Port nicht mehr aus der Datei,
-sondern aus den Repository-Einstellungen. Sie müssen einmal gesetzt werden,
-sonst überspringt der Workflow den Deploy (mit einer Notiz, die den fehlenden
-Namen nennt):
-
-| Name             | Reiter                    | Wert                                  |
-| ---------------- | ------------------------- | ------------------------------------- |
-| `DEPLOY_HOST`    | Secrets **oder** Variables | `217.154.81.233`                      |
-| `DEPLOY_USER`    | Secrets **oder** Variables | `deploy`                              |
-| `DEPLOY_PATH`    | Secrets **oder** Variables | `/home/deploy/the-honest-idle-game`  |
-| `DEPLOY_PORT`    | Secrets **oder** Variables | *(nur falls sshd nicht auf 22 läuft)* |
-| `DEPLOY_SSH_KEY` | Secrets                   | privater SSH-Schlüssel von `deploy`   |
-
-> **Achtung nach der Umbenennung des Repositories.** `DEPLOY_PATH` ist ein
-> Verzeichnis auf dem Server, kein Verweis auf GitHub — es wird nicht
-> mitumbenannt. Auf dem Host liegt weiterhin
-> `/home/deploy/the-honnest-idle-game`, mit dem alten Doppel-n. Zwei Wege:
->
-> * **Nichts tun** und `DEPLOY_PATH` auf den alten Pfad setzen. Der
->   Verzeichnisname muss zu nichts passen; der Deploy läuft unverändert weiter.
-> * **Mitziehen**, dann aber in dieser Reihenfolge:
->
->   ```sh
->   cd /home/deploy/the-honnest-idle-game
->   docker compose down                     # zuerst! siehe unten
->   cd /home/deploy
->   mv the-honnest-idle-game the-honest-idle-game
->   ```
->
->   Das `down` ist nicht optional. Compose leitet den Projektnamen aus dem
->   Verzeichnisnamen ab. Wird nur umbenannt, hält Compose den laufenden Stapel
->   für ein fremdes Projekt und scheitert beim nächsten `up -d` daran, dass der
->   Name `honest-idle-game` schon vergeben ist — der Container selbst heißt
->   wegen `container_name` unverändert so.
-
-> **Das GHCR-Abbild braucht kein Zutun.** `deploy.yml` bildet den Namen aus
-> `${{ github.repository }}`, folgt der Umbenennung also von selbst. Existiert
-> das Paket unter dem neuen Namen noch nicht, legt der `build`-Auftrag es beim
-> nächsten Push auf `main` an — und er läuft vor dem `deploy`-Auftrag, der es
-> zieht. Das alte Paket bleibt daneben liegen, bis es jemand löscht.
-
-### Secret oder Variable?
-
-Der Workflow nimmt für die ersten vier beides: `${{ secrets.X || vars.X }}`,
-ein gesetztes Secret gewinnt. Der Unterschied ist nicht, wer die Einstellungen
-sehen darf — in *Settings* kommt ohnehin nur, wer Schreibrechte hat, ein
-Beitragender aus dem Netz also nie. Der Unterschied liegt im **Protokoll**:
-
-* **Variablen** erscheinen in den Actions-Logs im Klartext. Die Logs eines
-  öffentlichen Repositories kann jeder lesen, auch ohne Konto.
-* **Secrets** werden dort zu `***` maskiert.
-
-Daraus folgt die Empfehlung je Wert:
-
-| Wert            | Empfehlung | Warum                                                     |
-| --------------- | ---------- | --------------------------------------------------------- |
-| `DEPLOY_PORT`   | **Secret** | Ein abweichender SSH-Port ist von außen nur durch Scannen zu finden. Genau das, was man nicht verschenkt. |
-| `DEPLOY_HOST`   | Variable   | Die A-Records von `honest-idle-game.de` nennen den Server ohnehin. Als Secret schadet er aber auch nicht. |
-| `DEPLOY_PATH`   | Variable   | Ein Pfad auf einer Maschine, auf die man ohne Schlüssel nicht kommt. |
-| `DEPLOY_USER`   | Variable   | **Nicht als Secret**, siehe unten.                         |
-
-> **Kurze, alltägliche Werte gehören nicht in Secrets.** Die Maskierung ersetzt
-> jedes Vorkommen der Zeichenkette im Protokoll. Wäre `deploy` ein Secret,
-> würde GitHub das Wort überall schwärzen — in Schrittnamen, in Pfaden, in der
-> Ausgabe von `docker compose`. Aus dem Protokoll würde ein Sternenfeld, in dem
-> kein Fehler mehr zu finden ist. Dasselbe gilt für einen Port wie `22`: eine
-> zweistellige Zahl kommt in Logs überall vor. Ein *abweichender* Port wie
-> `2222` ist unauffällig genug, um als Secret zu taugen — `22` selbst ist es
-> nicht, und muss es auch nicht sein, weil er die Vorgabe ist und ohnehin nicht
-> gesetzt wird.
+Früher las `deploy.yml` Host, Benutzer, Pfad und Port aus den
+Repository-Einstellungen und meldete sich mit einem privaten SSH-Schlüssel aus
+den Secrets am Server an. Das Repository liefert inzwischen nicht mehr selbst
+aus: `publish.yml` baut und veröffentlicht nur das Abbild, und welche Marke
+läuft, steht in einem eigenen Ansible-Repository. Hier gehören deshalb **keine**
+`DEPLOY_*`-Secrets oder -Variablen mehr hin; vorhandene können gelöscht werden.
 
 Secrets werden Pull Requests **aus Forks** nicht mitgegeben — das ist der
 Schutz, auf dem der nächste Punkt aufbaut.
@@ -103,7 +37,7 @@ Schutz, auf dem der nächste Punkt aufbaut.
   „Read and write“).
 * **Allow GitHub Actions to create and approve pull requests** abwählen.
 
-`deploy.yml` fordert sich die Schreibrechte, die es braucht, selbst an
+`publish.yml` fordert sich die Schreibrechte, die es braucht, selbst an
 (`packages: write` im `build`-Job); `ci.yml` erklärt sich ausdrücklich als
 `contents: read`. Die großzügige Vorgabe wird also von keinem Workflow gebraucht
 und würde nur die Folgen eines eingeschleusten Schritts vergrößern.
@@ -194,8 +128,8 @@ Für öffentliche Repositories ist das alles kostenlos.
 
 *Paketseite → Package settings → Change visibility → Public*
 
-Das Abbild `ghcr.io/d1gl3/the-honest-idle-game` ist privat. Der Deploy zieht es
-mit dem `GITHUB_TOKEN` des Laufs und funktioniert deshalb weiter — aber niemand
+Das Abbild `ghcr.io/d1gl3/the-honest-idle-game` ist privat. Der Server zieht es
+mit eigenen GHCR-Zugangsdaten und funktioniert deshalb weiter — aber niemand
 sonst kann es ziehen. Wer nur spielen will, soll `docker run` benutzen können,
 ohne sich anzumelden.
 
@@ -212,18 +146,9 @@ ausbleibt: *Settings → General → Features → Sponsorships* einschalten.
 
 ## Nachlauf, wenn Zeit ist
 
-* **Actions auf Commit-SHA festnageln.** `appleboy/ssh-action@v1.2.0` und
-  `appleboy/scp-action@v0.1.7` bekommen den privaten Deploy-Schlüssel zu sehen.
-  Ein Tag ist verschiebbar: Wird das Konto dahinter übernommen und der Tag
-  umgehängt, läuft beim nächsten Deploy fremder Code mit dem Schlüssel. Ein SHA
-  ist es nicht. Also `appleboy/ssh-action@<40-stelliger-sha> # v1.2.0`
-  schreiben — den SHA von der Releases-Seite der Action holen. Für die
-  `actions/*`- und `docker/*`-Schritte gilt dasselbe, dort ist der Druck kleiner.
-  Danach hält Dependabot (`.github/dependabot.yml`, Ökosystem
-  `github-actions`) die Pins aktuell.
-* **Deploy-Schlüssel eingrenzen.** In `~/.ssh/authorized_keys` des Benutzers
-  `deploy` lässt sich der Schlüssel auf `command="…"` und `from="…"`
-  einschränken, damit ein abhandengekommener Schlüssel nicht gleich eine Shell
-  ist. GitHub-Runner haben keine festen IP-Bereiche, `from=` hilft also nur
-  begrenzt; `command=` schon.
+* **Actions auf Commit-SHA festnageln.** Seit kein Deploy-Schlüssel mehr im
+  Spiel ist, ist der Druck klein: `publish.yml` sieht nur den kurzlebigen
+  `GITHUB_TOKEN`. Wer es trotzdem will, schreibt `docker/build-push-action@<sha> # v7`
+  und lässt Dependabot (`.github/dependabot.yml`, Ökosystem `github-actions`)
+  die Pins aktuell halten.
 * **CODEOWNERS**, falls jemals mehr als eine Person mitarbeitet.

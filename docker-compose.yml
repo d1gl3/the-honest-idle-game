@@ -1,7 +1,8 @@
-# Produktionsbereitstellung für honest-idle-game.de und honest-idle-game.com.
-# Der Workflow .github/workflows/deploy.yml kopiert diese Datei auf den Host und
-# ruft dort `docker compose pull && up -d`. Traefik läuft auf dem Host bereits im
-# externen Netz `traefik` und findet den Container über die Labels.
+# Beispiel für den Betrieb hinter Traefik, für honest-idle-game.de und .com.
+# Ausgeliefert wird nicht mehr mit dieser Datei: Der echte Betrieb steht in
+# ansible-control-personal (Rolle static_sites) und zieht dort einen
+# festgeschriebenen sha-<commit>-Tag statt :latest. Labels, Härtung und
+# Healthcheck hier und dort sollen gleich bleiben; die CI prüft diese Datei.
 #
 # Lokal bauen und ausprobieren geht ohne diese Datei, siehe README.
 services:

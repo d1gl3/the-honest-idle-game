@@ -116,21 +116,28 @@ benutzt.
 
 ## Auslieferung über GitHub Actions
 
-Derselbe Host und dasselbe Traefik wie bei lichtenberger.dev.
+`.github/workflows/publish.yml` läuft bei jedem Push auf `main`, bei manuellem
+Auslösen und wöchentlich nach Zeitplan. Er baut nur das Abbild, legt es in GHCR
+ab (`ghcr.io/d1gl3/the-honest-idle-game`) und prüft es mit Trivy auf behebbare
+CRITICAL/HIGH-Schwachstellen. Jeder Lauf bekommt eine eigene Marke, die nie
+überschrieben wird:
 
-`.github/workflows/deploy.yml` läuft bei jedem Push auf `main` und bei manuellem
-Auslösen:
+| Auslöser               | Marke                          |
+| ---------------------- | ------------------------------ |
+| Push auf `main`        | `sha-<commit>`                 |
+| Zeitplan oder manuell  | `rebuild-<UTC-Zeitstempel>`    |
 
-1. **build** — baut das Abbild und legt es in GHCR ab
-   (`ghcr.io/d1gl3/the-honest-idle-game`, Marken `latest` und `sha-<commit>`).
-   Dafür genügt der eingebaute `GITHUB_TOKEN`.
-2. **deploy** — kopiert `docker-compose.yml` per SSH auf den Host, meldet sich
-   dort an GHCR an, `docker compose pull`, `up -d`. Anschließend wird gewartet,
-   bis der Container den Zustand `healthy` meldet; bleibt er aus, schlägt der
-   Lauf fehl und zeigt die letzten Logzeilen.
+Über den wöchentlichen Neubau kommen Alpine-Sicherheitsupdates ins Abbild, auch
+wenn sich am Spiel nichts geändert hat. `latest` wird der Bequemlichkeit halber
+weiter geschoben, im Betrieb benutzt es aber niemand.
 
-Solange `DEPLOY_SSH_KEY` fehlt, wird der zweite Schritt sauber übersprungen
-statt rot zu scheitern — das Abbild landet trotzdem in GHCR.
+**Das Deployment liegt nicht in diesem Repository.** Welche Marke auf dem Server
+läuft, ist in einem eigenen Ansible-Repository festgeschrieben; live geht eine
+neue Version, indem dort die Marke geändert wird. Hier gibt es keinen
+SSH-Schlüssel, keine Hostadresse und kein `DEPLOY_*`-Secret mehr. Ein Fork kann
+also nicht versehentlich gegen fremde Infrastruktur laufen, und die öffentlichen
+Logs verraten nichts über den Server. `docker-compose.yml` bleibt als Beispiel,
+wie man den Container hinter Traefik betreibt.
 
 `.github/workflows/ci.yml` läuft auf allen anderen Zweigen und in Pull Requests:
 Abbild bauen, Container starten, alle Pfade abklopfen (Spiel, Impressum, Artikel,
@@ -138,64 +145,6 @@ Bilder, `/healthz`, 404), die Sicherheitskopfzeilen prüfen — darunter
 ausdrücklich `connect-src 'none'`, damit die Zusage des Spiels nicht
 unbemerkt aus der Auslieferung fällt — und nachsehen, dass der Prozess nicht als
 root läuft.
-
-### Einmalige Einrichtung
-
-**1. DNS** — alle vier Namen auf den Host zeigen lassen:
-
-```
-honest-idle-game.de.       A   217.154.81.233
-www.honest-idle-game.de.   A   217.154.81.233
-honest-idle-game.com.      A   217.154.81.233
-www.honest-idle-game.com.  A   217.154.81.233
-```
-
-**2. Host** — Verzeichnis für den Dienst anlegen, der Benutzer `deploy` und das
-Netz `traefik` existieren bereits von lichtenberger.dev:
-
-```sh
-sudo -u deploy mkdir -p /home/deploy/the-honest-idle-game
-```
-
-Der Verzeichnisname muss zu nichts passen — er landet in `DEPLOY_PATH` und wird
-sonst nirgends gebraucht. Auf dem bestehenden Host heißt er noch
-`the-honnest-idle-game`, aus der Zeit vor der Umbenennung des Repositories;
-[docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md) sagt, wie man ihn gefahrlos mitzieht
-oder warum man es lassen kann.
-
-**3. Secrets und Variablen** — unter *Settings → Secrets and variables →
-Actions*. Der vorhandene Deploy-Schlüssel kann weiterverwendet werden; er muss
-nur in diesem Repository noch einmal hinterlegt werden, denn Secrets gelten je
-Repository:
-
-| Name              | Art                        | Wert                                              |
-| ----------------- | -------------------------- | ------------------------------------------------- |
-| `DEPLOY_SSH_KEY`  | Secret                     | **privater** SSH-Schlüssel des Benutzers `deploy`  |
-| `DEPLOY_HOST`     | Secret oder Variable       | Adresse des Zielhosts                             |
-| `DEPLOY_USER`     | Secret oder Variable       | `deploy`                                          |
-| `DEPLOY_PATH`     | Secret oder Variable       | `/home/deploy/the-honest-idle-game`              |
-| `DEPLOY_PORT`     | Secret oder Variable       | *(optional)* SSH-Port, falls nicht 22             |
-
-Alles gilt **je Repository**. Fehlt eines der vier Pflichtfelder, überspringt der
-Workflow den Deploy mit einer Notiz, die den fehlenden Namen nennt — das Abbild
-landet trotzdem in GHCR. Läuft sshd auf dem Host nicht auf 22, muss `DEPLOY_PORT`
-hier eigens gesetzt werden, auch wenn ein anderes Repository denselben Host schon
-erfolgreich beliefert — sonst bricht `scp` mit `dial tcp …:22: i/o timeout` ab.
-Der Workflow prüft die Erreichbarkeit deshalb vorab und sagt es deutlich, statt in
-einen Zeitablauf zu laufen.
-
-Die vier lesen sich als `${{ secrets.X || vars.X }}`; ein gesetztes Secret
-gewinnt. Als Secret werden sie in den Actions-Logs maskiert, als Variable stehen
-sie dort im Klartext — und Logs eines öffentlichen Repositories kann jeder lesen.
-Welcher Wert wohin gehört und warum ausgerechnet `DEPLOY_USER` **kein** Secret
-sein sollte, steht in [docs/OPEN-SOURCE.md](docs/OPEN-SOURCE.md).
-
-Aus der Datei sind sie in jedem Fall verschwunden, damit ein öffentliches
-Repository keine fertige Landkarte des Servers mitliefert und ein Fork nicht
-versehentlich gegen fremde Infrastruktur läuft.
-
-> Das GHCR-Paket wird beim Deploy mit dem `GITHUB_TOKEN` des Laufs gezogen und
-> funktioniert deshalb auch, solange es privat ist.
 
 ## Artikel
 

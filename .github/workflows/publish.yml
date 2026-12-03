@@ -1,0 +1,94 @@
+name: Publish
+
+# Abbild bauen und nach GHCR veröffentlichen. Mehr tut dieser Workflow nicht.
+#
+# Die Auslieferung liegt nicht hier: ansible-control-personal legt fest, welcher
+# Tag auf dem Host läuft, über einen festgeschriebenen Tag im Inventar
+# (static_sites). Früher hat dieser Workflow sich per SSH angemeldet und selbst
+# `:latest` ausgerollt. Dafür lag ein dauerhafter privater SSH-Schlüssel in den
+# Secrets des Repositories, und nirgends stand, welcher Build gerade lief.
+#
+# Jeder Lauf veröffentlicht einen Tag, der nur zu diesem Lauf gehört und nie
+# überschrieben wird. Ein festgeschriebener Tag meint also immer genau das
+# Abbild, das er am Tag des Festschreibens meinte:
+#   Push auf main          -> sha-<commit>
+#   Zeitplan oder manuell  -> rebuild-<UTC-Zeitstempel>
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Wöchentlich neu bauen, auch wenn sich am Spiel nichts geändert hat. Die
+  # Laufzeitbasis ist ein wandernder Tag (nginx:1.30-alpine); nur durch einen
+  # Neubau kommen Alpine-Sicherheitsupdates überhaupt ins Abbild. Seit August
+  # 2026 unangetastet auf nginx:1.27-alpine, hatte es 3 CRITICAL- und 77
+  # HIGH-Meldungen gesammelt.
+  #
+  # ACHTUNG: GitHub schaltet Zeitpläne nach 60 Tagen ohne Aktivität im
+  # Repository ab und schickt vorher eine Mail. Im Actions-Reiter wieder
+  # einschalten.
+  schedule:
+    - cron: "53 5 * * 1" # montags 05:53 UTC, nicht zur vollen Stunde
+
+concurrency:
+  # Auch nach Ereignis getrennt: Zeitplan und Push auf main teilen sich die Ref.
+  group: publish-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }} # -> ghcr.io/d1gl3/the-honest-idle-game
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          # sha-<commit> nur bei Pushes: Ein geplanter Lauf steht auf einem
+          # Commit, der schon einen hat, und ihn neu zu vergeben würde ändern,
+          # was ein festgeschriebener Tag bedeutet.
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long,enable=${{ github.event_name == 'push' }}
+            type=raw,value=rebuild-{{date 'YYYYMMDD-HHmmss'}},enable=${{ github.event_name != 'push' }}
+
+      - name: Build and push
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Nach dem Push, nicht davor: Ein Fund steckt fast immer im Basisabbild,
+      # und das frisch gebaute ist trotzdem besser als das ausgelieferte. Ein
+      # roter Lauf hier schlägt Alarm; er heißt NICHT, dass nichts veröffentlicht
+      # wurde. Trivy per Digest festgeschrieben — seine Releases waren 2026 Ziel
+      # eines Lieferkettenangriffs.
+      - name: Scan the published image for fixable CRITICAL/HIGH CVEs
+        run: |
+          docker run --rm \
+            -v "${HOME}/.docker:/root/.docker:ro" \
+            aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image \
+              --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed \
+              --exit-code 1 --no-progress \
+              "${IMAGE}@${{ steps.build.outputs.digest }}"

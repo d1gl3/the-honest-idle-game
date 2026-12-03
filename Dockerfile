@@ -1,7 +1,7 @@
 # The Honest Idle Game — statische Auslieferung, kein Build-Schritt.
 # Das Spiel ist eine einzelne HTML-Datei ohne Abhängigkeiten; das Abbild
 # enthält deshalb nichts außer nginx und den Dateien.
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 
 LABEL org.opencontainers.image.title="The Honest Idle Game" \
       org.opencontainers.image.description="Ein Idle-Game, das seine eigenen Manipulationsmechaniken offenlegt, während sie wirken." \
